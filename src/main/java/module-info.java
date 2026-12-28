@@ -3,6 +3,7 @@
 /// The only runtime dependency besides the JDK is JavaFX.
 @SuppressWarnings("module") // the name ends with a digit, like the product
 module name.ulbricht.vco2 {
+    requires java.desktop;
     requires java.prefs;
 
     requires javafx.controls;

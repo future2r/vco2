@@ -56,7 +56,8 @@ public final class ScopeView extends Pane {
         this.buffer = newBuffer;
     }
 
-    private void draw() {
+    /// Draws what was played last.
+    void draw() {
         this.buffer.read(this.samples);
         final var first = findStart(this.samples, SEARCHED);
         final var points = new Double[SHOWN / STEP * 2];

@@ -179,11 +179,25 @@ class MainViewTest {
     @Test
     @EnabledIfSystemProperty(named = "screenshot", matches = ".+")
     void renderReadmePicture() throws Exception {
-        Fx.write(Fx.call(() -> open().snapshot(null)), Path.of(System.getProperty("screenshot")));
+        Fx.write(Fx.call(() -> {
+            final var engine = new Engine();
+            final var loader = MainView.load(engine);
+            final var scene = show(loader.getRoot());
+            loader.<MainViewController>getController().getViewModel().sounds().load(Sound.SPACE_SIGNALS);
+            for (var block = 0; block < 300; block++) {
+                engine.render(new float[Engine.BLOCK], new float[Engine.BLOCK]);
+            }
+            ((ScopeView) scene.getRoot().lookup(".scope")).draw();
+            return scene.snapshot(null);
+        }), Path.of(System.getProperty("screenshot")));
     }
 
     private static Scene open() throws Exception {
-        final var scene = new Scene(MainView.load(new Engine()).<Parent>getRoot(), WIDTH, HEIGHT);
+        return show(MainView.load(new Engine()).getRoot());
+    }
+
+    private static Scene show(final Parent root) {
+        final var scene = new Scene(root, WIDTH, HEIGHT);
         scene.getRoot().applyCss();
         scene.getRoot().layout();
         return scene;

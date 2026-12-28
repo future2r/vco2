@@ -43,6 +43,18 @@ class SoundTest {
         assertEquals(220, player.play(1).strongestFrequency(), 3);
     }
 
+    /// Apart from the one that plays by itself.
+    @ParameterizedTest
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "SPACE_SIGNALS")
+    void fallsSilentWithoutAKey(final Sound sound) {
+        final var player = new Player(sound.load());
+        player.engine().press(A3);
+        player.play(1);
+        player.engine().release(A3);
+        player.play(9);
+        assertTrue(player.play(0.2).peak() < 0.003);
+    }
+
     @Test
     void theSignalsFromSpacePlayByThemselves() {
         assertTrue(new Player(Sound.SPACE_SIGNALS.load()).play(4).rms() > 0.02);

@@ -1,6 +1,11 @@
 # VCO₂
 
-The frame of a virtual analog synthesizer with Java 27 and JavaFX 27.
+A virtual analog synthesizer with Java 27 and JavaFX 27: three oscillators, filter, envelopes and a front panel to patch
+with cables, in the style of the semi-modular instruments of the 1970s, with a string machine, effects, a rhythm unit and
+a sequencer. A library holds starting points for the sounds of the albums "Oxygène" and "Equinoxe" by Jean-Michel Jarre.
+VCO₂ is not connected with him or with any manufacturer.
+
+![VCO₂: the main window](docs/screenshot.png)
 
 ## Requirements
 

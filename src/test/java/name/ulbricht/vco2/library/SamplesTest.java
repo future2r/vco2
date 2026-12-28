@@ -50,10 +50,12 @@ class SamplesTest {
             case OXYGENE_LEAD, SINGING_LEAD, BASIC -> recorder.play(List.of(new Tone(0.7, 0.05, 57),
                     new Tone(0.3, 0.05, 64), new Tone(1.1, 0.1, 62), new Tone(0.3, 0.05, 60), new Tone(0.3, 0.05, 59),
                     new Tone(1.6, 0.2, 60), new Tone(0.3, 0.05, 69), new Tone(2.2, 0, 67)));
-            case OXYGENE_WAVES, WIND -> recorder.play(List.of(new Tone(14, 0, 57)));
+            case OXYGENE_WAVES, WIND, PULSATING -> recorder.play(List.of(new Tone(14, 0, 57)));
             case OXYGENE_STRINGS, EQUINOXE_STRINGS -> recorder.play(List.of(new Tone(3.5, 0, 45, 57, 60, 64),
                     new Tone(3.5, 0, 41, 57, 60, 65), new Tone(3.5, 0, 43, 55, 59, 62),
                     new Tone(4, 0, 45, 57, 60, 64)));
+            case TRILL, REVERSED -> recorder.play(List.of(new Tone(2.5, 0.1, 57), new Tone(2.5, 0.1, 64),
+                    new Tone(3, 0, 52)));
             case METAL_BELL -> recorder.play(List.of(new Tone(2.5, 0, 57), new Tone(2.5, 0, 64),
                     new Tone(4, 0, 52)));
             case SYNTHETIC_DRUM -> recorder.play(List.of(new Tone(0.4, 0.1, 45), new Tone(0.4, 0.1, 45),

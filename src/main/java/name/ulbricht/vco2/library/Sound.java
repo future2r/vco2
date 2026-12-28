@@ -32,6 +32,21 @@ public enum Sound {
     /// Rain and falling drops.
     EQUINOXE_RAIN(Group.EQUINOXE),
 
+    /// A tone that climbs in steps.
+    STAIRCASE(Group.PATCHED),
+
+    /// A tone that alternates with its fifth.
+    TRILL(Group.PATCHED),
+
+    /// A tone as if played backwards.
+    REVERSED(Group.PATCHED),
+
+    /// A pad whose pulse gets wider and narrower.
+    PULSATING(Group.PATCHED),
+
+    /// A rotor.
+    HELICOPTER(Group.PATCHED),
+
     /// Random signals from space.
     SPACE_SIGNALS(Group.OTHER),
 
@@ -64,6 +79,9 @@ public enum Sound {
 
         /// The album "Equinoxe".
         EQUINOXE,
+
+        /// Sounds that show what cables are good for.
+        PATCHED,
 
         /// No album.
         OTHER;

@@ -51,7 +51,8 @@ class SoundTest {
 
     /// Apart from those that play by themselves.
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"SPACE_SIGNALS", "EQUINOXE_RAIN", "SIREN"})
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE,
+            names = {"SPACE_SIGNALS", "EQUINOXE_RAIN", "SIREN", "STAIRCASE", "HELICOPTER"})
     void fallsSilentWithoutAKey(final Sound sound) {
         final var player = new Player(sound.load());
         player.engine().press(A3);
@@ -62,9 +63,16 @@ class SoundTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SPACE_SIGNALS", "EQUINOXE_RAIN", "SIREN"})
+    @EnumSource(names = {"SPACE_SIGNALS", "EQUINOXE_RAIN", "SIREN", "STAIRCASE", "HELICOPTER"})
     void playsByItself(final Sound sound) {
         assertTrue(new Player(sound.load()).play(4).rms() > 0.02);
+    }
+
+    @Test
+    void theSoundsWithCablesHaveSome() {
+        for (final var sound : Sound.values()) {
+            assertTrue(sound.group() != Sound.Group.PATCHED || !sound.load().cables().isEmpty(), sound.toString());
+        }
     }
 
     /// The library shows the groups one after the other; stepping through the sounds has to keep to that order.

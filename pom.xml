@@ -65,8 +65,9 @@
         <!-- Project -->
         <main.module>name.ulbricht.vco2</main.module>
         <main.class>name.ulbricht.vco2.Main</main.class>
-        <!-- JVM options for tests, exec:exec and the packaged launcher (may be empty) -->
-        <jvm.options>--enable-native-access=javafx.graphics</jvm.options>
+        <!-- JVM options for tests, exec:exec and the packaged launcher (may be empty).
+             ZGC hardly ever stops the thread that renders the sound. -->
+        <jvm.options>--enable-native-access=javafx.graphics -XX:+UseZGC</jvm.options>
         <!-- additional JVM options for the tests only (may be empty) -->
         <test.jvm.options>--add-modules jdk.management -Djava.util.prefs.PreferencesFactory=name.ulbricht.vco2.settings.InMemoryPreferencesFactory --add-opens ${main.module}/name.ulbricht.vco2.settings=java.prefs -Dglass.platform=Headless -Dprism.order=sw</test.jvm.options>
         <!-- Modules for the runtime image: the main module plus service providers it needs -->

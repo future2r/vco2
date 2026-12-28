@@ -3,7 +3,9 @@ package name.ulbricht.vco2.view;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
-import javafx.scene.shape.Polyline;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
 import javafx.scene.shape.Rectangle;
 
 import name.ulbricht.vco2.engine.ScopeBuffer;
@@ -20,7 +22,10 @@ public final class ScopeView extends Pane {
     /// The number of samples between two points of the line.
     private static final int STEP = 4;
 
-    private final Polyline line = new Polyline();
+    /// The line keeps its points and moves them: new ones for every picture would be work for the garbage collector.
+    private final MoveTo start = new MoveTo();
+    private final LineTo[] points = new LineTo[SHOWN / STEP - 1];
+    private final Path line = new Path(this.start);
     private final float[] samples = new float[SEARCHED + SHOWN];
     private final AnimationTimer timer = new AnimationTimer() {
 
@@ -35,6 +40,10 @@ public final class ScopeView extends Pane {
     public ScopeView() {
         getStyleClass().add("scope");
         this.line.getStyleClass().add("scope-line");
+        for (var index = 0; index < this.points.length; index++) {
+            this.points[index] = new LineTo();
+        }
+        this.line.getElements().addAll(this.points);
         final var clip = new Rectangle();
         clip.widthProperty().bind(widthProperty());
         clip.heightProperty().bind(heightProperty());
@@ -60,13 +69,15 @@ public final class ScopeView extends Pane {
     void draw() {
         this.buffer.read(this.samples);
         final var first = findStart(this.samples, SEARCHED);
-        final var points = new Double[SHOWN / STEP * 2];
-        for (var index = 0; index < points.length; index += 2) {
-            final var sample = index / 2 * STEP;
-            points[index] = getWidth() * sample / (SHOWN - STEP);
-            points[index + 1] = getHeight() * (1 - this.samples[first + sample]) / 2;
+        this.start.setY(height(first));
+        for (var index = 0; index < this.points.length; index++) {
+            this.points[index].setX(getWidth() * (index + 1) / this.points.length);
+            this.points[index].setY(height(first + (index + 1) * STEP));
         }
-        this.line.getPoints().setAll(points);
+    }
+
+    private double height(final int sample) {
+        return getHeight() * (1 - this.samples[sample]) / 2;
     }
 
     /// Finds where a wave starts: at the steepest way up through zero.

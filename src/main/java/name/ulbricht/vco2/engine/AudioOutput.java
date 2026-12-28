@@ -11,8 +11,9 @@ import javax.sound.sampled.SourceDataLine;
 /// room.
 public final class AudioOutput implements AutoCloseable {
 
-    /// How many blocks the output buffers, about 21 milliseconds.
-    private static final int BUFFERED_BLOCKS = 8;
+    /// How many blocks the output buffers, about 43 milliseconds: a key is heard that much later, but the sound does
+    /// not break off when the system or the virtual machine holds up the render thread for a moment.
+    private static final int BUFFERED_BLOCKS = 16;
 
     private static final int BYTES_PER_FRAME = 4;
     private static final AudioFormat FORMAT = new AudioFormat(Engine.SAMPLE_RATE, 16, 2, true, false);

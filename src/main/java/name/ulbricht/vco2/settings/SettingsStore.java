@@ -1,5 +1,9 @@
 package name.ulbricht.vco2.settings;
 
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
@@ -10,6 +14,8 @@ public final class SettingsStore {
     private static final String NODE = "name/ulbricht/vco2";
 
     private static final String WINDOW = "window";
+
+    private static final String RECENT = "recent";
 
     private static final System.Logger LOGGER = System.getLogger(SettingsStore.class.getName());
 
@@ -24,7 +30,7 @@ public final class SettingsStore {
     ///
     /// @return the stored values, with defaults for what is missing
     public Settings load() {
-        return new Settings(loadWindow());
+        return new Settings(loadWindow(), loadRecentFiles());
     }
 
     /// Stores the settings.
@@ -32,6 +38,7 @@ public final class SettingsStore {
     /// @param settings the values to store
     public void save(final Settings settings) {
         settings.window().ifPresent(this::saveWindow);
+        saveRecentFiles(settings.recent());
         try {
             this.preferences.flush();
         } catch (final BackingStoreException e) {
@@ -56,5 +63,33 @@ public final class SettingsStore {
         node.putDouble("width", window.width());
         node.putDouble("height", window.height());
         node.putBoolean("maximized", window.maximized());
+    }
+
+    private List<Path> loadRecentFiles() {
+        final var node = this.preferences.node(RECENT);
+        final var files = new ArrayList<Path>();
+        for (var i = 0; i < Settings.MAX_RECENT_FILES; i++) {
+            final var value = node.get(String.valueOf(i), "");
+            if (value.isEmpty()) {
+                break;
+            }
+            try {
+                files.add(Path.of(value));
+            } catch (InvalidPathException _) {
+                // damaged: forget it
+            }
+        }
+        return files;
+    }
+
+    private void saveRecentFiles(final List<Path> files) {
+        final var node = this.preferences.node(RECENT);
+        for (var i = 0; i < Settings.MAX_RECENT_FILES; i++) {
+            if (i < files.size()) {
+                node.put(String.valueOf(i), files.get(i).toString());
+            } else {
+                node.remove(String.valueOf(i));
+            }
+        }
     }
 }

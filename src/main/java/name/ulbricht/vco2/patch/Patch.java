@@ -31,13 +31,22 @@ public record Patch(Map<Control, Double> positions, Map<Jack, Jack> cables) {
         }
         final var allCables = new EnumMap<Jack, Jack>(Jack.class);
         cables.forEach((input, output) -> {
-            if (!input.isInput() || output.isInput() || output == Jack.TEN_VOLTS) {
+            if (!canConnect(output, input)) {
                 throw new IllegalArgumentException("No cable can lead from " + output + " to " + input);
             }
             allCables.put(input, output);
         });
         positions = Collections.unmodifiableMap(allPositions);
         cables = Collections.unmodifiableMap(allCables);
+    }
+
+    /// Returns whether a cable can lead from one jack to another one.
+    ///
+    /// @param output where the cable starts
+    /// @param input  where it leads to
+    /// @return whether they are an output on the panel and an input
+    public static boolean canConnect(final Jack output, final Jack input) {
+        return input.isInput() && !output.isInput() && output != Jack.TEN_VOLTS;
     }
 
     /// Returns the position of a control.

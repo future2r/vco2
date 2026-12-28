@@ -5,11 +5,18 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import name.ulbricht.vco2.view.FitPane?>
+<?import name.ulbricht.vco2.view.KeyboardPane?>
+<?import name.ulbricht.vco2.view.LibraryPane?>
 <?import name.ulbricht.vco2.view.PanelView?>
 <?import name.ulbricht.vco2.view.ScopeView?>
 
@@ -20,15 +27,33 @@
         <VBox>
             <MenuBar useSystemMenuBar="true">
                 <Menu text="%menu.file">
+                    <MenuItem text="%menu.file.open" accelerator="Shortcut+O" onAction="#handleOpen" />
+                    <Menu fx:id="recentMenu" text="%menu.file.recent" />
+                    <SeparatorMenuItem />
+                    <MenuItem text="%menu.file.save" accelerator="Shortcut+S" onAction="#handleSave" />
+                    <MenuItem text="%menu.file.saveAs" accelerator="Shortcut+Shift+S" onAction="#handleSaveAs" />
+                    <SeparatorMenuItem />
                     <MenuItem text="%menu.file.exit" onAction="#handleExit" />
+                </Menu>
+                <Menu text="%menu.sound">
+                    <MenuItem text="%menu.sound.library" accelerator="Shortcut+L" onAction="#handleLibrary" />
+                    <MenuItem text="%menu.sound.previous" accelerator="F7" onAction="#handlePrevious" />
+                    <MenuItem text="%menu.sound.next" accelerator="F8" onAction="#handleNext" />
+                    <SeparatorMenuItem />
+                    <MenuItem text="%menu.sound.unplugAll" onAction="#handleUnplugAll" />
                 </Menu>
                 <Menu text="%menu.help">
                     <MenuItem text="%menu.help.about" accelerator="F1" onAction="#handleAbout" />
                 </Menu>
             </MenuBar>
             <HBox styleClass="top-bar">
+                <ToggleButton fx:id="libraryButton" text="%action.library" />
+                <Button text="‹" accessibleText="%action.previous" onAction="#handlePrevious" />
+                <Label fx:id="soundLabel" styleClass="sound-name" />
+                <Button text="›" accessibleText="%action.next" onAction="#handleNext" />
+                <Button text="%action.saveAs" onAction="#handleSaveAs" />
                 <Button text="%action.unplugAll" onAction="#handleUnplugAll" />
-                <Label fx:id="statusLabel" />
+                <Label fx:id="statusLabel" minWidth="0" />
                 <Region HBox.hgrow="ALWAYS" />
                 <ScopeView fx:id="scopeView" />
             </HBox>
@@ -36,9 +61,19 @@
     </top>
 
     <center>
-        <FitPane>
-            <PanelView fx:id="panelView" />
-        </FitPane>
+        <StackPane alignment="TOP_LEFT">
+            <FitPane>
+                <VBox>
+                    <PanelView fx:id="panelView" />
+                    <TabPane styleClass="drawer" tabClosingPolicy="UNAVAILABLE">
+                        <Tab text="%tab.keyboard">
+                            <KeyboardPane fx:id="keyboardPane" />
+                        </Tab>
+                    </TabPane>
+                </VBox>
+            </FitPane>
+            <LibraryPane fx:id="libraryPane" />
+        </StackPane>
     </center>
 
 </BorderPane>

@@ -22,7 +22,7 @@ class MainViewModelTest {
     private static Locale defaultLocale;
 
     private final Engine engine = new Engine();
-    private final MainViewModel viewModel = new MainViewModel(this.engine);
+    private final MainViewModel viewModel = new MainViewModel(this.engine, new TestDialogs());
 
     @BeforeAll
     static void useEnglish() {

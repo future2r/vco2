@@ -1,5 +1,7 @@
 package name.ulbricht.vco2.settings;
 
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.prefs.Preferences;
 
@@ -22,7 +24,8 @@ class SettingsStoreTest {
 
     @Test
     void loadsWhatWasSaved() {
-        final var settings = new Settings(Optional.of(new WindowState(-100, 20, 900, 600, true)));
+        final var settings = new Settings(Optional.of(new WindowState(-100, 20, 900, 600, true)),
+                List.of(Path.of("b.vco2"), Path.of("a.vco2")));
         new SettingsStore().save(settings);
 
         assertEquals(settings, new SettingsStore().load());

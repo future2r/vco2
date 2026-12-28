@@ -1,0 +1,10 @@
+vco2.format=1
+control.VCF_VCO3=0.7
+control.VCF_FREQUENCY=0.5
+control.VCF_FM_ADSR=0.2
+control.VCA_VCF=1
+control.VCA_AR=0.7
+control.VCA_ADSR=0
+control.AR_ATTACK=0.1
+control.AR_RELEASE=0.3
+control.MIXER_VCA=1

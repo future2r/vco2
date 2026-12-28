@@ -1,6 +1,7 @@
 package name.ulbricht.vco2;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 
 import javafx.application.Application;
@@ -17,7 +18,8 @@ import name.ulbricht.vco2.settings.Settings;
 import name.ulbricht.vco2.settings.SettingsStore;
 import name.ulbricht.vco2.settings.WindowState;
 import name.ulbricht.vco2.view.MainView;
-import name.ulbricht.vco2.view.MainViewModel;
+import name.ulbricht.vco2.view.MainViewController;
+import name.ulbricht.vco2.view.SoundViewModel;
 
 /// The JavaFX application; [Main] launches it.
 public final class Vco2App extends Application {
@@ -33,6 +35,7 @@ public final class Vco2App extends Application {
     private final Engine engine = new Engine();
     private Optional<AudioOutput> output = Optional.empty();
     private final SettingsStore store = new SettingsStore();
+    private SoundViewModel sounds;
     private Stage stage;
 
     /// The window as it is, or as it was before it was maximized.
@@ -46,7 +49,10 @@ public final class Vco2App extends Application {
     @Override
     public void start(final Stage primaryStage) throws IOException {
         final var settings = this.store.load();
-        final Parent root = MainView.load(new MainViewModel(this.engine)).getRoot();
+        final var loader = MainView.load(this.engine);
+        final Parent root = loader.getRoot();
+        this.sounds = loader.<MainViewController>getController().getViewModel().sounds();
+        this.sounds.setRecentFiles(settings.recent());
         this.stage = primaryStage;
 
         // On small or highly scaled screens, leave room for the title bar and the taskbar.
@@ -54,7 +60,13 @@ public final class Vco2App extends Application {
         primaryStage.setScene(new Scene(root,
                 Math.min(WINDOW_WIDTH, screen.getWidth() * 0.9), Math.min(WINDOW_HEIGHT, screen.getHeight() * 0.85)));
         AppIcons.apply(primaryStage);
-        primaryStage.setTitle(Messages.format("application.title"));
+        primaryStage.titleProperty().bind(this.sounds.nameProperty()
+                .map(name -> Messages.format("application.windowTitle", name, Messages.format("application.title"))));
+        primaryStage.setOnCloseRequest(event -> {
+            if (!this.sounds.confirmClose()) {
+                event.consume();
+            }
+        });
         primaryStage.setMinWidth(MIN_WINDOW_WIDTH);
         primaryStage.setMinHeight(MIN_WINDOW_HEIGHT);
         settings.window().filter(Vco2App::isReachable).ifPresent(this::restoreWindow);
@@ -79,9 +91,10 @@ public final class Vco2App extends Application {
     @Override
     public void stop() {
         this.output.ifPresent(AudioOutput::close);
-        if (this.window != null) {
-            this.store.save(new Settings(Optional.of(new WindowState(this.window.x(), this.window.y(),
-                    this.window.width(), this.window.height(), this.stage.isMaximized()))));
+        if (this.stage != null) {
+            final var state = Optional.ofNullable(this.window).map(normal -> new WindowState(normal.x(), normal.y(),
+                    normal.width(), normal.height(), this.stage.isMaximized()));
+            this.store.save(new Settings(state, List.copyOf(this.sounds.getRecentFiles())));
         }
     }
 

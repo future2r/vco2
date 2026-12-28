@@ -20,6 +20,7 @@ import javafx.scene.input.ScrollEvent;
 import javafx.scene.input.TouchEvent;
 import javafx.scene.input.TouchPoint;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import name.ulbricht.vco2.engine.Engine;
@@ -38,7 +39,12 @@ class PanelViewTest {
     private static final Set<Control> BESIDE_THE_KEYS = EnumSet.of(Control.KEYBOARD_INTERVAL, Control.KEYBOARD_FIXED,
             Control.KEYBOARD_TUNING, Control.KEYBOARD_PORTAMENTO);
 
-    private final MainViewModel viewModel = new MainViewModel(new Engine());
+    private final MainViewModel viewModel = new MainViewModel(new Engine(), new TestDialogs());
+
+    @BeforeEach
+    void setInitialPatch() {
+        this.viewModel.setPatch(Patch.INITIAL);
+    }
 
     @Test
     void everyControlAndJackIsOnThePanel() throws Exception {
@@ -190,7 +196,7 @@ class PanelViewTest {
         final var left = new float[Engine.BLOCK];
         Fx.run(() -> {
             final var panel = new PanelView();
-            final var model = new MainViewModel(engine);
+            final var model = new MainViewModel(engine, new TestDialogs());
             panel.connect(model);
             model.setPatch(Patch.INITIAL.with(Control.VCF_VCO3, 1));
             final var button = (Button) panel.lookup(".start-button");

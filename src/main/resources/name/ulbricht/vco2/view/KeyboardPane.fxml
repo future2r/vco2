@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import name.ulbricht.vco2.view.KeyboardView?>
+<?import name.ulbricht.vco2.view.Knob?>
+<?import name.ulbricht.vco2.view.PanelToggle?>
+<?import name.ulbricht.vco2.view.Print?>
+<?import javafx.scene.control.Label?>
+
+<fx:root type="javafx.scene.layout.Pane" styleClass="panel" prefWidth="1784" prefHeight="225"
+    xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
+
+    <Print centerX="60" centerY="21" text="VARIABLE" />
+    <Knob control="KEYBOARD_INTERVAL" layoutX="34" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Print centerX="163" centerY="42" text="TONE&#10;INTERVAL" />
+    <PanelToggle control="KEYBOARD_FIXED" text="FIXED" layoutX="212" layoutY="20" prefWidth="84" prefHeight="44" />
+    <Print centerX="96" centerY="125" text="TUNING" />
+    <Knob control="KEYBOARD_TUNING" layoutX="70" layoutY="138" prefWidth="52" prefHeight="52" />
+    <Print centerX="222" centerY="125" text="PORTAMENTO" />
+    <Knob control="KEYBOARD_PORTAMENTO" layoutX="196" layoutY="138" prefWidth="52" prefHeight="52" />
+    <Label styleClass="hint" text="%keyboard.hint" layoutX="14" layoutY="200" />
+
+    <KeyboardView fx:id="keyboardView" layoutX="322" layoutY="6" prefWidth="1450" prefHeight="211" />
+
+</fx:root>

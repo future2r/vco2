@@ -51,10 +51,9 @@ public final class PanelView extends Pane {
     /// @param newViewModel the state of the window
     void connect(final MainViewModel newViewModel) {
         this.viewModel = newViewModel;
+        PanelControls.connect(this, newViewModel);
         for (final var child : getChildren()) {
-            if (child instanceof final PanelControl control) {
-                control.valueProperty().bindBidirectional(newViewModel.positionProperty(control.getControl()));
-            } else if (child instanceof final JackView jack) {
+            if (child instanceof final JackView jack) {
                 this.jacks.put(jack.getJack(), jack);
                 connect(jack);
             }

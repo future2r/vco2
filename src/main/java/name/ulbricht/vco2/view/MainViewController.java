@@ -5,45 +5,135 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.engine.Engine;
 
-/// Connects the main view with the application.
+/// Connects the main view with its view model.
 public final class MainViewController {
 
     @FXML
     private Parent rootPane;
     @FXML
-    private PanelView panelView;
+    private Menu recentMenu;
+    @FXML
+    private ToggleButton libraryButton;
+    @FXML
+    private Label soundLabel;
+    @FXML
+    private Label statusLabel;
     @FXML
     private ScopeView scopeView;
     @FXML
-    private Label statusLabel;
+    private PanelView panelView;
+    @FXML
+    private KeyboardPane keyboardPane;
+    @FXML
+    private LibraryPane libraryPane;
 
     private final MainViewModel viewModel;
 
     /// Creates the controller.
     ///
-    /// @param viewModel the state of the window
-    MainViewController(final MainViewModel viewModel) {
-        this.viewModel = viewModel;
+    /// @param engine plays the sound
+    MainViewController(final Engine engine) {
+        this.viewModel = new MainViewModel(engine, new FxDialogs(() -> this.rootPane.getScene().getWindow()));
+    }
+
+    /// {@return the state of the window}
+    public MainViewModel getViewModel() {
+        return this.viewModel;
     }
 
     @FXML
     private void initialize() {
         this.panelView.connect(this.viewModel);
+        this.keyboardPane.connect(this.viewModel);
         this.scopeView.setBuffer(this.viewModel.scope());
         this.statusLabel.textProperty().bind(this.viewModel.statusProperty());
+        this.soundLabel.textProperty().bind(this.viewModel.sounds().nameProperty());
+        this.viewModel.sounds().getRecentFiles().subscribe(this::showRecentFiles);
+        showRecentFiles();
+
+        this.libraryPane.visibleProperty().bind(this.libraryButton.selectedProperty());
+        this.libraryPane.setOnChoose(sound -> {
+            if (this.viewModel.sounds().load(sound)) {
+                this.libraryButton.setSelected(false);
+            }
+        });
+
+        final var keys = new ComputerKeys(this.keyboardPane.keys());
+        // before the focused control, which would search for a mnemonic
+        this.rootPane.addEventFilter(KeyEvent.ANY, keys::handle);
+        this.rootPane.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE && this.libraryButton.isSelected()) {
+                this.libraryButton.setSelected(false);
+                event.consume();
+            }
+        });
+        WindowFocus.onLost(this.rootPane, () -> {
+            this.keyboardPane.keys().releaseAll();
+            this.viewModel.releaseAll();
+        });
+    }
+
+    private void showRecentFiles() {
+        final var files = this.viewModel.sounds().getRecentFiles();
+        this.recentMenu.getItems().setAll(files.stream().map(file -> {
+            final var item = new MenuItem(file.toString());
+            // an underscore in a file name is no mnemonic
+            item.setMnemonicParsing(false);
+            item.setOnAction(_ -> this.viewModel.sounds().openRecent(file));
+            return item;
+        }).toList());
+        this.recentMenu.setDisable(files.isEmpty());
+    }
+
+    @FXML
+    private void handleOpen() {
+        this.viewModel.sounds().open();
+    }
+
+    @FXML
+    private void handleSave() {
+        this.viewModel.sounds().save();
+    }
+
+    @FXML
+    private void handleSaveAs() {
+        this.viewModel.sounds().saveAs();
+    }
+
+    @FXML
+    private void handleExit() {
+        if (this.viewModel.sounds().confirmClose()) {
+            Platform.exit();
+        }
+    }
+
+    @FXML
+    private void handleLibrary() {
+        this.libraryButton.setSelected(!this.libraryButton.isSelected());
+    }
+
+    @FXML
+    private void handlePrevious() {
+        this.viewModel.sounds().previous();
+    }
+
+    @FXML
+    private void handleNext() {
+        this.viewModel.sounds().next();
     }
 
     @FXML
     private void handleUnplugAll() {
         this.viewModel.unplugAll();
-    }
-
-    @FXML
-    private void handleExit() {
-        Platform.exit();
     }
 
     @FXML

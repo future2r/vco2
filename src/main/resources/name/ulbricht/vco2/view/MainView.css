@@ -265,3 +265,102 @@
     -fx-stroke-width: 16;
     -fx-stroke-line-cap: round;
 }
+
+.sound-name {
+    -fx-font-weight: bold;
+}
+
+/* The keyboard and the other units below the panel. */
+.drawer {
+    -fx-tab-min-height: 36;
+    -fx-tab-max-height: 36;
+    -fx-font-size: 16;
+}
+
+.panel .hint {
+    -fx-text-fill: #a5a89f;
+    -fx-font-size: 11;
+}
+
+.panel-toggle, .panel-toggle:hover {
+    -fx-background-color: #0a0b0b, #35383a;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3;
+    -fx-text-fill: #d8d6cc;
+    -fx-font-weight: bold;
+}
+
+.panel-toggle:selected {
+    -fx-background-color: #5c0f0a, #e02a1f;
+    -fx-text-fill: white;
+}
+
+.panel-toggle:focused {
+    -fx-border-color: -vco2-accent;
+    -fx-border-radius: 3;
+}
+
+.keyboard {
+    -fx-background-color: #050606;
+}
+
+.white-key {
+    -fx-background-color: #55524a, linear-gradient(to bottom, #dcd8cb, #f4f1e7 12%, #f4f1e7 94%, #cdc8b8);
+    -fx-background-insets: 0, 0 1 1 0;
+    -fx-background-radius: 0 0 4 4;
+    -fx-text-fill: #55524a;
+    -fx-padding: 0 0 6 0;
+}
+
+.white-key:held {
+    -fx-background-color: #55524a, linear-gradient(to bottom, #b9b09a, #e2d3a8);
+}
+
+.black-key {
+    -fx-background-color: #000000, linear-gradient(to bottom, #2c2e30, #131415 88%, #3a3c3e);
+    -fx-background-insets: 0, 0 2 4 2;
+    -fx-background-radius: 0 0 3 3;
+}
+
+.black-key:held {
+    -fx-background-color: #000000, linear-gradient(to bottom, #2c2e30, #6e5f38);
+}
+
+.library {
+    -fx-background-color: -fx-box-border, -fx-background;
+    -fx-background-insets: 0, 1;
+    -fx-effect: dropshadow(gaussian, #000000aa, 24, 0, 0, 6);
+}
+
+.library-content {
+    -fx-pref-width: 700;
+    -fx-padding: 1.2em;
+    -fx-spacing: 0.7em;
+}
+
+.library-title {
+    -fx-font-size: 1.4em;
+}
+
+.library-note {
+    -fx-wrap-text: true;
+}
+
+.library-sounds {
+    -fx-spacing: 0.5em;
+    -fx-padding: 0.3em;
+}
+
+.sound {
+    -fx-alignment: center-left;
+    -fx-padding: 0.7em 1em;
+}
+
+.sound-title {
+    -fx-font-weight: bold;
+}
+
+.sound-source {
+    -fx-opacity: 0.75;
+    -fx-font-size: 0.9em;
+}

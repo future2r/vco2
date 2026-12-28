@@ -27,27 +27,32 @@ public final class MainViewModel {
             new ReadOnlyObjectWrapper<>(this, "cables", Map.of());
     private final ReadOnlyObjectWrapper<Optional<Jack>> chosenJack =
             new ReadOnlyObjectWrapper<>(this, "chosenJack", Optional.empty());
+    private final ReadOnlyObjectWrapper<Patch> patch = new ReadOnlyObjectWrapper<>(this, "patch", Patch.INITIAL);
     private final ReadOnlyStringWrapper status = new ReadOnlyStringWrapper(this, "status", "");
 
     /// Whether a whole patch is being set, which does not describe every control.
     private boolean loading;
 
-    /// Creates the state of a new window with the initial patch.
+    private final SoundViewModel sounds;
+
+    /// Creates the state of a new window with the first sound of the library.
     ///
-    /// @param engine plays the patch
-    public MainViewModel(final Engine engine) {
+    /// @param engine  plays the patch
+    /// @param dialogs asks the user
+    public MainViewModel(final Engine engine, final Dialogs dialogs) {
         this.engine = engine;
         for (final var control : Control.values()) {
             final var position = new SimpleDoubleProperty(this, control.name(), control.initial());
             this.positions.put(control, position);
             position.subscribe((_, value) -> move(control, value.doubleValue()));
         }
-        setPatch(Patch.INITIAL);
+        this.sounds = new SoundViewModel(this, dialogs);
     }
 
     private void move(final Control control, final double position) {
         this.engine.move(control, position);
         if (!this.loading) {
+            this.patch.set(this.patch.get().with(control, position));
             this.status.set(ControlTexts.describe(control, moved -> this.positions.get(moved).get()));
         }
     }
@@ -88,28 +93,39 @@ public final class MainViewModel {
 
     /// {@return the positions of all controls and the cables}
     public Patch getPatch() {
-        final var values = new EnumMap<Control, Double>(Control.class);
-        this.positions.forEach((control, position) -> values.put(control, position.get()));
-        return new Patch(values, this.cables.get());
+        return this.patch.get();
+    }
+
+    /// Returns the positions of all controls and the cables.
+    ///
+    /// @return the property, never `null`
+    public ReadOnlyObjectProperty<Patch> patchProperty() {
+        return this.patch.getReadOnlyProperty();
+    }
+
+    /// {@return the sounds of the library and the files}
+    public SoundViewModel sounds() {
+        return this.sounds;
     }
 
     /// Sets all controls and cables.
     ///
-    /// @param patch the patch
-    public void setPatch(final Patch patch) {
+    /// @param newPatch the patch
+    public void setPatch(final Patch newPatch) {
         this.loading = true;
         try {
-            patch.positions().forEach((control, position) -> this.positions.get(control).set(position));
+            newPatch.positions().forEach((control, position) -> this.positions.get(control).set(position));
         } finally {
             this.loading = false;
         }
         this.chosenJack.set(Optional.empty());
-        setCables(patch);
+        setCables(newPatch);
     }
 
-    private void setCables(final Patch patch) {
-        this.engine.connect(patch.cables());
-        this.cables.set(patch.cables());
+    private void setCables(final Patch newPatch) {
+        this.engine.connect(newPatch.cables());
+        this.cables.set(newPatch.cables());
+        this.patch.set(newPatch);
         this.status.set(Messages.format("status.patching"));
     }
 
@@ -167,6 +183,25 @@ public final class MainViewModel {
     public void unplugAll() {
         plug(Optional.empty());
         setCables(new Patch(getPatch().positions(), Map.of()));
+    }
+
+    /// Presses a key.
+    ///
+    /// @param key the MIDI note number
+    public void press(final int key) {
+        this.engine.press(key);
+    }
+
+    /// Releases a key.
+    ///
+    /// @param key the MIDI note number
+    public void release(final int key) {
+        this.engine.release(key);
+    }
+
+    /// Releases all keys and the button for the manual start.
+    public void releaseAll() {
+        this.engine.releaseAll();
     }
 
     /// Starts the envelopes by hand, as long as the button is held.

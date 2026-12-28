@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.layout.BorderPane?>
+<?import name.ulbricht.vco2.view.Logo?>
+
+<BorderPane fx:id="rootPane" stylesheets="@MainView.css" xmlns="http://javafx.com/javafx/27"
+    xmlns:fx="http://javafx.com/fxml/1" fx:controller="name.ulbricht.vco2.view.MainViewController">
+
+    <top>
+        <MenuBar useSystemMenuBar="true">
+            <Menu text="%menu.file">
+                <MenuItem text="%menu.file.exit" onAction="#handleExit" />
+            </Menu>
+            <Menu text="%menu.help">
+                <MenuItem text="%menu.help.about" accelerator="F1" onAction="#handleAbout" />
+            </Menu>
+        </MenuBar>
+    </top>
+
+    <center>
+        <Logo />
+    </center>
+
+</BorderPane>

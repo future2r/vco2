@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<fx:root type="javafx.scene.layout.StackPane" styleClass="logo" maxWidth="-Infinity" maxHeight="-Infinity"
+    xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
+
+    <Group>
+        <SVGPath styleClass="logo-line" content="M-262 38 L-195 162 L-128 38" />
+        <SVGPath styleClass="logo-line" content="M10 38 H-62 Q-92 38 -92 68 V132 Q-92 162 -62 162 H10" />
+        <Circle styleClass="logo-line" centerX="104" centerY="100" radius="62" />
+        <SVGPath styleClass="logo-wave" content="M60 118 L90 80 V118 L120 80 V118 L148 82" />
+        <SVGPath styleClass="logo-two" content="M176 134 H202 V147 H176 V161 H203" />
+    </Group>
+
+</fx:root>

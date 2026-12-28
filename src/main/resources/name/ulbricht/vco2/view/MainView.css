@@ -1,0 +1,59 @@
+/*
+ * The colors of the application. The instrument is always dark, like the front panel it shows.
+ */
+
+.root {
+    -fx-base: #2b2e30;
+    -fx-background: #1a1a1a;
+    -fx-control-inner-background: #0f1010;
+    -fx-accent: #b87419;
+    -fx-default-button: #8a5712;
+    -fx-focus-color: #ffb347;
+    -fx-faint-focus-color: #ffb34722;
+    -fx-box-border: #55534d;
+    -vco2-panel: #2f3335;
+    -vco2-print: #ecebe5;
+    -vco2-accent: #ffb347;
+}
+
+.logo-line, .logo-wave, .logo-two {
+    -fx-fill: null;
+    -fx-stroke: -vco2-print;
+    -fx-stroke-width: 15;
+}
+
+.logo-wave {
+    -fx-stroke: -vco2-accent;
+    -fx-stroke-width: 11;
+}
+
+.logo-two {
+    -fx-stroke: -vco2-accent;
+    -fx-stroke-width: 9;
+}
+
+.about-content {
+    -fx-spacing: 1em;
+}
+
+.about-header {
+    -fx-spacing: 1.2em;
+}
+
+.about-title {
+    -fx-spacing: 0.3em;
+}
+
+.about-name {
+    -fx-font-size: 1.5em;
+    -fx-font-weight: bold;
+}
+
+.about-description {
+    -fx-pref-width: 22em;
+}
+
+.about-details {
+    -fx-hgap: 1.2em;
+    -fx-vgap: 0.3em;
+}

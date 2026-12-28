@@ -14,10 +14,12 @@ public final class MainView {
 
     /// Loads the main view from its FXML file.
     ///
+    /// @param viewModel the state of the window
     /// @return the loader, which holds the root node and the [MainViewController]
     /// @throws IOException if the FXML file cannot be loaded
-    public static FXMLLoader load() throws IOException {
+    public static FXMLLoader load(final MainViewModel viewModel) throws IOException {
         final var loader = new FXMLLoader(MainView.class.getResource("MainView.fxml"), Messages.getBundle());
+        loader.setControllerFactory(_ -> new MainViewController(viewModel));
         loader.load();
         return loader;
     }

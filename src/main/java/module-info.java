@@ -12,5 +12,6 @@ module name.ulbricht.vco2 {
     // Only the JavaFX launcher needs access, to create the application class
     exports name.ulbricht.vco2 to javafx.graphics;
 
+    opens name.ulbricht.vco2.patch to javafx.fxml;
     opens name.ulbricht.vco2.view to javafx.fxml;
 }

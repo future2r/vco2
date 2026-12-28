@@ -42,6 +42,8 @@ public enum Scale {
     /// The position of [#FREQUENCY] at which an oscillator plays the note of the key: 65.4 Hz, the C of the lowest key.
     public static final double LOWEST_KEY = FREQUENCY.toPosition(440 * Math.pow(2, -33.0 / 12));
 
+    private static final double SEMITONE = Math.log(2) / 12 / Math.log(1000);
+
     private final double min;
     private final double max;
     private final boolean exponential;
@@ -71,6 +73,21 @@ public enum Scale {
                 ? Math.log(Math.max(value, this.min) / this.min) / Math.log(this.max / this.min)
                 : (value - this.min) / (this.max - this.min);
         return Math.clamp(position, 0, 1);
+    }
+
+    /// {@return how far a turn of the mouse wheel or an arrow key moves the control: a semitone for a frequency}
+    public double step() {
+        return this == FREQUENCY ? SEMITONE : 0.02;
+    }
+
+    /// Finds the next position at which a control stops. A frequency stops at the notes of the keyboard, so that
+    /// oscillators are easily tuned to intervals.
+    ///
+    /// @param position the position from 0 to 1
+    /// @return the position from 0 to 1
+    public double snap(final double position) {
+        return this == FREQUENCY
+                ? Math.clamp(LOWEST_KEY + Math.rint((position - LOWEST_KEY) / SEMITONE) * SEMITONE, 0, 1) : position;
     }
 
     /// {@return the number of positions of a switch, or 0 for a control that moves freely}

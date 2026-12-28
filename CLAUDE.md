@@ -35,7 +35,8 @@ ask instead of guessing.
 - The UI is built in FXML where possible, in Java only what is drawn or computed. Colors are defined only in
   `MainView.css`; the instrument is always dark.
 - Every text exists in `messages.properties` (English) and `messages_de.properties` (German); `MessagesTest` checks
-  the keys.
+  the keys. Only the print of the front panel and the names of its controls and jacks (`Control`, `Jack`) are always
+  English.
 - Tests need neither a display nor an audio device: JavaFX runs headless (`test.jvm.options`).
 - UI without a window: `mvnw test -Dtest=MainViewTest -Dscreenshot=docs/screenshot.png` renders the picture of the
   README; render it again after a visible change.

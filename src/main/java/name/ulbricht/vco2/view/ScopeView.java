@@ -1,0 +1,88 @@
+package name.ulbricht.vco2.view;
+
+import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
+import javafx.scene.layout.Pane;
+import javafx.scene.shape.Polyline;
+import javafx.scene.shape.Rectangle;
+
+import name.ulbricht.vco2.engine.ScopeBuffer;
+
+/// Shows the wave that is played.
+public final class ScopeView extends Pane {
+
+    /// How many samples are shown, 20 milliseconds.
+    private static final int SHOWN = 960;
+
+    /// How many samples are searched for the start of a wave, so that the picture stands still. Enough for 25 Hertz.
+    private static final int SEARCHED = 1920;
+
+    /// The number of samples between two points of the line.
+    private static final int STEP = 4;
+
+    private final Polyline line = new Polyline();
+    private final float[] samples = new float[SEARCHED + SHOWN];
+    private final AnimationTimer timer = new AnimationTimer() {
+
+        @Override
+        public void handle(final long now) {
+            draw();
+        }
+    };
+    private ScopeBuffer buffer = new ScopeBuffer();
+
+    /// Creates an empty picture. It moves as long as it is in a window.
+    public ScopeView() {
+        getStyleClass().add("scope");
+        this.line.getStyleClass().add("scope-line");
+        final var clip = new Rectangle();
+        clip.widthProperty().bind(widthProperty());
+        clip.heightProperty().bind(heightProperty());
+        setClip(clip);
+        getChildren().add(this.line);
+        sceneProperty().flatMap(Scene::windowProperty).subscribe(window -> {
+            if (window != null) {
+                this.timer.start();
+            } else {
+                this.timer.stop();
+            }
+        });
+    }
+
+    /// Sets where the samples come from.
+    ///
+    /// @param newBuffer the samples played last
+    void setBuffer(final ScopeBuffer newBuffer) {
+        this.buffer = newBuffer;
+    }
+
+    private void draw() {
+        this.buffer.read(this.samples);
+        final var first = findStart(this.samples, SEARCHED);
+        final var points = new Double[SHOWN / STEP * 2];
+        for (var index = 0; index < points.length; index += 2) {
+            final var sample = index / 2 * STEP;
+            points[index] = getWidth() * sample / (SHOWN - STEP);
+            points[index + 1] = getHeight() * (1 - this.samples[first + sample]) / 2;
+        }
+        this.line.getPoints().setAll(points);
+    }
+
+    /// Finds where a wave starts: at the steepest way up through zero.
+    ///
+    /// @param samples  the samples
+    /// @param searched how many of them to look at
+    /// @return the index of the first sample to show, 0 if there is no wave
+    static int findStart(final float[] samples, final int searched) {
+        var start = 0;
+        var steepest = 0f;
+        for (var index = 1; index < searched; index++) {
+            final var rise = samples[index] - samples[index - 1];
+            if (samples[index - 1] < 0 && samples[index] >= 0 && rise > steepest) {
+                steepest = rise;
+                start = index;
+            }
+        }
+        return start;
+    }
+}

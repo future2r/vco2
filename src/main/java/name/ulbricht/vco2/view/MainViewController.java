@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
 
 import name.ulbricht.vco2.Messages;
 
@@ -12,10 +13,32 @@ public final class MainViewController {
 
     @FXML
     private Parent rootPane;
+    @FXML
+    private PanelView panelView;
+    @FXML
+    private ScopeView scopeView;
+    @FXML
+    private Label statusLabel;
 
-    /// Creates the controller; the FXML loader calls this.
-    public MainViewController() {
-        // the FXML loader fills the fields later
+    private final MainViewModel viewModel;
+
+    /// Creates the controller.
+    ///
+    /// @param viewModel the state of the window
+    MainViewController(final MainViewModel viewModel) {
+        this.viewModel = viewModel;
+    }
+
+    @FXML
+    private void initialize() {
+        this.panelView.connect(this.viewModel);
+        this.scopeView.setBuffer(this.viewModel.scope());
+        this.statusLabel.textProperty().bind(this.viewModel.statusProperty());
+    }
+
+    @FXML
+    private void handleUnplugAll() {
+        this.viewModel.unplugAll();
     }
 
     @FXML

@@ -12,6 +12,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+import name.ulbricht.vco2.engine.Engine;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /// Operates the content of the main window.
@@ -57,7 +59,7 @@ class MainViewTest {
     }
 
     private static Scene open() throws Exception {
-        final var scene = new Scene(MainView.load().<Parent>getRoot(), WIDTH, HEIGHT);
+        final var scene = new Scene(MainView.load(new MainViewModel(new Engine())).<Parent>getRoot(), WIDTH, HEIGHT);
         scene.getRoot().applyCss();
         scene.getRoot().layout();
         return scene;

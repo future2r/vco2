@@ -18,8 +18,8 @@ public enum Control {
     /// Ring modulator: VCO 2.
     RING_VCO2(Scale.LEVEL, 0, "Ring modulator: VCO 2"),
 
-    /// Ring modulator: audio or DC.
-    RING_DC(Scale.SWITCH, 0, "Ring modulator: audio or DC"),
+    /// Ring modulator coupling.
+    RING_DC(Scale.SWITCH, 0, "Ring modulator coupling"),
 
     /// VCO 1 initial frequency.
     VCO1_FREQUENCY(Scale.FREQUENCY, Scale.LOWEST_KEY, "VCO 1 initial frequency"),
@@ -27,8 +27,8 @@ public enum Control {
     /// VCO 1 fine tune.
     VCO1_FINE(Scale.FINE_TUNE, 0.5, "VCO 1 fine tune"),
 
-    /// VCO 1: audio or low frequency.
-    VCO1_LOW(Scale.SWITCH, 0, "VCO 1: audio or low frequency"),
+    /// VCO 1 range.
+    VCO1_LOW(Scale.SWITCH, 0, "VCO 1 range"),
 
     /// VCO 1 FM: sample and hold.
     VCO1_FM_HOLD(Scale.LEVEL, 0, "VCO 1 FM: sample and hold"),
@@ -48,8 +48,8 @@ public enum Control {
     /// VCO 2 pulse width.
     VCO2_WIDTH(Scale.PULSE_WIDTH, 0.5, "VCO 2 pulse width"),
 
-    /// VCO 2: audio or low frequency.
-    VCO2_LOW(Scale.SWITCH, 0, "VCO 2: audio or low frequency"),
+    /// VCO 2 range.
+    VCO2_LOW(Scale.SWITCH, 0, "VCO 2 range"),
 
     /// VCO 2 FM: sample and hold.
     VCO2_FM_HOLD(Scale.LEVEL, 0, "VCO 2 FM: sample and hold"),
@@ -72,8 +72,8 @@ public enum Control {
     /// VCO 3 pulse width.
     VCO3_WIDTH(Scale.PULSE_WIDTH, 0.5, "VCO 3 pulse width"),
 
-    /// VCO 3: audio or low frequency.
-    VCO3_LOW(Scale.SWITCH, 0, "VCO 3: audio or low frequency"),
+    /// VCO 3 range.
+    VCO3_LOW(Scale.SWITCH, 0, "VCO 3 range"),
 
     /// VCO 3 FM: noise.
     VCO3_FM_NOISE(Scale.LEVEL, 0, "VCO 3 FM: noise"),
@@ -132,8 +132,8 @@ public enum Control {
     /// AR release time.
     AR_RELEASE(Scale.FALL_TIME, 0.3, "AR release time"),
 
-    /// Envelope gate: sample and hold or keyboard.
-    GATE_KEYBOARD(Scale.SWITCH, 1, "Envelope gate: sample and hold or keyboard"),
+    /// Envelope gate source.
+    GATE_KEYBOARD(Scale.SWITCH, 1, "Envelope gate source"),
 
     /// VCA initial gain.
     VCA_GAIN(Scale.LEVEL, 0, "VCA initial gain"),
@@ -195,11 +195,11 @@ public enum Control {
     /// Internal clock: rate.
     HOLD_RATE(Scale.CLOCK_RATE, 0.4, "Internal clock: rate"),
 
-    /// Keyboard: tone interval.
-    KEYBOARD_INTERVAL(Scale.INTERVAL, 0.5, "Keyboard: tone interval"),
+    /// Keyboard: variable tone interval.
+    KEYBOARD_INTERVAL(Scale.INTERVAL, 0.5, "Keyboard: variable tone interval"),
 
-    /// Keyboard: variable or fixed tone interval.
-    KEYBOARD_FIXED(Scale.SWITCH, 1, "Keyboard: variable or fixed tone interval"),
+    /// Keyboard: tone interval mode.
+    KEYBOARD_FIXED(Scale.SWITCH, 1, "Keyboard: tone interval mode"),
 
     /// Keyboard: tuning.
     KEYBOARD_TUNING(Scale.FINE_TUNE, 0.5, "Keyboard: tuning"),

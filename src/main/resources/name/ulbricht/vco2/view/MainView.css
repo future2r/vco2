@@ -57,3 +57,211 @@
     -fx-hgap: 1.2em;
     -fx-vgap: 0.3em;
 }
+
+.top-bar {
+    -fx-alignment: center-left;
+    -fx-spacing: 1em;
+    -fx-padding: 0.6em 1em;
+}
+
+.scope {
+    -fx-min-width: 190;
+    -fx-pref-width: 190;
+    -fx-pref-height: 36;
+    -fx-background-color: -fx-box-border, #07100a;
+    -fx-background-insets: 0, 1;
+}
+
+.scope-line {
+    -fx-stroke: #7dffa0;
+    -fx-stroke-width: 1.5;
+}
+
+/* The front panel, in its own units: the window scales it as a whole. */
+
+.panel {
+    -fx-font-size: 12;
+    -fx-background-color: #4a4e50, -vco2-panel;
+    -fx-background-insets: 0, 1;
+}
+
+.brand {
+    -fx-background-color: -vco2-print, -vco2-panel;
+    -fx-background-insets: 0, 1.5;
+}
+
+.print {
+    -fx-fill: -vco2-print;
+}
+
+.panel-holes {
+    -fx-stroke: #0a0b0b;
+    -fx-stroke-width: 9;
+    -fx-stroke-line-cap: round;
+}
+
+.panel-line {
+    -fx-fill: null;
+    -fx-stroke: #e6e5de;
+    -fx-stroke-line-join: round;
+}
+
+.panel-box {
+    -fx-fill: -vco2-panel;
+    -fx-stroke: -vco2-print;
+    -fx-stroke-width: 1.5;
+}
+
+.panel-glyph {
+    -fx-fill: null;
+    -fx-stroke: -vco2-print;
+    -fx-stroke-width: 1.1;
+    -fx-stroke-line-join: round;
+}
+
+.panel-arrow {
+    -fx-fill: #e6e5de;
+}
+
+.panel-lamp {
+    -fx-fill: radial-gradient(center 40% 38%, radius 60%, #ff8d80, #e02a1f 45%);
+    -fx-stroke: #5c0f0a;
+}
+
+.panel-power {
+    -fx-fill: #0a0a0a;
+    -fx-stroke: #666666;
+}
+
+.panel-power-lever {
+    -fx-fill: #3a3c3e;
+}
+
+.fader {
+    -fx-padding: 0;
+}
+
+.fader .track {
+    -fx-background-color: #050606;
+    -fx-background-insets: 0;
+    -fx-background-radius: 2;
+    -fx-padding: 2;
+}
+
+.fader .thumb {
+    -fx-padding: 10;
+    -fx-background-color: #000000, #4b4d4f, linear-gradient(to bottom right, #3c3e40, #111213 45%, #060606);
+    -fx-background-insets: 0, 1, 2;
+    -fx-background-radius: 2;
+    -fx-effect: dropshadow(gaussian, #00000099, 5, 0, 4, 4);
+}
+
+.fader:focused .thumb {
+    -fx-background-color: -vco2-accent, #000000, linear-gradient(to bottom right, #3c3e40, #111213 45%, #060606);
+}
+
+.knob .dial {
+    -fx-background-color: radial-gradient(center 45% 40%, radius 50%, #e8e6df 54%, #17181a 62%, #17181a 90%, #050505);
+    -fx-background-radius: 100;
+    -fx-effect: dropshadow(gaussian, #00000099, 7, 0, 3, 5);
+}
+
+.knob:focused .dial {
+    -fx-border-color: -vco2-accent;
+    -fx-border-radius: 100;
+}
+
+.knob .pointer {
+    -fx-background-color: linear-gradient(to bottom, #ffffff 24%, transparent 24%);
+    -fx-scale-x: 0.05;
+}
+
+.panel-switch, .panel-switch:hover, .panel-switch:armed {
+    -fx-min-width: 14;
+    -fx-max-width: 14;
+    -fx-min-height: 26;
+    -fx-max-height: 26;
+    -fx-padding: 0;
+    -fx-background-color: #6b6e70, #070707;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+}
+
+.panel-switch:focused {
+    -fx-background-color: -vco2-accent, #070707;
+}
+
+.panel-switch .lever {
+    -fx-min-width: 10;
+    -fx-max-width: 10;
+    -fx-min-height: 11;
+    -fx-max-height: 11;
+    -fx-background-color: #75787a;
+}
+
+.jack, .jack:hover, .jack:armed, .start-button, .start-button:hover {
+    -fx-min-width: 24;
+    -fx-max-width: 24;
+    -fx-min-height: 24;
+    -fx-max-height: 24;
+    -fx-padding: 0;
+    -fx-background-radius: 12;
+}
+
+.jack, .jack:hover, .jack:armed {
+    -fx-background-color: #4d4636, #cfc5ab, #7d7462, #e9dfc6, #050505;
+    -fx-background-insets: 0, 1, 4, 6, 8.5;
+}
+
+.jack:hover {
+    -fx-background-color: #4d4636, #fff8e4, #7d7462, #e9dfc6, #050505;
+}
+
+.jack:focused, .jack:chosen {
+    -fx-background-color: -vco2-accent, #cfc5ab, #7d7462, #e9dfc6, #050505;
+    -fx-background-insets: -1, 1, 4, 6, 8.5;
+}
+
+.jack:chosen {
+    -fx-background-insets: -4, 1, 4, 6, 8.5;
+    -fx-background-radius: 16;
+}
+
+.start-button, .start-button:hover {
+    -fx-background-color: #55585a, radial-gradient(center 42% 38%, radius 55%, #ffffff 20%, #cfccc2 40%, #77756d);
+    -fx-background-insets: 0, 1;
+}
+
+.start-button:focused {
+    -fx-background-color: -vco2-accent, radial-gradient(center 42% 38%, radius 55%, #ffffff 20%, #cfccc2 40%, #77756d);
+}
+
+.start-button:armed {
+    -fx-background-color: #55585a, #77756d;
+}
+
+.cable-shadow, .cable, .cable-shine {
+    -fx-fill: null;
+    -fx-stroke-line-cap: round;
+}
+
+.cable-shadow {
+    -fx-stroke: #00000061;
+    -fx-stroke-width: 8;
+}
+
+.cable {
+    -fx-stroke: #8f8b80;
+    -fx-stroke-width: 7;
+}
+
+.cable-shine {
+    -fx-stroke: #d9d5c8;
+    -fx-stroke-width: 4;
+}
+
+.plug {
+    -fx-stroke: #efece2;
+    -fx-stroke-width: 16;
+    -fx-stroke-line-cap: round;
+}

@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.transform.Scale?>
+<?import javafx.scene.transform.Translate?>
+<?import name.ulbricht.vco2.view.Fader?>
+<?import name.ulbricht.vco2.view.JackView?>
+<?import name.ulbricht.vco2.view.Knob?>
+<?import name.ulbricht.vco2.view.Logo?>
+<?import name.ulbricht.vco2.view.PanelSwitch?>
+<?import name.ulbricht.vco2.view.Print?>
+
+<fx:root type="javafx.scene.layout.Pane" styleClass="panel" prefWidth="1784" prefHeight="865"
+    xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
+
+    <!-- the drawing uses its own units -->
+    <Group>
+        <transforms>
+            <Scale x="1.3" y="1.3" />
+            <Translate x="-128" y="-50" />
+        </transforms>
+        <SVGPath styleClass="panel-holes"
+            content="M213 546h.01M230.4 546h.01M247.8 546h.01M265.2 546h.01M282.6 546h.01M300 546h.01M317.4 546h.01
+            M334.79999999999995 546h.01M352.2 546h.01M369.6 546h.01M387 546h.01M404.4 546h.01M205 561h.01
+            M222.4 561h.01M239.8 561h.01M257.2 561h.01M274.6 561h.01M292 561h.01M309.4 561h.01
+            M326.79999999999995 561h.01M344.2 561h.01M361.6 561h.01M379 561h.01M396.4 561h.01M213 576h.01
+            M230.4 576h.01M247.8 576h.01M265.2 576h.01M282.6 576h.01M300 576h.01M317.4 576h.01
+            M334.79999999999995 576h.01M352.2 576h.01M369.6 576h.01M387 576h.01M404.4 576h.01M205 591h.01
+            M222.4 591h.01M239.8 591h.01M257.2 591h.01M274.6 591h.01M292 591h.01M309.4 591h.01
+            M326.79999999999995 591h.01M344.2 591h.01M361.6 591h.01M379 591h.01M396.4 591h.01M213 606h.01
+            M230.4 606h.01M247.8 606h.01M265.2 606h.01M282.6 606h.01M300 606h.01M317.4 606h.01
+            M334.79999999999995 606h.01M352.2 606h.01M369.6 606h.01M387 606h.01M404.4 606h.01M205 621h.01
+            M222.4 621h.01M239.8 621h.01M257.2 621h.01M274.6 621h.01M292 621h.01M309.4 621h.01
+            M326.79999999999995 621h.01M344.2 621h.01M361.6 621h.01M379 621h.01M396.4 621h.01M213 636h.01
+            M230.4 636h.01M247.8 636h.01M265.2 636h.01M282.6 636h.01M300 636h.01M317.4 636h.01
+            M334.79999999999995 636h.01M352.2 636h.01M369.6 636h.01M387 636h.01M404.4 636h.01M205 651h.01
+            M222.4 651h.01M239.8 651h.01M257.2 651h.01M274.6 651h.01M292 651h.01M309.4 651h.01
+            M326.79999999999995 651h.01M344.2 651h.01M361.6 651h.01M379 651h.01M396.4 651h.01M1193 546h.01
+            M1210.4 546h.01M1227.8 546h.01M1245.2 546h.01M1262.6 546h.01M1280 546h.01M1297.4 546h.01
+            M1314.8 546h.01M1332.2 546h.01M1349.6 546h.01M1367 546h.01M1384.4 546h.01M1185 561h.01
+            M1202.4 561h.01M1219.8 561h.01M1237.2 561h.01M1254.6 561h.01M1272 561h.01M1289.4 561h.01
+            M1306.8 561h.01M1324.2 561h.01M1341.6 561h.01M1359 561h.01M1376.4 561h.01M1193 576h.01
+            M1210.4 576h.01M1227.8 576h.01M1245.2 576h.01M1262.6 576h.01M1280 576h.01M1297.4 576h.01
+            M1314.8 576h.01M1332.2 576h.01M1349.6 576h.01M1367 576h.01M1384.4 576h.01M1185 591h.01
+            M1202.4 591h.01M1219.8 591h.01M1237.2 591h.01M1254.6 591h.01M1272 591h.01M1289.4 591h.01
+            M1306.8 591h.01M1324.2 591h.01M1341.6 591h.01M1359 591h.01M1376.4 591h.01M1193 606h.01
+            M1210.4 606h.01M1227.8 606h.01M1245.2 606h.01M1262.6 606h.01M1280 606h.01M1297.4 606h.01
+            M1314.8 606h.01M1332.2 606h.01M1349.6 606h.01M1367 606h.01M1384.4 606h.01M1185 621h.01
+            M1202.4 621h.01M1219.8 621h.01M1237.2 621h.01M1254.6 621h.01M1272 621h.01M1289.4 621h.01
+            M1306.8 621h.01M1324.2 621h.01M1341.6 621h.01M1359 621h.01M1376.4 621h.01M1193 636h.01
+            M1210.4 636h.01M1227.8 636h.01M1245.2 636h.01M1262.6 636h.01M1280 636h.01M1297.4 636h.01
+            M1314.8 636h.01M1332.2 636h.01M1349.6 636h.01M1367 636h.01M1384.4 636h.01M1185 651h.01
+            M1202.4 651h.01M1219.8 651h.01M1237.2 651h.01M1254.6 651h.01M1272 651h.01M1289.4 651h.01
+            M1306.8 651h.01M1324.2 651h.01M1341.6 651h.01M1359 651h.01M1376.4 651h.01" />
+        <SVGPath styleClass="panel-line"
+            content="M311 60V517M450 60V517M621 60V517M761 60V517M1040 60V517M1180 60V517M1318 60V517M503 545V692
+            M620 527V692M893 527V692M1092 527V692M160 90H203M224 108V148M262 166H278M274 232H278M151 252V306
+            M186 252V341M221 252V306M263 252V282L290 306M221 416V441M290 416V441M151 414V441M399 225L419 206
+            M399 242L419 258M345 255V278L325 306M360 255V306M374 255V280L394 306M386 255V276L430 306
+            M535 222L558 206M535 230H586L596 210M535 238H590L596 255M535 246L558 258M478 255V278L464 306
+            M499 255V306M512 255V280L533 306M523 255V274L568 306M604 303V310M711 225L734 206M711 242L734 258
+            M657 255V278L638 306M673 255V306M688 255V280L709 306M700 255V276L744 306M896 220H855L778 306
+            M896 227H862L813 306M896 234H870L848 306M896 241H886L883 306M905 257L918 306M998 232H1012
+            M962 257V276L988 306M976 257V274L1023 306M1060 97H1164M1060 120H1164M1060 143H1164M1060 167H1164
+            M1060 189H1164M1140 232H1150M1040 276H1180M1070 276V260M1093 276V260M1093 324V338M1128 324V338
+            M1128 403V386M1118 426L1124 441M1140 426L1158 441M1093 441V412M1278 232H1287
+            M1205 222H1186V280L1196 306M1205 244H1192V262L1231 306M1220 257V268L1267 306
+            M1262 257V268L1300 306M1341 92H1324V145L1334 156M1435 92H1450V190L1440 208M1324 130H1330
+            M1444 130H1450M1324 142H1388L1406 190V210M1386 137L1372 156M1352 201L1364 178M1336 221V252
+            M1370 221V252M1336 276V306M1370 276V306M1406 304V343M1440 304V343M1450 190V392M1405 379V441
+            M325 443V438H345M407 438H430V443M464 443V438H485M548 438H568V443M638 443V438H660M722 438H744V443
+            M778 443V438H832M862 438H918V443M953 443V438H970M1006 438H1023V443M1196 443V438H1201
+            M1226 438H1231V443M1267 429V424H1270M1300 429V424H1297M1336 443V438H1341M1366 438H1370V443
+            M151 465V478M221 465V478M290 465V478M325 465V478M360 465V478M394 465V478M430 465V478M464 465V478
+            M499 465V478M533 465V478M568 465V478M603 465V478M638 465V478M673 465V478M709 465V478M744 465V478
+            M778 465V478M813 465V478M848 465V478M883 465V478M918 465V478M953 465V478M988 465V478
+            M1023 465V478M1093 465V478M1196 465V478M1231 465V478M1267 465V478M1300 465V478M1336 465V478
+            M1370 465V478M1405 465V478M650 545H694M650 580H694M650 616H694M650 651H694M800 545H862
+            M800 580H862M860 528H862V580H882V573M860 563H862M876 573L882 561L888 573ZM800 616H870
+            M860 598V616M800 651H812M834 651H870M930 528H937M918 540V555M156 595H160V670H156M160 620H156
+            M160 645H156M954 598H957V690H985M918 680V703H1028M1046 545H1040V622H1048M1070 580H1078V622H1065
+            M1057 632V640M1028 687H1040V640L1050 630M1050 625a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M162 310h6
+            M162 334.5h6M162 359h6M162 383.5h6M162 408h6M232 310h6M232 334.5h6M232 359h6M232 383.5h6
+            M232 408h6M301 310h6M301 334.5h6M301 359h6M301 383.5h6M301 408h6M371 310h6M371 334.5h6M371 359h6
+            M371 383.5h6M371 408h6M405 310h6M405 334.5h6M405 359h6M405 383.5h6M405 408h6M441 310h6
+            M441 334.5h6M441 359h6M441 383.5h6M441 408h6M510 310h6M510 334.5h6M510 359h6M510 383.5h6
+            M510 408h6M544 310h6M544 334.5h6M544 359h6M544 383.5h6M544 408h6M579 310h6M579 334.5h6M579 359h6
+            M579 383.5h6M579 408h6M614 310h6M614 334.5h6M614 359h6M614 383.5h6M614 408h6M684 310h6
+            M684 334.5h6M684 359h6M684 383.5h6M684 408h6M720 310h6M720 334.5h6M720 359h6M720 383.5h6
+            M720 408h6M755 310h6M755 334.5h6M755 359h6M755 383.5h6M755 408h6M789 310h6M789 334.5h6M789 359h6
+            M789 383.5h6M789 408h6M824 310h6M824 334.5h6M824 359h6M824 383.5h6M824 408h6M859 310h6
+            M859 334.5h6M859 359h6M859 383.5h6M859 408h6M894 310h6M894 334.5h6M894 359h6M894 383.5h6
+            M894 408h6M929 310h6M929 334.5h6M929 359h6M929 383.5h6M929 408h6M999 310h6M999 334.5h6M999 359h6
+            M999 383.5h6M999 408h6M1034 310h6M1034 334.5h6M1034 359h6M1034 383.5h6M1034 408h6M1069 310h6
+            M1069 334.5h6M1069 359h6M1069 383.5h6M1069 408h6M1173 310h6M1173 334.5h6M1173 359h6M1173 383.5h6
+            M1173 408h6M1207 310h6M1207 334.5h6M1207 359h6M1207 383.5h6M1207 408h6M1242 310h6M1242 334.5h6
+            M1242 359h6M1242 383.5h6M1242 408h6M1278 310h6M1278 334.5h6M1278 359h6M1278 383.5h6M1278 408h6
+            M1311 310h6M1311 334.5h6M1311 359h6M1311 383.5h6M1311 408h6M1347 310h6M1347 334.5h6M1347 359h6
+            M1347 383.5h6M1347 408h6M1381 310h6M1381 334.5h6M1381 359h6M1381 383.5h6M1381 408h6M1417 212h6
+            M1417 234.5h6M1417 257h6M1417 279.5h6M1417 302h6M1451 212h6M1451 234.5h6M1451 257h6M1451 279.5h6
+            M1451 302h6M492 548h6M492 572.5h6M492 597h6M492 621.5h6M492 646h6M544 548h6M544 572.5h6
+            M544 597h6M544 621.5h6M544 646h6M579 548h6M579 572.5h6M579 597h6M579 621.5h6M579 646h6M981 550h6
+            M981 574.5h6M981 599h6M981 623.5h6M981 648h6M1016 550h6M1016 574.5h6M1016 599h6M1016 623.5h6
+            M1016 648h6M1122 548h6M1122 572.5h6M1122 597h6M1122 621.5h6M1122 646h6" />
+        <SVGPath styleClass="panel-box"
+            content="M190 151H262V181H190ZM141 218H200V248H141ZM212 218H274V248H212ZM334 212H399V255H334Z
+            M467 212H535V255H467ZM645 212H711V255H645ZM896 212H998V257H896ZM1046 212H1140V257H1046Z
+            M1205 212H1278V257H1205ZM1330 201H1375V221H1330ZM1069 340H1151V384H1069ZM1108 403H1150V426H1108Z
+            M1397 345H1446V377H1397ZM515 522H611V537H515ZM700 522H810V537H700ZM937 522H1018V538H937Z
+            M904 555H930V571H904ZM985 673H1028V700H985ZM162 534H186V557H162ZM812 645H834V658H812Z
+            M138 478H164V501H138ZM208 478H234V501H208ZM277 478H303V501H277ZM312 478H338V501H312Z
+            M347 478H373V501H347ZM381 478H407V501H381ZM417 478H443V501H417ZM451 478H477V501H451Z
+            M486 478H512V501H486ZM520 478H546V501H520ZM555 478H581V501H555ZM590 478H616V501H590Z
+            M625 478H651V501H625ZM660 478H686V501H660ZM696 478H722V501H696ZM731 478H757V501H731Z
+            M765 478H791V501H765ZM800 478H826V501H800ZM835 478H861V501H835ZM870 478H896V501H870Z
+            M905 478H931V501H905ZM940 478H966V501H940ZM975 478H1001V501H975ZM1010 478H1036V501H1010Z
+            M1080 478H1106V501H1080ZM1183 478H1209V501H1183ZM1218 478H1244V501H1218ZM1254 478H1280V501H1254Z
+            M1287 478H1313V501H1287ZM1323 478H1349V501H1323ZM1357 478H1383V501H1357ZM1392 478H1418V501H1392Z" />
+        <SVGPath styleClass="panel-glyph"
+            content="M213 496l6 -6v6l6 -6v6l6 -6M282 493q2.5 -7 5 0t5 0t5 0M385 497l4 -8l3 4h7l4 4
+            M422 493q2.5 -7 5 0t5 0t5 0M524 497l4 -8l3 4h7l4 4M560 496h3v-6h4v6h4v-6h4v6h2
+            M700 497l4 -8l3 4h7l4 4M736 493q2.5 -7 5 0t5 0t5 0M805 496h3v-6h4v6h4v-6h4v6h2
+            M840 496h4v-6h2v6h5v-6h2v6h4M875 496l6 -6v6l6 -6v6l6 -6M979 497l4 -8l3 4h7l4 4
+            M1015 493q2.5 -7 5 0t5 0t5 0M1258 497l4 -8h8l4 8M1291 497l4 -8l3 4h7l4 4
+            M422 222l6 -6v6l6 -6v6l6 -6M422 249h3v-6h4v6h4v-6h4v6h2M561 224l3 -6l3 6l3 -6l3 6l3 -6
+            M596 224l6 -6v6l6 -6v6l6 -6M561 246q2.5 -7 5 0t5 0t5 0M596 249h4v-6h2v6h5v-6h2v6h4
+            M736 222l6 -6v6l6 -6v6l6 -6M736 249h4v-6h2v6h5v-6h2v6h4M1119 487h4v-6h8v6h4M1153 487h7v-6v6h9
+            M814 674l4 -8h8l4 8M998 696h7v-6v6h9M1106 225l4 -8l3 4h7l4 4M1122 354l4 -8h8l4 8
+            M1051 207l4 -8l3 4h7l4 4M1085 207l4 -8l3 4h7l4 4M1120 207l4 -8l3 4h7l4 4M1155 207l4 -8l3 4h7l4 4" />
+        <SVGPath styleClass="panel-arrow"
+            content="M151 249l-3 6h6ZM221 249l-3 6h6ZM263 249l-3 6h6ZM345 256l-3 6h6ZM360 256l-3 6h6ZM374 256l-3 6h6Z
+            M386 256l-3 6h6ZM478 256l-3 6h6ZM499 256l-3 6h6ZM512 256l-3 6h6ZM523 256l-3 6h6ZM657 256l-3 6h6Z
+            M673 256l-3 6h6ZM688 256l-3 6h6ZM700 256l-3 6h6ZM962 258l-3 6h6ZM976 258l-3 6h6ZM905 258l-3 6h6Z
+            M1070 258l-3 6h6ZM1093 258l-3 6h6ZM1220 258l-3 6h6ZM1262 258l-3 6h6ZM1405 378l-3 6h6Z" />
+        <Circle styleClass="panel-lamp" centerX="1441" centerY="487" radius="8" />
+        <Rectangle styleClass="panel-power" x="1434" y="568" width="13" height="24" />
+        <Rectangle styleClass="panel-power-lever" x="1436" y="570" width="9" height="10" />
+    </Group>
+
+    <Print centerX="127.4" centerY="150.8" size="13" text="PREAMPLIFIER" />
+    <Print centerX="55.3" centerY="237.9" size="13" text="ENVELOPE&#10;FOLLOWER" />
+    <Print centerX="149.5" centerY="237.9" size="13" text="RING&#10;MODULATOR" />
+    <Print centerX="310.1" centerY="238.6" size="13" text="VOLTAGE&#10;CONTROLLED&#10;OSCILLATOR&#10;VCO-1" />
+    <Print centerX="484.9" centerY="238.6" size="13" text="VOLTAGE&#10;CONTROLLED&#10;OSCILLATOR&#10;VCO-2" />
+    <Print centerX="715" centerY="238.6" size="13" text="VOLTAGE&#10;CONTROLLED&#10;OSCILLATOR&#10;VCO-3" />
+    <Print centerX="1064.7" centerY="239.8" size="13" text="VOLTAGE&#10;CONTROLLED&#10;FILTER/RESONATOR&#10;VCF" />
+    <Print centerX="1224.6" centerY="239.2" size="12" text="ATTACK&#10;DECAY&#10;SUSTAIN&#10;RELEASE" />
+    <Print centerX="1283.1" centerY="248.3" size="9.5" text="ENVELOPE&#10;TRANSIENT&#10;GENERATOR" />
+    <Print centerX="1447.5" centerY="239.8" size="13" text="VOLTAGE&#10;CONTROLLED&#10;AMPLIFIER" />
+    <Print centerX="1591.9" centerY="209.3" size="13" text="MIXER" />
+    <Print centerX="1248" centerY="397.8" size="11.5" text="ATTACK&#10;RELEASE" />
+    <Print centerX="1303.9" centerY="416" size="9.5" text="ENVELOPE&#10;TRANSIENT&#10;GENERATOR" />
+    <Print centerX="1301.3" centerY="473.9" size="10" text="KEYBOARD&#10;GATE/TRIG" />
+    <Print centerX="1681.5" centerY="404.3" size="12.5" text="REVERB-&#10;ERATOR" />
+    <Print centerX="565.5" centerY="623.4" size="13" text="NOISE GENERATOR" />
+    <Print centerX="815.1" centerY="623.4" size="13" text="VOLTAGE PROCESSORS" />
+    <Print centerX="1104.4" centerY="624" size="13" text="SAMPLE &amp; HOLD" />
+    <Print centerX="1025.7" centerY="666.9" size="9.5" text="NOISE&#10;GEN" />
+    <Print centerX="1141.4" centerY="820.3" size="9.5" text="INTERNAL&#10;CLOCK" />
+    <Print centerX="59.8" centerY="644.1" size="11" text="KBD&#10;CV" />
+    <Print centerX="903.5" centerY="782" size="10.5" text="LAG" />
+    <Print centerX="29.9" centerY="571.4" size="10.5" text="PRE-&#10;AMP" />
+    <Print centerX="120.9" centerY="563.6" size="10" text="VCO 1" />
+    <Print centerX="210.6" centerY="563.6" size="10" text="VCO 2" />
+    <Print centerX="256.1" centerY="571.4" size="10.5" text="KBD&#10;CV" />
+    <Print centerX="301.6" centerY="571.4" size="10.5" text="S/H&#10;OUT" />
+    <Print centerX="345.8" centerY="563.6" size="10" text="ADSR" />
+    <Print centerX="392.6" centerY="563.6" size="10" text="VCO 2" />
+    <Print centerX="436.8" centerY="571.4" size="10.5" text="KBD&#10;CV" />
+    <Print centerX="482.3" centerY="571.4" size="10.5" text="S/H&#10;OUT" />
+    <Print centerX="526.5" centerY="563.6" size="10" text="ADSR" />
+    <Print centerX="572" centerY="563.6" size="10" text="VCO 1" />
+    <Print centerX="617.5" centerY="571.4" size="10.5" text="NOISE&#10;GEN" />
+    <Print centerX="663" centerY="571.4" size="10.5" text="KBD&#10;CV" />
+    <Print centerX="708.5" centerY="571.4" size="10.5" text="NOISE&#10;GEN" />
+    <Print centerX="755.3" centerY="563.6" size="10" text="ADSR" />
+    <Print centerX="800.8" centerY="563.6" size="10" text="VCO 2" />
+    <Print centerX="845" centerY="571.4" size="10.5" text="RING&#10;MOD" />
+    <Print centerX="890.5" centerY="563.6" size="10" text="VCO 1" />
+    <Print centerX="936" centerY="563.6" size="10" text="VCO 2" />
+    <Print centerX="981.5" centerY="563.6" size="10" text="VCO 3" />
+    <Print centerX="1027" centerY="571.4" size="10.5" text="NOISE&#10;GEN" />
+    <Print centerX="1072.5" centerY="571.4" size="10.5" text="KBD&#10;CV" />
+    <Print centerX="1118" centerY="563.6" size="10" text="ADSR" />
+    <Print centerX="1163.5" centerY="563.6" size="10" text="VCO 2" />
+    <Print centerX="1254.5" centerY="571.4" size="10.5" text="S/H&#10;GATE" />
+    <Print centerX="1388.4" centerY="571.4" size="10.5" text="VCF" />
+    <Print centerX="1433.9" centerY="571.4" size="10.5" text="RING&#10;MOD" />
+    <Print centerX="1480.7" centerY="563.6" size="10" text="AR" />
+    <Print centerX="1523.6" centerY="563.6" size="10" text="ADSR" />
+    <Print centerX="1570.4" centerY="571.4" size="10.5" text="VCF" />
+    <Print centerX="1614.6" centerY="571.4" size="10.5" text="VCA" />
+    <Print centerX="1660.1" centerY="571.4" size="10.5" text="MIXER&#10;OUT" />
+    <Print centerX="328.9" centerY="20.8" size="10.5" text="INITIAL OSCILLATOR FREQUENCY" />
+    <Print centerX="267.8" centerY="35.1" size="9.5" text="10&#10;.03" />
+    <Print centerX="308.5" centerY="35.1" size="9.5" text="100&#10;0.3" />
+    <Print centerX="349.3" centerY="35.1" size="9.5" text="1KHz&#10;3.0" />
+    <Print centerX="390" centerY="35.1" size="9.5" text="10KHz&#10;30" />
+    <Print centerX="328.9" centerY="83.2" size="10.5" text="FINE TUNE" />
+    <Print centerX="531.1" centerY="20.8" size="10.5" text="INITIAL OSCILLATOR FREQUENCY" />
+    <Print centerX="469.3" centerY="35.1" size="9.5" text="10&#10;.03" />
+    <Print centerX="510.5" centerY="35.1" size="9.5" text="100&#10;0.3" />
+    <Print centerX="551.6" centerY="35.1" size="9.5" text="1KHz&#10;3.0" />
+    <Print centerX="592.8" centerY="35.1" size="9.5" text="10KHz&#10;30" />
+    <Print centerX="531.1" centerY="83.2" size="10.5" text="FINE TUNE" />
+    <Print centerX="531.1" centerY="122.2" size="10.5" text="PULSE WIDTH" />
+    <Print centerX="469.3" centerY="133.9" size="9.5" text="10%" />
+    <Print centerX="531.1" centerY="133.9" size="9.5" text="50%" />
+    <Print centerX="592.8" centerY="133.9" size="9.5" text="90%" />
+    <Print centerX="733.9" centerY="20.8" size="10.5" text="INITIAL OSCILLATOR FREQUENCY" />
+    <Print centerX="670.8" centerY="35.1" size="9.5" text="10&#10;.03" />
+    <Print centerX="712.8" centerY="35.1" size="9.5" text="100&#10;0.3" />
+    <Print centerX="754.9" centerY="35.1" size="9.5" text="1KHz&#10;3.0" />
+    <Print centerX="796.9" centerY="35.1" size="9.5" text="10KHz&#10;30" />
+    <Print centerX="733.9" centerY="83.2" size="10.5" text="FINE TUNE" />
+    <Print centerX="733.9" centerY="122.2" size="10.5" text="PULSE WIDTH" />
+    <Print centerX="670.8" centerY="133.9" size="9.5" text="10%" />
+    <Print centerX="733.9" centerY="133.9" size="9.5" text="50%" />
+    <Print centerX="796.9" centerY="133.9" size="9.5" text="90%" />
+    <Print centerX="1006.2" centerY="20.8" size="10.5" text="INITIAL FILTER FREQUENCY" />
+    <Print centerX="943.8" centerY="35.1" size="9.5" text="10" />
+    <Print centerX="985.8" centerY="35.1" size="9.5" text="100" />
+    <Print centerX="1027.9" centerY="35.1" size="9.5" text="1KHz" />
+    <Print centerX="1069.9" centerY="35.1" size="9.5" text="10KHz" />
+    <Print centerX="1006.2" centerY="83.2" size="10.5" text="FINE TUNE" />
+    <Print centerX="1006.2" centerY="130" size="10.5" text="RESONANCE" />
+    <Print centerX="923" centerY="150.8" size="10.5" text="MIN" />
+    <Print centerX="1092" centerY="150.8" size="10.5" text="MAX" />
+    <Print centerX="124.8" centerY="15.6" size="10.5" text="GAIN" />
+    <Print centerX="101.4" centerY="81.9" size="10.5" text="0" />
+    <Print centerX="149.5" centerY="81.9" size="10.5" text="MAX" />
+    <Print centerX="191.1" centerY="53.3" size="10" text="X 1000&#10;X 100&#10;X 10" />
+    <Print centerX="214.5" centerY="79.3" size="10.5" text="RANGE" />
+    <Print centerX="1211.6" centerY="31.2" size="10" text="ATTACK&#10;TIME" />
+    <Print centerX="1255.8" centerY="31.2" size="10" text="DECAY&#10;TIME" />
+    <Print centerX="1301.3" centerY="31.2" size="10" text="SUSTAIN&#10;VOLTAGE" />
+    <Print centerX="1346.8" centerY="31.2" size="10" text="RELEASE&#10;TIME" />
+    <Print centerX="1458.6" centerY="28.6" size="10.5" text="INITIAL GAIN" />
+    <Print centerX="1592.5" centerY="28.6" size="10.5" text="LEFT&#10;OUTPUT" />
+    <Print centerX="1683.5" centerY="28.6" size="10.5" text="RIGHT&#10;OUTPUT" />
+    <Print centerX="1638" centerY="85.8" size="10.5" text="◄  PAN  ►" />
+    <Print centerX="1591.2" centerY="130" size="9.5" text="LEFT INPUT" />
+    <Print centerX="1675.7" centerY="148.2" size="10.5" text="RIGHT&#10;INPUT" />
+    <Print centerX="210.6" centerY="174.2" size="10" text="OUTPUT" />
+    <Print centerX="210.6" centerY="260" size="10" text="OUTPUT" />
+    <Print centerX="75.4" centerY="419.9" size="10" text="OUTPUT" />
+    <Print centerX="1164.8" centerY="261.3" size="10" text="OUTPUT" />
+    <Print centerX="1344.2" centerY="261.3" size="10" text="OUTPUT" />
+    <Print centerX="1522.3" centerY="261.3" size="10" text="OUTPUT" />
+    <Print centerX="1705.6" centerY="487.5" size="10.5" text="REVERB&#10;OUTPUT" />
+    <Print centerX="386.1" centerY="176.8" size="10" text="SAWTOOTH" />
+    <Print centerX="391.3" centerY="300.3" size="10" text="SQUARE" />
+    <Print centerX="391.3" centerY="239.2" size="10" text="OUTPUTS" />
+    <Print centerX="562.9" centerY="176.8" size="10" text="TRIANGLE" />
+    <Print centerX="616.2" centerY="176.8" size="10" text="SAWTOOTH" />
+    <Print centerX="598" centerY="239.2" size="10" text="OUTPUTS" />
+    <Print centerX="573.3" centerY="300.3" size="10" text="SINE" />
+    <Print centerX="618.8" centerY="300.3" size="10" text="PULSE" />
+    <Print centerX="618.8" centerY="321.1" size="9.5" text="P W M" />
+    <Print centerX="795.6" centerY="176.8" size="10" text="SAWTOOTH" />
+    <Print centerX="800.8" centerY="300.3" size="10" text="PULSE" />
+    <Print centerX="800.8" centerY="239.2" size="10" text="OUTPUTS" />
+    <Print centerX="256.1" centerY="432.9" size="10" text="AUDIO" />
+    <Print centerX="256.1" centerY="481" size="10" text="L F" />
+    <Print centerX="276.9" centerY="448.5" size="8" text="KBD ON" />
+    <Print centerX="276.9" centerY="465.4" size="8" text="KBD OFF" />
+    <Print centerX="436.8" centerY="432.9" size="10" text="AUDIO" />
+    <Print centerX="436.8" centerY="481" size="10" text="L F" />
+    <Print centerX="457.6" centerY="448.5" size="8" text="KBD ON" />
+    <Print centerX="457.6" centerY="465.4" size="8" text="KBD OFF" />
+    <Print centerX="663" centerY="432.9" size="10" text="AUDIO" />
+    <Print centerX="663" centerY="481" size="10" text="L F" />
+    <Print centerX="683.8" centerY="448.5" size="8" text="KBD ON" />
+    <Print centerX="683.8" centerY="465.4" size="8" text="KBD OFF" />
+    <Print centerX="165.1" centerY="496.6" size="10" text="AUDIO" />
+    <Print centerX="165.1" centerY="546" size="10" text="DC" />
+    <Print centerX="322.4" centerY="499.2" size="10.5" text="F M  CONTROL" />
+    <Print centerX="504.4" centerY="499.2" size="10.5" text="F M  CONTROL" />
+    <Print centerX="608.4" centerY="490.1" size="10" text="PULSE WIDTH&#10;MODULATION" />
+    <Print centerX="731.9" centerY="499.2" size="10.5" text="F M  CONTROL" />
+    <Print centerX="934.7" centerY="499.2" size="10.5" text="AUDIO" />
+    <Print centerX="1118" centerY="499.2" size="10.5" text="CONTROL" />
+    <Print centerX="1209" centerY="315.9" size="10" text="ATTACK&#10;TIME" />
+    <Print centerX="1253.2" centerY="315.9" size="10" text="MANUAL&#10;START" />
+    <Print centerX="1300" centerY="319.8" size="10" text="OUTPUT" />
+    <Print centerX="1344.2" centerY="315.9" size="10" text="RELEASE&#10;TIME" />
+    <Print centerX="1298.7" centerY="548.6" size="10" text="GATE" />
+    <Print centerX="1342.9" centerY="548.6" size="10" text="TRIG" />
+    <Print centerX="1410.5" centerY="499.2" size="10.5" text="AUDIO" />
+    <Print centerX="1501.5" centerY="486.2" size="10" text="CONTROL" />
+    <Print centerX="1476.8" centerY="499.2" size="10" text="LINEAR" />
+    <Print centerX="1523.6" centerY="499.2" size="10" text="EXP'L" />
+    <Print centerX="1592.5" centerY="499.2" size="10.5" text="AUDIO" />
+    <Print centerX="551.2" centerY="647.4" size="10" text="WHITE" />
+    <Print centerX="551.2" centerY="711.1" size="10" text="PINK" />
+    <Print centerX="551.2" centerY="774.8" size="10" text="LOW&#10;FREQ" />
+    <Print centerX="595.4" centerY="647.4" size="10" text="MAX" />
+    <Print centerX="595.4" centerY="787.8" size="10" text="MIN" />
+    <Print centerX="617.5" centerY="747.5" size="10" text="NOISE&#10;GEN&#10;OUTPUT" />
+    <Print centerX="444.6" centerY="798.2" size="10.5" text="LEFT&#10;SPEAKER" />
+    <Print centerX="1287" centerY="800.8" size="10.5" text="RIGHT&#10;SPEAKER" />
+    <Print centerX="663" centerY="627.9" size="9.5" text="+10V" />
+    <Print centerX="663" centerY="672.1" size="9.5" text="KBD CV" />
+    <Print centerX="663" centerY="717.6" size="9.5" text="+10V" />
+    <Print centerX="663" centerY="763.1" size="9.5" text="ENV FOLL" />
+    <Print centerX="647.4" centerY="643.5" size="10.5" text="2" />
+    <Print centerX="647.4" centerY="689" size="10.5" text="4" />
+    <Print centerX="647.4" centerY="735.8" size="10.5" text="6" />
+    <Print centerX="647.4" centerY="781.3" size="10.5" text="7" />
+    <Print centerX="915.2" centerY="621.4" size="10.5" text="1" />
+    <Print centerX="915.2" centerY="666.9" size="10.5" text="3" />
+    <Print centerX="915.2" centerY="712.4" size="10.5" text="5" />
+    <Print centerX="811.2" centerY="802.1" size="10.5" text="INCREASE LAG TIME  →" />
+    <Print centerX="960.7" centerY="699.4" size="10" text="INVERTER" />
+    <Print centerX="960.7" centerY="759.2" size="10" text="INVERTER" />
+    <Print centerX="1058.2" centerY="712.4" size="9.5" text="INT&#10;CLOCK&#10;OUT" />
+    <Print centerX="1058.2" centerY="756.6" size="9.5" text="S/H&#10;OUT" />
+    <Print centerX="1058.2" centerY="803.4" size="9.5" text="EXT&#10;CLOCK&#10;IN" />
+    <Print centerX="1094.6" centerY="796.9" size="10.5" text="LEVEL" />
+    <Print centerX="1146.6" centerY="796.9" size="10.5" text="RATE" />
+    <Print centerX="1214.2" centerY="666.9" size="9" text="ELECTRONIC&#10;SWITCH" />
+    <Print centerX="1227.2" centerY="643.5" size="10.5" text="A" />
+    <Print centerX="1227.2" centerY="689" size="10.5" text="B" />
+    <Print centerX="1225.9" centerY="781.3" size="10.5" text="C" />
+    <Print centerX="62.4" centerY="669.5" size="9.5" text="OUTPUT" />
+    <Print centerX="63.7" centerY="757.9" size="10" text="MULTIPLE" />
+    <Print centerX="1703" centerY="618.8" size="10.5" text="POWER" />
+    <Print centerX="1703" centerY="637" size="10.5" text="ON" />
+    <Print centerX="1703" centerY="741" size="10.5" text="OFF" />
+    <Print centerX="1703" centerY="819" size="10.5" text="STEREO&#10;PHONES" />
+
+    <Region styleClass="brand" layoutX="1379" layoutY="636" prefWidth="250" prefHeight="126" />
+    <Logo layoutX="1263.1" layoutY="610.5" scaleX="0.3" scaleY="0.3" />
+    <Print centerX="1504.1" centerY="738.4" size="18" text="ANALOG  SYNTHESIZER" />
+
+    <Fader control="FOLLOWER_LEVEL" orientation="VERTICAL" layoutX="19.9" layoutY="328" prefHeight="147.4" />
+    <Fader control="RING_VCO1" orientation="VERTICAL" layoutX="110.9" layoutY="328" prefHeight="147.4" />
+    <Fader control="RING_VCO2" orientation="VERTICAL" layoutX="200.6" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO1_FM_HOLD" orientation="VERTICAL" layoutX="291.6" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO1_FM_ADSR" orientation="VERTICAL" layoutX="335.8" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO1_FM_VCO2" orientation="VERTICAL" layoutX="382.6" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO2_FM_HOLD" orientation="VERTICAL" layoutX="472.3" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO2_FM_ADSR" orientation="VERTICAL" layoutX="516.5" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO2_FM_VCO1" orientation="VERTICAL" layoutX="562" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO2_PWM" orientation="VERTICAL" layoutX="607.5" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO3_FM_NOISE" orientation="VERTICAL" layoutX="698.5" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO3_FM_ADSR" orientation="VERTICAL" layoutX="745.3" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCO3_FM_VCO2" orientation="VERTICAL" layoutX="790.8" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_RING" orientation="VERTICAL" layoutX="835" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_VCO1" orientation="VERTICAL" layoutX="880.5" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_VCO2" orientation="VERTICAL" layoutX="926" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_VCO3" orientation="VERTICAL" layoutX="971.5" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_NOISE" orientation="VERTICAL" layoutX="1017" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_FM_ADSR" orientation="VERTICAL" layoutX="1108" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCF_FM_VCO2" orientation="VERTICAL" layoutX="1153.5" layoutY="328" prefHeight="147.4" />
+    <Fader control="AR_ATTACK" orientation="VERTICAL" layoutX="1199" layoutY="328" prefHeight="147.4" />
+    <Fader control="AR_RELEASE" orientation="VERTICAL" layoutX="1334.2" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCA_VCF" orientation="VERTICAL" layoutX="1378.4" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCA_RING" orientation="VERTICAL" layoutX="1423.9" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCA_AR" orientation="VERTICAL" layoutX="1470.7" layoutY="328" prefHeight="147.4" />
+    <Fader control="VCA_ADSR" orientation="VERTICAL" layoutX="1513.6" layoutY="328" prefHeight="147.4" />
+    <Fader control="MIXER_VCF" orientation="VERTICAL" layoutX="1560.4" layoutY="328" prefHeight="147.4" />
+    <Fader control="MIXER_VCA" orientation="VERTICAL" layoutX="1604.6" layoutY="328" prefHeight="147.4" />
+    <Fader control="ADSR_ATTACK" orientation="VERTICAL" layoutX="1201.6" layoutY="44.6" prefHeight="147.4" />
+    <Fader control="ADSR_DECAY" orientation="VERTICAL" layoutX="1245.8" layoutY="44.6" prefHeight="147.4" />
+    <Fader control="ADSR_SUSTAIN" orientation="VERTICAL" layoutX="1291.3" layoutY="44.6" prefHeight="147.4" />
+    <Fader control="ADSR_RELEASE" orientation="VERTICAL" layoutX="1336.8" layoutY="44.6" prefHeight="147.4" />
+    <Fader control="REVERB_LEFT" orientation="VERTICAL" layoutX="1651.4" layoutY="200.6" prefHeight="137" />
+    <Fader control="REVERB_RIGHT" orientation="VERTICAL" layoutX="1695.6" layoutY="200.6" prefHeight="137" />
+    <Fader control="SPEAKER_LEFT" orientation="VERTICAL" layoutX="448.9" layoutY="637.4" prefHeight="147.4" />
+    <Fader control="NOISE_COLOR" orientation="VERTICAL" layoutX="516.5" layoutY="637.4" prefHeight="147.4" />
+    <Fader control="NOISE_LEVEL" orientation="VERTICAL" layoutX="562" layoutY="637.4" prefHeight="147.4" />
+    <Fader control="HOLD_LEVEL" orientation="VERTICAL" layoutX="1084.6" layoutY="640" prefHeight="147.4" />
+    <Fader control="HOLD_RATE" orientation="VERTICAL" layoutX="1130.1" layoutY="640" prefHeight="147.4" />
+    <Fader control="SPEAKER_RIGHT" orientation="VERTICAL" layoutX="1267.9" layoutY="637.4" prefHeight="147.4" />
+
+    <Fader control="VCO1_FREQUENCY" layoutX="252.6" layoutY="42" prefWidth="152.6" />
+    <Fader control="VCO1_FINE" layoutX="252.6" layoutY="91.4" prefWidth="152.6" />
+    <Fader control="VCO2_FREQUENCY" layoutX="454.1" layoutY="42" prefWidth="153.9" />
+    <Fader control="VCO2_FINE" layoutX="454.1" layoutY="91.4" prefWidth="153.9" />
+    <Fader control="VCO2_WIDTH" layoutX="454.1" layoutY="140.8" prefWidth="153.9" />
+    <Fader control="VCO3_FREQUENCY" layoutX="655.6" layoutY="42" prefWidth="156.5" />
+    <Fader control="VCO3_FINE" layoutX="655.6" layoutY="91.4" prefWidth="156.5" />
+    <Fader control="VCO3_WIDTH" layoutX="655.6" layoutY="140.8" prefWidth="156.5" />
+    <Fader control="VCF_FREQUENCY" layoutX="928.6" layoutY="42" prefWidth="156.5" />
+    <Fader control="VCF_FINE" layoutX="928.6" layoutY="91.4" prefWidth="156.5" />
+    <Fader control="VCF_RESONANCE" layoutX="928.6" layoutY="140.8" prefWidth="156.5" />
+    <Fader control="VCA_GAIN" layoutX="1383.6" layoutY="42" prefWidth="152.6" />
+    <Fader control="MIXER_PAN" layoutX="1552.6" layoutY="94" prefWidth="168.2" />
+    <Fader control="PROCESSOR_1" layoutX="731" layoutY="633.5" prefWidth="146.1" />
+    <Fader control="PROCESSOR_2" layoutX="731" layoutY="679" prefWidth="146.1" />
+    <Fader control="PROCESSOR_3" layoutX="731" layoutY="725.8" prefWidth="146.1" />
+    <Fader control="PROCESSOR_LAG" layoutX="731" layoutY="771.3" prefWidth="146.1" />
+
+    <Knob control="PREAMP_GAIN" layoutX="99.8" layoutY="27" prefWidth="50" prefHeight="50" />
+    <PanelSwitch control="VCO1_LOW" layoutX="249.1" layoutY="445.9" />
+    <PanelSwitch control="VCO2_LOW" layoutX="429.8" layoutY="445.9" />
+    <PanelSwitch control="VCO3_LOW" layoutX="656" layoutY="445.9" />
+    <PanelSwitch control="RING_DC" layoutX="158.1" layoutY="508.3" />
+    <PanelSwitch control="GATE_KEYBOARD" upward="true" layoutX="1229.3" layoutY="445.9" />
+    <PanelSwitch control="PREAMP_RANGE" upward="true" layoutX="207.5" layoutY="40.3" />
+    <Button fx:id="startButton" styleClass="start-button" layoutX="1243" layoutY="330" />
+
+    <JackView jack="FOLLOWER_IN" layoutX="17.9" layoutY="511.9" />
+    <JackView jack="RING_IN_1" layoutX="108.9" layoutY="511.9" />
+    <JackView jack="RING_IN_2" layoutX="198.6" layoutY="511.9" />
+    <JackView jack="VCO1_KEYBOARD_IN" layoutX="244.1" layoutY="511.9" />
+    <JackView jack="VCO1_FM_IN_1" layoutX="289.6" layoutY="511.9" />
+    <JackView jack="VCO1_FM_IN_2" layoutX="333.8" layoutY="511.9" />
+    <JackView jack="VCO1_FM_IN_3" layoutX="380.6" layoutY="511.9" />
+    <JackView jack="VCO2_KEYBOARD_IN" layoutX="424.8" layoutY="511.9" />
+    <JackView jack="VCO2_FM_IN_1" layoutX="470.3" layoutY="511.9" />
+    <JackView jack="VCO2_FM_IN_2" layoutX="514.5" layoutY="511.9" />
+    <JackView jack="VCO2_FM_IN_3" layoutX="560" layoutY="511.9" />
+    <JackView jack="VCO2_PWM_IN" layoutX="605.5" layoutY="511.9" />
+    <JackView jack="VCO3_KEYBOARD_IN" layoutX="651" layoutY="511.9" />
+    <JackView jack="VCO3_FM_IN_1" layoutX="696.5" layoutY="511.9" />
+    <JackView jack="VCO3_FM_IN_2" layoutX="743.3" layoutY="511.9" />
+    <JackView jack="VCO3_FM_IN_3" layoutX="788.8" layoutY="511.9" />
+    <JackView jack="VCF_IN_1" layoutX="833" layoutY="511.9" />
+    <JackView jack="VCF_IN_2" layoutX="878.5" layoutY="511.9" />
+    <JackView jack="VCF_IN_3" layoutX="924" layoutY="511.9" />
+    <JackView jack="VCF_IN_4" layoutX="969.5" layoutY="511.9" />
+    <JackView jack="VCF_IN_5" layoutX="1015" layoutY="511.9" />
+    <JackView jack="VCF_KEYBOARD_IN" layoutX="1060.5" layoutY="511.9" />
+    <JackView jack="VCF_FM_IN_1" layoutX="1106" layoutY="511.9" />
+    <JackView jack="VCF_FM_IN_2" layoutX="1151.5" layoutY="511.9" />
+    <JackView jack="GATE_IN" layoutX="1242.5" layoutY="511.9" />
+    <JackView jack="VCA_IN_1" layoutX="1376.4" layoutY="511.9" />
+    <JackView jack="VCA_IN_2" layoutX="1421.9" layoutY="511.9" />
+    <JackView jack="VCA_LINEAR_IN" layoutX="1468.7" layoutY="511.9" />
+    <JackView jack="VCA_EXPONENTIAL_IN" layoutX="1511.6" layoutY="511.9" />
+    <JackView jack="MIXER_IN_1" layoutX="1558.4" layoutY="511.9" />
+    <JackView jack="MIXER_IN_2" layoutX="1602.6" layoutY="511.9" />
+    <JackView jack="REVERB_IN" layoutX="1648.1" layoutY="511.9" />
+    <JackView jack="GATE" layoutX="1286.7" layoutY="511.9" />
+    <JackView jack="TRIGGER" layoutX="1330.9" layoutY="511.9" />
+    <JackView jack="PREAMP" layoutX="198.6" layoutY="138.8" />
+    <JackView jack="FOLLOWER" layoutX="63.4" layoutY="381.9" />
+    <JackView jack="RING" layoutX="198.6" layoutY="224.6" />
+    <JackView jack="VCO1_SAWTOOTH" layoutX="379.3" layoutY="186.9" />
+    <JackView jack="VCO1_SQUARE" layoutX="379.3" layoutY="263.6" />
+    <JackView jack="VCO2_TRIANGLE" layoutX="561.3" layoutY="186.9" />
+    <JackView jack="VCO2_SAWTOOTH" layoutX="606.8" layoutY="186.9" />
+    <JackView jack="VCO2_SINE" layoutX="561.3" layoutY="263.6" />
+    <JackView jack="VCO2_PULSE" layoutX="606.8" layoutY="263.6" />
+    <JackView jack="VCO3_SAWTOOTH" layoutX="788.8" layoutY="186.9" />
+    <JackView jack="VCO3_PULSE" layoutX="788.8" layoutY="263.6" />
+    <JackView jack="VCF" layoutX="1152.8" layoutY="225.9" />
+    <JackView jack="ADSR" layoutX="1332.2" layoutY="225.9" />
+    <JackView jack="AR" layoutX="1288" layoutY="329.9" />
+    <JackView jack="VCA" layoutX="1510.3" layoutY="225.9" />
+    <JackView jack="LEFT" layoutX="1580.5" layoutY="42.6" />
+    <JackView jack="RIGHT" layoutX="1671.5" layoutY="42.6" />
+    <JackView jack="MIXER" layoutX="1602.6" layoutY="140.1" />
+    <JackView jack="MIXER_CHANNEL_1" layoutX="1558.4" layoutY="266.2" />
+    <JackView jack="MIXER_CHANNEL_2" layoutX="1602.6" layoutY="266.2" />
+    <JackView jack="REVERB" layoutX="1693.6" layoutY="448.2" />
+    <JackView jack="NOISE" layoutX="605.5" layoutY="700.4" />
+    <JackView jack="KEYBOARD_CV" layoutX="14" layoutY="631.5" />
+    <JackView jack="INVERTER_1" layoutX="968.2" layoutY="631.5" />
+    <JackView jack="INVERTER_2" layoutX="968.2" layoutY="723.8" />
+    <JackView jack="LAG" layoutX="968.2" layoutY="769.3" />
+    <JackView jack="CLOCK" layoutX="1015" layoutY="700.4" />
+    <JackView jack="HOLD" layoutX="1015" layoutY="744.6" />
+    <JackView jack="SWITCH" layoutX="1195.7" layoutY="769.3" />
+    <Region styleClass="jack" layoutX="1691" layoutY="769.3" mouseTransparent="true" />
+    <JackView jack="PREAMP_IN" layoutX="16.6" layoutY="40" />
+    <JackView jack="LEFT_IN" layoutX="1558.4" layoutY="140.1" />
+    <JackView jack="RIGHT_IN" layoutX="1693.6" layoutY="140.1" />
+    <JackView jack="PROCESSOR_IN_2" layoutX="651" layoutY="631.5" />
+    <JackView jack="PROCESSOR_IN_4" layoutX="651" layoutY="677" />
+    <JackView jack="PROCESSOR_IN_6" layoutX="651" layoutY="723.8" />
+    <JackView jack="PROCESSOR_IN_7" layoutX="651" layoutY="769.3" />
+    <JackView jack="PROCESSOR_IN_1" layoutX="924" layoutY="609.4" />
+    <JackView jack="PROCESSOR_IN_3" layoutX="924" layoutY="654.9" />
+    <JackView jack="PROCESSOR_IN_5" layoutX="924" layoutY="700.4" />
+    <JackView jack="HOLD_IN" layoutX="1015" layoutY="609.4" />
+    <JackView jack="CLOCK_IN" layoutX="1015" layoutY="791.4" />
+    <JackView jack="SWITCH_IN_A" layoutX="1197" layoutY="631.5" />
+    <JackView jack="SWITCH_IN_B" layoutX="1197" layoutY="677" />
+    <JackView jack="MULTIPLE_IN" layoutX="14" layoutY="696.5" />
+    <JackView jack="MULTIPLE_1" layoutX="14" layoutY="729" />
+    <JackView jack="MULTIPLE_2" layoutX="14" layoutY="761.5" />
+    <JackView jack="MULTIPLE_3" layoutX="14" layoutY="794" />
+
+    <Pane fx:id="cablePane" mouseTransparent="true" />
+
+</fx:root>

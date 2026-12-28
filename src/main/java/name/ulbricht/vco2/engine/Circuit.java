@@ -130,7 +130,7 @@ final class Circuit {
         this.portamentoTime = value(Control.KEYBOARD_PORTAMENTO);
         this.lagTime = value(Control.PROCESSOR_LAG);
         this.clockRate = value(Control.HOLD_RATE);
-        this.preampGain = Math.pow(10, Math.rint(value(Control.PREAMP_RANGE)));
+        this.preampGain = Math.pow(10, 1 + Math.rint(value(Control.PREAMP_RANGE)));
     }
 
     /// Computes the next sample of all modules.

@@ -7,13 +7,17 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
+import name.ulbricht.vco2.engine.AudioOutput;
+import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.settings.Settings;
 import name.ulbricht.vco2.settings.SettingsStore;
 import name.ulbricht.vco2.settings.WindowState;
 import name.ulbricht.vco2.view.MainView;
+import name.ulbricht.vco2.view.MainViewModel;
 
 /// The JavaFX application; [Main] launches it.
 public final class Vco2App extends Application {
@@ -26,6 +30,8 @@ public final class Vco2App extends Application {
     /// The part of the window that has to be on a screen, so that it can be reached with the mouse.
     private static final double MIN_VISIBLE_SIZE = 100;
 
+    private final Engine engine = new Engine();
+    private Optional<AudioOutput> output = Optional.empty();
     private final SettingsStore store = new SettingsStore();
     private Stage stage;
 
@@ -40,7 +46,7 @@ public final class Vco2App extends Application {
     @Override
     public void start(final Stage primaryStage) throws IOException {
         final var settings = this.store.load();
-        final Parent root = MainView.load().getRoot();
+        final Parent root = MainView.load(new MainViewModel(this.engine)).getRoot();
         this.stage = primaryStage;
 
         // On small or highly scaled screens, leave room for the title bar and the taskbar.
@@ -54,10 +60,25 @@ public final class Vco2App extends Application {
         settings.window().filter(Vco2App::isReachable).ifPresent(this::restoreWindow);
         primaryStage.show();
         trackWindow();
+        startAudio();
+    }
+
+    /// Without an audio output, the instrument can be operated but not heard.
+    private void startAudio() {
+        try {
+            this.output = Optional.of(AudioOutput.open(this.engine));
+        } catch (final IllegalStateException e) {
+            System.getLogger(Vco2App.class.getName()).log(System.Logger.Level.WARNING, e.getMessage(), e);
+            final var alert = new Alert(Alert.AlertType.WARNING, Messages.format("audio.unavailable"));
+            alert.initOwner(this.stage);
+            alert.setHeaderText(null);
+            alert.show();
+        }
     }
 
     @Override
     public void stop() {
+        this.output.ifPresent(AudioOutput::close);
         if (this.window != null) {
             this.store.save(new Settings(Optional.of(new WindowState(this.window.x(), this.window.y(),
                     this.window.width(), this.window.height(), this.stage.isMaximized()))));

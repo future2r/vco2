@@ -351,6 +351,12 @@
     -fx-padding: 0.3em;
 }
 
+.sound-group {
+    -fx-font-size: 1.15em;
+    -fx-font-weight: bold;
+    -fx-padding: 0.6em 0 0 0;
+}
+
 .sound {
     -fx-alignment: center-left;
     -fx-padding: 0.7em 1em;

@@ -1,6 +1,7 @@
 package name.ulbricht.vco2.view;
 
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -10,7 +11,7 @@ import javafx.scene.layout.VBox;
 
 import name.ulbricht.vco2.library.Sound;
 
-/// The library: a list of sounds with what is known about them.
+/// The library: a list of sounds in groups with what is known about them.
 public final class LibraryPane extends StackPane {
 
     @FXML
@@ -22,8 +23,10 @@ public final class LibraryPane extends StackPane {
     /// Creates the list of all sounds.
     public LibraryPane() {
         Fxml.loadInto(this);
-        for (final var sound : Sound.values()) {
-            this.soundBox.getChildren().add(entry(sound));
+        for (final var group : Sound.Group.values()) {
+            this.soundBox.getChildren().add(label(group.title(), "sound-group"));
+            Stream.of(Sound.values()).filter(sound -> sound.group() == group).map(this::entry)
+                    .forEach(this.soundBox.getChildren()::add);
         }
     }
 

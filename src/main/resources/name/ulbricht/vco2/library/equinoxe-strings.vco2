@@ -1,0 +1,16 @@
+vco2.format=1
+control.MIXER_VCA=0
+control.STRINGS_ON=1
+control.STRINGS_16=0.15
+control.STRINGS_8=0.7
+control.STRINGS_4=0.85
+control.STRINGS_ATTACK=0.68
+control.STRINGS_RELEASE=0.76
+control.STRINGS_ENSEMBLE=1
+control.PHASER_ON=1
+control.PHASER_RATE=0.08
+control.PHASER_COLOR=0.45
+control.ECHO_ON=1
+control.ECHO_TIME=0.8
+control.ECHO_REPEAT=0.4
+control.ECHO_MIX=0.3

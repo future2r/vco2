@@ -1,0 +1,145 @@
+package name.ulbricht.vco2.lesson;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Jack;
+import name.ulbricht.vco2.patch.Patch;
+
+/// The lessons of the introduction, in their order.
+public enum Lesson {
+
+    /// From the oscillator through the filter and the amplifier to the loudspeaker.
+    SIGNAL_PATH(
+            turn(basic(), Control.VCF_VCO3),
+            turn(basic(), Control.VCA_VCF, Control.MIXER_VCA),
+            turn(basic(), Control.VCA_GAIN)),
+
+    /// Pitch, waveform and beating.
+    OSCILLATOR(
+            turn(bright(), Control.VCO3_FREQUENCY),
+            turn(bright(), Control.VCF_VCO3, Control.VCF_VCO1),
+            turn(bright().with(Control.VCF_VCO1, 0.5).with(Control.VCF_VCO3, 0.5), Control.VCO3_FINE),
+            turn(bright().with(Control.VCF_VCO3, 0).with(Control.VCF_VCO2, 0.7), Control.VCO2_WIDTH)),
+
+    /// Brightness, resonance and an envelope that moves the filter.
+    FILTER(
+            turn(bright(), Control.VCF_FREQUENCY),
+            turn(bright().with(Control.VCF_RESONANCE, 0.8), Control.VCF_FREQUENCY, Control.VCF_RESONANCE),
+            turn(basic().with(Control.VCF_FM_ADSR, 0).with(Control.VCF_FREQUENCY, 0.3).with(Control.VCF_RESONANCE, 0.5)
+                    .with(Control.ADSR_DECAY, 0.55).with(Control.ADSR_SUSTAIN, 0.1),
+                    Control.VCF_FM_ADSR, Control.ADSR_DECAY)),
+
+    /// How the volume of a tone develops.
+    ENVELOPE(
+            turn(bright(), Control.AR_ATTACK, Control.AR_RELEASE),
+            turn(bright().with(Control.VCA_AR, 0).with(Control.VCA_ADSR, 1).with(Control.ADSR_SUSTAIN, 1),
+                    Control.ADSR_SUSTAIN, Control.ADSR_DECAY)),
+
+    /// A slow oscillator that moves other modules.
+    MOTION(
+            turn(slowOscillator(), Control.VCO3_FM_VCO2, Control.VCO2_FREQUENCY),
+            turn(slowOscillator().with(Control.VCF_FREQUENCY, 0.42).with(Control.VCF_RESONANCE, 0.6),
+                    Control.VCF_FM_VCO2, Control.VCO2_FREQUENCY)),
+
+    /// Noise as a sound and as a source of chance.
+    NOISE(
+            turn(noise(), Control.NOISE_COLOR),
+            turn(noise().with(Control.NOISE_COLOR, 0.85).with(Control.VCF_RESONANCE, 0.85)
+                    .with(Control.VCF_FREQUENCY, 0.45), Control.VCF_FREQUENCY),
+            turn(bright().with(Control.VCF_VCO3, 0).with(Control.VCF_VCO1, 0.6).with(Control.NOISE_LEVEL, 1)
+                    .with(Control.NOISE_COLOR, 1).with(Control.HOLD_LEVEL, 1).with(Control.HOLD_RATE, 0.65)
+                    .with(Control.VCO1_FREQUENCY, 0.4), Control.VCO1_FM_HOLD, Control.HOLD_RATE)),
+
+    /// Cables that replace the connections inside the instrument.
+    CABLES(
+            plug(withoutCables(Sound.STAIRCASE.load()), Jack.VCO2_SAWTOOTH, Jack.HOLD_IN),
+            turn(Sound.STAIRCASE.load(), Control.VCO2_FREQUENCY, Control.HOLD_RATE, Control.VCO1_FM_HOLD),
+            plug(Sound.STAIRCASE.load().with(Control.VCF_FREQUENCY, 0.35).with(Control.VCF_RESONANCE, 0.7),
+                    Jack.HOLD, Jack.VCF_FM_IN_1)),
+
+    /// From the basic sound to a lead of one's own.
+    OWN_SOUND(
+            turn(basic(), Control.VCF_VCO1, Control.VCO3_FINE),
+            turn(twoOscillators(), Control.VCF_FREQUENCY, Control.VCF_RESONANCE, Control.VCF_FM_ADSR),
+            turn(twoOscillators().with(Control.VCF_FREQUENCY, 0.45).with(Control.VCF_RESONANCE, 0.4)
+                    .with(Control.VCF_FM_ADSR, 0.22), Control.AR_RELEASE, Control.REVERB_LEFT, Control.REVERB_RIGHT),
+            turn(twoOscillators().with(Control.VCF_FREQUENCY, 0.45).with(Control.VCF_RESONANCE, 0.4)
+                    .with(Control.VCF_FM_ADSR, 0.22).with(Control.AR_RELEASE, 0.45).with(Control.REVERB_LEFT, 0.5)
+                    .with(Control.REVERB_RIGHT, 0.5)));
+
+    private final List<Exercise> exercises;
+
+    Lesson(final Exercise... exercises) {
+        this.exercises = List.of(exercises);
+    }
+
+    private static Exercise turn(final Patch start, final Control... controls) {
+        return new Exercise(start, Set.of(controls), Set.of());
+    }
+
+    private static Exercise plug(final Patch start, final Jack... jacks) {
+        return new Exercise(start, Set.of(), Set.of(jacks));
+    }
+
+    private static Patch basic() {
+        return Sound.BASIC.load();
+    }
+
+    /// The basic sound with a filter that stands still and lets almost everything through.
+    private static Patch bright() {
+        return basic().with(Control.VCF_FM_ADSR, 0).with(Control.VCF_FREQUENCY, 0.7);
+    }
+
+    /// The basic sound with VCO 2 swinging about 5 times per second, not yet connected with anything.
+    private static Patch slowOscillator() {
+        return bright().with(Control.VCO2_LOW, 1).with(Control.VCO2_FREQUENCY, 0.74);
+    }
+
+    private static Patch noise() {
+        return bright().with(Control.VCF_VCO3, 0).with(Control.VCF_NOISE, 0.8).with(Control.NOISE_LEVEL, 1);
+    }
+
+    private static Patch twoOscillators() {
+        return basic().with(Control.VCF_VCO1, 0.5).with(Control.VCF_VCO3, 0.6).with(Control.VCO3_FINE, 0.52);
+    }
+
+    private static Patch withoutCables(final Patch patch) {
+        return new Patch(patch.positions(), Map.of());
+    }
+
+    /// {@return the name in the language of the user}
+    public String title() {
+        return Messages.format("lesson." + this + ".title");
+    }
+
+    /// {@return the number of steps}
+    public int size() {
+        return this.exercises.size();
+    }
+
+    /// {@return the first step}
+    public LessonStep first() {
+        return new LessonStep(this, 0);
+    }
+
+    /// Returns what is tried out in a step.
+    ///
+    /// @param index the position of the step, from 0
+    /// @return the exercise
+    Exercise exercise(final int index) {
+        return this.exercises.get(index);
+    }
+
+    /// What is tried out in a step.
+    ///
+    /// @param start    the patch to start with
+    /// @param controls the controls to move
+    /// @param jacks    the jacks to use
+    record Exercise(Patch start, Set<Control> controls, Set<Jack> jacks) {
+    }
+}

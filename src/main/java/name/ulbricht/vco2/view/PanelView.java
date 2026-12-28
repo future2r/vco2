@@ -62,6 +62,8 @@ public final class PanelView extends Pane {
         this.startButton.armedProperty().subscribe(newViewModel::setManualStart);
         newViewModel.cablesProperty().subscribe(this::drawCables);
         newViewModel.chosenJackProperty().subscribe(this::drawCables);
+        newViewModel.lessons().stepProperty().subscribe(step ->
+                step.ifPresentOrElse(shown -> Hint.show(this, shown), () -> Hint.hide(this)));
     }
 
     private void connect(final JackView view) {

@@ -4,11 +4,16 @@ import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
+import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.event.Event;
 import javafx.event.EventType;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -28,11 +33,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import name.ulbricht.vco2.engine.Engine;
+import name.ulbricht.vco2.lesson.Lesson;
+import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Jack;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /// Operates the content of the main window.
@@ -96,6 +105,101 @@ class MainViewTest {
             assertFalse(library.isVisible());
             return null;
         });
+    }
+
+    /// Every step marks all of its controls and jacks and explains them beside the panel.
+    @Test
+    void theIntroductionLeadsThroughAllSteps() throws Exception {
+        final var stage = Fx.call(() -> {
+            final var newStage = new Stage();
+            newStage.setScene(open());
+            newStage.show();
+            return newStage;
+        });
+        try {
+            final var root = stage.getScene().getRoot();
+            final var pane = root.lookup(".lesson");
+            final var width = panelWidth(root);
+            assertFalse(pane.isVisible());
+            Fx.run(() -> ((MenuBar) root.lookup(".menu-bar")).getMenus().getLast().getItems().getFirst().fire());
+            assertTrue(pane.isVisible());
+            Optional<LessonStep> step = Optional.of(Lesson.values()[0].first());
+            while (step.isPresent()) {
+                final var shown = step.get();
+                waitForPulses(stage.getScene());
+                Fx.call(() -> {
+                    assertEquals(shown.controls().size() + shown.jacks().size(), hinted(root), shown.toString());
+                    assertTrue(pane.lookupAll(".label").stream()
+                            .anyMatch(label -> ((Label) label).getText().equals(shown.task())), shown.toString());
+                    write(stage.getScene(), "lesson-" + shown.lesson() + "-" + (shown.index() + 1));
+                    return null;
+                });
+                step = shown.next();
+                if (step.isPresent()) {
+                    Fx.run(() -> button(pane, "Next").fire());
+                }
+            }
+            assertTrue(button(pane, "Next").isDisabled());
+            assertTrue(panelWidth(root) < width);
+            Fx.run(() -> button(pane, "✕").fire());
+            assertFalse(pane.isVisible());
+            assertEquals(0, hinted(root));
+        } finally {
+            Fx.run(stage::hide);
+        }
+    }
+
+    /// A marked jack still shows that a cable starts there.
+    @Test
+    void aMarkedJackShowsThatItIsChosen() throws Exception {
+        Fx.call(() -> {
+            final var loader = MainView.load(new Engine());
+            final var root = show(loader.getRoot()).getRoot();
+            final var viewModel = loader.<MainViewController>getController().getViewModel();
+            viewModel.lessons().show(Lesson.CABLES.first());
+            final var jack = root.lookupAll(".jack").stream().map(JackView.class::cast)
+                    .filter(view -> view.getJack() == Jack.VCO2_SAWTOOTH).findFirst().orElseThrow();
+            root.applyCss();
+            final var marked = jack.getBackground();
+            viewModel.choose(Jack.VCO2_SAWTOOTH);
+            root.applyCss();
+            assertNotEquals(marked, jack.getBackground());
+            return null;
+        });
+    }
+
+    /// Waits until the scene has been laid out and drawn.
+    private static void waitForPulses(final Scene scene) throws Exception {
+        for (var pulse = 0; pulse < 2; pulse++) {
+            final var drawn = new CountDownLatch(1);
+            Fx.run(() -> {
+                scene.addPostLayoutPulseListener(new Runnable() {
+                    @Override
+                    public void run() {
+                        scene.removePostLayoutPulseListener(this);
+                        drawn.countDown();
+                    }
+                });
+                Platform.requestNextPulse();
+            });
+            assertTrue(drawn.await(10, TimeUnit.SECONDS));
+        }
+    }
+
+    private static double panelWidth(final Parent root) {
+        final var panel = root.lookup(".panel");
+        return panel.localToScene(panel.getLayoutBounds()).getWidth();
+    }
+
+    private static long hinted(final Parent root) {
+        final var hinted = PseudoClass.getPseudoClass("hinted");
+        return ((Parent) root.lookup(".panel")).getChildrenUnmodifiable().stream()
+                .filter(node -> node.getPseudoClassStates().contains(hinted)).count();
+    }
+
+    private static Button button(final Node parent, final String text) {
+        return parent.lookupAll(".button").stream().filter(Button.class::isInstance).map(Button.class::cast)
+                .filter(button -> button.getText().equals(text)).findFirst().orElseThrow();
     }
 
     /// The letters play wherever the focus is.

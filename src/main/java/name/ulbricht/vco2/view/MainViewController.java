@@ -42,6 +42,8 @@ public final class MainViewController {
     private EffectsPane effectsPane;
     @FXML
     private LibraryPane libraryPane;
+    @FXML
+    private LessonPane lessonPane;
 
     private final MainViewModel viewModel;
 
@@ -63,6 +65,7 @@ public final class MainViewController {
         this.keyboardPane.connect(this.viewModel);
         this.sequencerPane.connect(this.viewModel);
         this.effectsPane.connect(this.viewModel);
+        this.lessonPane.connect(this.viewModel.lessons());
         this.scopeView.setBuffer(this.viewModel.scope());
         this.statusLabel.textProperty().bind(this.viewModel.statusProperty());
         this.soundLabel.textProperty().bind(this.viewModel.sounds().nameProperty());
@@ -149,6 +152,11 @@ public final class MainViewController {
     @FXML
     private void handleReset() {
         this.viewModel.sounds().reset();
+    }
+
+    @FXML
+    private void handleIntroduction() {
+        this.viewModel.lessons().open();
     }
 
     @FXML

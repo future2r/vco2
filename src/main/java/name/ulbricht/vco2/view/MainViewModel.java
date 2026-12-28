@@ -34,6 +34,7 @@ public final class MainViewModel {
     private boolean loading;
 
     private final SoundViewModel sounds;
+    private final LessonViewModel lessons;
 
     /// Creates the state of a new window with the first sound of the library.
     ///
@@ -47,6 +48,7 @@ public final class MainViewModel {
             position.subscribe((_, value) -> move(control, value.doubleValue()));
         }
         this.sounds = new SoundViewModel(this, dialogs);
+        this.lessons = new LessonViewModel(this.sounds);
     }
 
     private void move(final Control control, final double position) {
@@ -106,6 +108,11 @@ public final class MainViewModel {
     /// {@return the sounds of the library and the files}
     public SoundViewModel sounds() {
         return this.sounds;
+    }
+
+    /// {@return the introduction}
+    public LessonViewModel lessons() {
+        return this.lessons;
     }
 
     /// Sets all controls and cables.

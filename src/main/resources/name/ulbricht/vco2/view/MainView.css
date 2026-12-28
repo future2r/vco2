@@ -160,6 +160,12 @@
     -fx-background-color: -vco2-accent, #000000, linear-gradient(to bottom right, #3c3e40, #111213 45%, #060606);
 }
 
+.fader:hinted {
+    -fx-background-color: -vco2-accent, #5c4a26;
+    -fx-background-insets: -7, -5;
+    -fx-background-radius: 8, 6;
+}
+
 .knob .dial {
     -fx-background-color: radial-gradient(center 45% 40%, radius 50%, #e8e6df 54%, #17181a 62%, #17181a 90%, #050505);
     -fx-background-radius: 100;
@@ -225,6 +231,16 @@
 .jack:chosen {
     -fx-background-insets: -4, 1, 4, 6, 8.5;
     -fx-background-radius: 16;
+}
+
+.jack:hinted {
+    -fx-background-color: -vco2-accent, #5c4a26, #cfc5ab, #7d7462, #e9dfc6, #050505;
+    -fx-background-insets: -7, -4, 1, 4, 6, 8.5;
+    -fx-background-radius: 20;
+}
+
+.jack:hinted:focused, .jack:hinted:chosen {
+    -fx-background-color: -vco2-accent, -vco2-accent, #cfc5ab, #7d7462, #e9dfc6, #050505;
 }
 
 .start-button, .start-button:hover {
@@ -369,6 +385,36 @@
 .sound-source {
     -fx-opacity: 0.75;
     -fx-font-size: 0.9em;
+}
+
+.lesson {
+    -fx-pref-width: 340;
+    -fx-padding: 1em;
+    -fx-spacing: 0.8em;
+    -fx-border-color: transparent transparent transparent -fx-box-border;
+}
+
+.lesson-bar {
+    -fx-alignment: center-left;
+}
+
+.lesson-title {
+    -fx-font-size: 1.4em;
+}
+
+.lesson-text {
+    -fx-spacing: 0.7em;
+    -fx-padding: 0.8em;
+}
+
+.lesson-text .label {
+    -fx-wrap-text: true;
+}
+
+.lesson-text .lesson-heading {
+    -fx-font-weight: bold;
+    -fx-text-fill: -vco2-accent;
+    -fx-padding: 0.5em 0 0 0;
 }
 
 .readout {

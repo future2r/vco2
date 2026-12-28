@@ -17,13 +17,14 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Patch;
 import name.ulbricht.vco2.patch.PatchFormat;
 import name.ulbricht.vco2.patch.PatchFormatException;
 import name.ulbricht.vco2.settings.Settings;
 
-/// Where the patch comes from, the library or a file, and the commands that load and save it.
+/// Where the patch comes from, the library, a file or the introduction, and the commands that load and save it.
 public final class SoundViewModel {
 
     /// The extension of the files, with its dot.
@@ -38,6 +39,12 @@ public final class SoundViewModel {
     /// The sound of the library that was loaded last.
     private Sound sound = Sound.values()[0];
     private Optional<Path> file = Optional.empty();
+
+    /// The step of the introduction whose patch was loaded, until another one is loaded or it is saved.
+    private Optional<LessonStep> exercise = Optional.empty();
+
+    /// Whether the changes of the patch may be dropped without a question.
+    private boolean disposable;
     private Patch savedPatch = Patch.INITIAL;
 
     /// Loads the first sound of the library.
@@ -90,6 +97,24 @@ public final class SoundViewModel {
         this.sound = chosen;
         show(chosen.load(), Optional.empty());
         return true;
+    }
+
+    /// Loads the patch of a step of the introduction, after asking whether to save the changes. What was changed in an
+    /// exercise is dropped without a question, apart from the last step, whose result is worth keeping.
+    ///
+    /// @param step the step
+    /// @return `true` if loaded
+    boolean load(final LessonStep step) {
+        if (!this.disposable && !confirmClose()) {
+            return false;
+        }
+        show(step.start(), Optional.empty(), Optional.of(step));
+        return true;
+    }
+
+    /// Protects the changes of an exercise from now on, because the user has left the introduction.
+    void leaveExercise() {
+        this.disposable = false;
     }
 
     /// Puts all controls back and pulls out all cables, after asking whether to save the changes. What remains is the
@@ -189,6 +214,8 @@ public final class SoundViewModel {
             return false;
         }
         this.file = Optional.of(path);
+        this.exercise = Optional.empty();
+        this.disposable = false;
         this.savedPatch = patch;
         remember(path);
         update();
@@ -214,7 +241,13 @@ public final class SoundViewModel {
     }
 
     private void show(final Patch patch, final Optional<Path> newFile) {
+        show(patch, newFile, Optional.empty());
+    }
+
+    private void show(final Patch patch, final Optional<Path> newFile, final Optional<LessonStep> newExercise) {
         this.file = newFile;
+        this.exercise = newExercise;
+        this.disposable = newExercise.flatMap(LessonStep::next).isPresent();
         this.savedPatch = patch;
         this.main.setPatch(patch);
         update();
@@ -228,7 +261,8 @@ public final class SoundViewModel {
     }
 
     private String plainName() {
-        final var plain = this.file.map(path -> path.getFileName().toString()).orElseGet(this.sound::title);
+        final var plain = this.file.map(path -> path.getFileName().toString())
+                .or(() -> this.exercise.map(step -> step.lesson().title())).orElseGet(this.sound::title);
         return plain.endsWith(EXTENSION) ? plain.substring(0, plain.length() - EXTENSION.length()) : plain;
     }
 

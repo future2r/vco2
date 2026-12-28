@@ -92,6 +92,12 @@ public final class SoundViewModel {
         return true;
     }
 
+    /// Puts all controls back and pulls out all cables, after asking whether to save the changes. What remains is the
+    /// basic sound, because the initial patch cannot be heard.
+    public void reset() {
+        load(Sound.BASIC);
+    }
+
     /// Loads the sound of the library after the one loaded last.
     public void next() {
         step(1);

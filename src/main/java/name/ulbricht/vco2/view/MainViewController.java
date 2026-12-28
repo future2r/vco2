@@ -147,6 +147,11 @@ public final class MainViewController {
     }
 
     @FXML
+    private void handleReset() {
+        this.viewModel.sounds().reset();
+    }
+
+    @FXML
     private void handleAbout() {
         final var dialog = new Dialog<Void>();
         dialog.initOwner(this.rootPane.getScene().getWindow());

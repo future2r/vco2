@@ -44,6 +44,7 @@
                     <MenuItem text="%menu.sound.next" accelerator="F8" onAction="#handleNext" />
                     <SeparatorMenuItem />
                     <MenuItem text="%menu.sound.unplugAll" onAction="#handleUnplugAll" />
+                    <MenuItem text="%menu.sound.reset" onAction="#handleReset" />
                 </Menu>
                 <Menu text="%menu.view">
                     <CheckMenuItem fx:id="fullScreenItem" text="%menu.view.fullScreen" accelerator="F11" />

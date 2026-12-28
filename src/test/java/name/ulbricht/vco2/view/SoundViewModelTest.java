@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -81,6 +82,19 @@ class SoundViewModelTest {
         assertTrue(this.sounds.load(Sound.BASIC));
         assertEquals(Sound.BASIC.load(), this.main.getPatch());
         assertEquals(2, this.dialogs.questions());
+    }
+
+    @Test
+    void aResetLeavesTheBasicSound() {
+        this.sounds.load(Sound.TRILL);
+        this.main.positionProperty(Control.VCF_RING).set(0.9);
+        this.sounds.reset();
+        assertEquals(0.9, this.main.getPatch().get(Control.VCF_RING));
+        this.dialogs.answer(Dialogs.Answer.DISCARD);
+        this.sounds.reset();
+        assertEquals(Sound.BASIC.load(), this.main.getPatch());
+        assertEquals(Map.of(), this.main.cablesProperty().get());
+        assertFalse(this.sounds.dirtyProperty().get());
     }
 
     @Test

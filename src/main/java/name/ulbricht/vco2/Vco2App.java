@@ -38,7 +38,7 @@ public final class Vco2App extends Application {
     private SoundViewModel sounds;
     private Stage stage;
 
-    /// The window as it is, or as it was before it was maximized.
+    /// The window as it is, or as it was before it was maximized or filled the screen.
     private WindowState window;
 
     /// Creates the application; JavaFX calls this before [#start(Stage)].
@@ -121,8 +121,8 @@ public final class Vco2App extends Application {
     }
 
     private void recordWindow() {
-        // position and size of a maximized or minimized window are not those to restore
-        if (!this.stage.isMaximized() && !this.stage.isIconified()) {
+        // position and size of a maximized, minimized or full screen window are not those to restore
+        if (!this.stage.isMaximized() && !this.stage.isIconified() && !this.stage.isFullScreen()) {
             this.window = new WindowState(this.stage.getX(), this.stage.getY(), this.stage.getWidth(),
                     this.stage.getHeight(), false);
         }

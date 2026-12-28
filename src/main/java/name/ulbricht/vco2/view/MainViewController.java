@@ -3,6 +3,7 @@ package name.ulbricht.vco2.view;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
@@ -21,6 +22,8 @@ public final class MainViewController {
     private Parent rootPane;
     @FXML
     private Menu recentMenu;
+    @FXML
+    private CheckMenuItem fullScreenItem;
     @FXML
     private ToggleButton libraryButton;
     @FXML
@@ -82,6 +85,7 @@ public final class MainViewController {
                 event.consume();
             }
         });
+        FullScreen.connect(this.rootPane, this.fullScreenItem);
         WindowFocus.onLost(this.rootPane, () -> {
             this.keyboardPane.keys().releaseAll();
             this.viewModel.releaseAll();

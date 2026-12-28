@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
@@ -43,6 +44,9 @@
                     <MenuItem text="%menu.sound.next" accelerator="F8" onAction="#handleNext" />
                     <SeparatorMenuItem />
                     <MenuItem text="%menu.sound.unplugAll" onAction="#handleUnplugAll" />
+                </Menu>
+                <Menu text="%menu.view">
+                    <CheckMenuItem fx:id="fullScreenItem" text="%menu.view.fullScreen" accelerator="F11" />
                 </Menu>
                 <Menu text="%menu.help">
                     <MenuItem text="%menu.help.about" accelerator="F1" onAction="#handleAbout" />

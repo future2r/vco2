@@ -12,12 +12,15 @@ import javafx.event.EventType;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuBar;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.shape.Circle;
+import javafx.stage.Stage;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -160,6 +163,56 @@ class MainViewTest {
             assertEquals(0, viewModel.getPatch().get(Control.GATE_1));
             assertEquals(0, viewModel.getPatch().get(Control.STEP_16));
             return null;
+        });
+    }
+
+    @Test
+    void theFullScreenIsSwitchedWithTheKeyboard() throws Exception {
+        final var stage = Fx.call(() -> {
+            final var newStage = new Stage();
+            newStage.setScene(open());
+            newStage.show();
+            return newStage;
+        });
+        try {
+            // a held key repeats its event
+            press(stage, KeyCode.F11, KeyCode.F11);
+            assertFullScreen(true, stage);
+            release(stage, KeyCode.F11);
+            press(stage, KeyCode.F11);
+            assertFullScreen(false, stage);
+            release(stage, KeyCode.F11);
+
+            press(stage, KeyCode.F11);
+            Fx.run(() -> ((ToggleButton) stage.getScene().getRoot().lookup(".toggle-button")).fire());
+            press(stage, KeyCode.ESCAPE);
+            assertFalse(Fx.call(() -> stage.getScene().getRoot().lookup(".library").isVisible()));
+            assertFullScreen(true, stage);
+            press(stage, KeyCode.ESCAPE);
+            assertFullScreen(false, stage);
+        } finally {
+            Fx.run(stage::hide);
+        }
+    }
+
+    private static void press(final Stage stage, final KeyCode... codes) throws Exception {
+        for (final var code : codes) {
+            Fx.run(() -> Event.fireEvent(stage.getScene().getRoot(), key(KeyEvent.KEY_PRESSED, code)));
+        }
+    }
+
+    private static void release(final Stage stage, final KeyCode code) throws Exception {
+        Fx.run(() -> Event.fireEvent(stage.getScene().getRoot(), key(KeyEvent.KEY_RELEASED, code)));
+    }
+
+    /// The window and the menu item agree.
+    private static void assertFullScreen(final boolean expected, final Stage stage) throws Exception {
+        Fx.run(() -> {
+            final var item = ((MenuBar) stage.getScene().getRoot().lookup(".menu-bar")).getMenus().stream()
+                    .flatMap(menu -> menu.getItems().stream()).filter(CheckMenuItem.class::isInstance)
+                    .map(CheckMenuItem.class::cast).findFirst().orElseThrow();
+            assertEquals(expected, stage.isFullScreen());
+            assertEquals(expected, item.isSelected());
         });
     }
 

@@ -185,6 +185,26 @@ public final class MainViewModel {
         setCables(new Patch(getPatch().positions(), Map.of()));
     }
 
+    /// Starts the sequencer with its first step, or stops it.
+    ///
+    /// @param running whether it runs
+    public void setSequencerRunning(final boolean running) {
+        this.engine.setSequencerRunning(running);
+    }
+
+    /// {@return the step the sequencer plays, from 0, or -1 while it stands}
+    public int sequencerStep() {
+        return this.engine.step();
+    }
+
+    /// Sets all steps of the sequencer to the lowest key and lets none of them sound.
+    public void clearSequence() {
+        for (var step = 0; step < Engine.STEPS; step++) {
+            positionProperty(Control.step(step)).set(0);
+            positionProperty(Control.gate(step)).set(0);
+        }
+    }
+
     /// Presses a key.
     ///
     /// @param key the MIDI note number

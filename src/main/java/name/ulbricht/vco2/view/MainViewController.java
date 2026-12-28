@@ -34,6 +34,10 @@ public final class MainViewController {
     @FXML
     private KeyboardPane keyboardPane;
     @FXML
+    private SequencerPane sequencerPane;
+    @FXML
+    private EffectsPane effectsPane;
+    @FXML
     private LibraryPane libraryPane;
 
     private final MainViewModel viewModel;
@@ -54,6 +58,8 @@ public final class MainViewController {
     private void initialize() {
         this.panelView.connect(this.viewModel);
         this.keyboardPane.connect(this.viewModel);
+        this.sequencerPane.connect(this.viewModel);
+        this.effectsPane.connect(this.viewModel);
         this.scopeView.setBuffer(this.viewModel.scope());
         this.statusLabel.textProperty().bind(this.viewModel.statusProperty());
         this.soundLabel.textProperty().bind(this.viewModel.sounds().nameProperty());

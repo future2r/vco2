@@ -23,3 +23,7 @@ control.VCA_ADSR=0
 control.AR_ATTACK=0.2
 control.AR_RELEASE=0.42
 control.MIXER_VCA=1
+control.ECHO_ON=1
+control.ECHO_TIME=0.68
+control.ECHO_REPEAT=0.35
+control.ECHO_MIX=0.3

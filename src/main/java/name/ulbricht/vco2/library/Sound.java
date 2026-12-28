@@ -20,6 +20,12 @@ public enum Sound {
     /// The waves of "Oxygène 6".
     OXYGENE_WAVES,
 
+    /// The strings that lie under the whole of "Oxygène".
+    OXYGENE_STRINGS,
+
+    /// A sequence in the manner of "Equinoxe".
+    EQUINOXE_SEQUENCE,
+
     /// Random signals from space.
     SPACE_SIGNALS,
 

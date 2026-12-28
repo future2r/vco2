@@ -37,7 +37,19 @@ public enum Scale {
     PAN(-1, 1, false),
 
     /// How many volts of the keyboard belong to an octave.
-    INTERVAL(0, 2, false);
+    INTERVAL(0, 2, false),
+
+    /// The pitch of a step of the sequencer in semitones above the lowest key.
+    STEP(0, 24, false),
+
+    /// The beats per minute.
+    TEMPO(60, 200, false),
+
+    /// How often per second a phaser wanders up and down.
+    PHASER_RATE(0.05, 8, true),
+
+    /// The time between two echoes in seconds.
+    ECHO_TIME(0.05, 0.8, true);
 
     /// The position of [#FREQUENCY] at which an oscillator plays the note of the key: 65.4 Hz, the C of the lowest key.
     public static final double LOWEST_KEY = FREQUENCY.toPosition(440 * Math.pow(2, -33.0 / 12));
@@ -75,19 +87,27 @@ public enum Scale {
         return Math.clamp(position, 0, 1);
     }
 
-    /// {@return how far a turn of the mouse wheel or an arrow key moves the control: a semitone for a frequency}
+    /// {@return how far a turn of the mouse wheel or an arrow key moves the control: a semitone for a
+    /// frequency, a whole number for a step and the tempo}
     public double step() {
-        return this == FREQUENCY ? SEMITONE : 0.02;
+        return switch (this) {
+            case FREQUENCY -> SEMITONE;
+            case STEP, TEMPO -> 1 / (this.max - this.min);
+            default -> 0.02;
+        };
     }
 
     /// Finds the next position at which a control stops. A frequency stops at the notes of the keyboard, so that
-    /// oscillators are easily tuned to intervals.
+    /// oscillators are easily tuned to intervals; a step and the tempo at whole numbers.
     ///
     /// @param position the position from 0 to 1
     /// @return the position from 0 to 1
     public double snap(final double position) {
-        return this == FREQUENCY
-                ? Math.clamp(LOWEST_KEY + Math.rint((position - LOWEST_KEY) / SEMITONE) * SEMITONE, 0, 1) : position;
+        return switch (this) {
+            case FREQUENCY -> Math.clamp(LOWEST_KEY + Math.rint((position - LOWEST_KEY) / SEMITONE) * SEMITONE, 0, 1);
+            case STEP, TEMPO -> toPosition(Math.rint(toValue(position)));
+            default -> position;
+        };
     }
 
     /// {@return the number of positions of a switch, or 0 for a control that moves freely}

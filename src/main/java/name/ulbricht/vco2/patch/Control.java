@@ -205,7 +205,171 @@ public enum Control {
     KEYBOARD_TUNING(Scale.FINE_TUNE, 0.5, "Keyboard: tuning"),
 
     /// Keyboard: portamento.
-    KEYBOARD_PORTAMENTO(Scale.LAG_TIME, 0, "Keyboard: portamento");
+    KEYBOARD_PORTAMENTO(Scale.LAG_TIME, 0, "Keyboard: portamento"),
+
+    /// Strings.
+    STRINGS_ON(Scale.SWITCH, 0, "Strings"),
+
+    /// Strings: 16 feet.
+    STRINGS_16(Scale.LEVEL, 0.35, "Strings: 16 feet"),
+
+    /// Strings: 8 feet.
+    STRINGS_8(Scale.LEVEL, 0.8, "Strings: 8 feet"),
+
+    /// Strings: 4 feet.
+    STRINGS_4(Scale.LEVEL, 0.45, "Strings: 4 feet"),
+
+    /// Strings: attack time.
+    STRINGS_ATTACK(Scale.ATTACK_TIME, 0.552, "Strings: attack time"),
+
+    /// Strings: release time.
+    STRINGS_RELEASE(Scale.FALL_TIME, 0.651, "Strings: release time"),
+
+    /// Strings: ensemble.
+    STRINGS_ENSEMBLE(Scale.LEVEL, 0.7, "Strings: ensemble"),
+
+    /// Phaser.
+    PHASER_ON(Scale.SWITCH, 0, "Phaser"),
+
+    /// Phaser: rate.
+    PHASER_RATE(Scale.PHASER_RATE, 0.252, "Phaser: rate"),
+
+    /// Phaser: color.
+    PHASER_COLOR(Scale.LEVEL, 0.65, "Phaser: color"),
+
+    /// Tape echo.
+    ECHO_ON(Scale.SWITCH, 0, "Tape echo"),
+
+    /// Tape echo: time.
+    ECHO_TIME(Scale.ECHO_TIME, 0.712, "Tape echo: time"),
+
+    /// Tape echo: repeat.
+    ECHO_REPEAT(Scale.LEVEL, 0.45, "Tape echo: repeat"),
+
+    /// Tape echo: mix.
+    ECHO_MIX(Scale.LEVEL, 0.35, "Tape echo: mix"),
+
+    /// Rhythm.
+    RHYTHM_ON(Scale.SWITCH, 0, "Rhythm"),
+
+    /// Rhythm: swing.
+    RHYTHM_SWING(Scale.SWITCH, 0, "Rhythm: swing"),
+
+    /// Rhythm: rock.
+    RHYTHM_ROCK(Scale.SWITCH, 1, "Rhythm: rock"),
+
+    /// Rhythm: slow rock.
+    RHYTHM_SLOW_ROCK(Scale.SWITCH, 1, "Rhythm: slow rock"),
+
+    /// Rhythm: rhumba.
+    RHYTHM_RHUMBA(Scale.SWITCH, 0, "Rhythm: rhumba"),
+
+    /// Rhythm: bossa nova.
+    RHYTHM_BOSSA_NOVA(Scale.SWITCH, 0, "Rhythm: bossa nova"),
+
+    /// Rhythm: level.
+    RHYTHM_LEVEL(Scale.LEVEL, 0.5, "Rhythm: level"),
+
+    /// Tempo.
+    TEMPO(Scale.TEMPO, (124 - 60) / 140.0, "Tempo"),
+
+    /// Step 1.
+    STEP_1(Scale.STEP, 0, "Step 1"),
+
+    /// Step 2.
+    STEP_2(Scale.STEP, 12 / 24.0, "Step 2"),
+
+    /// Step 3.
+    STEP_3(Scale.STEP, 7 / 24.0, "Step 3"),
+
+    /// Step 4.
+    STEP_4(Scale.STEP, 12 / 24.0, "Step 4"),
+
+    /// Step 5.
+    STEP_5(Scale.STEP, 3 / 24.0, "Step 5"),
+
+    /// Step 6.
+    STEP_6(Scale.STEP, 12 / 24.0, "Step 6"),
+
+    /// Step 7.
+    STEP_7(Scale.STEP, 7 / 24.0, "Step 7"),
+
+    /// Step 8.
+    STEP_8(Scale.STEP, 15 / 24.0, "Step 8"),
+
+    /// Step 9.
+    STEP_9(Scale.STEP, 0, "Step 9"),
+
+    /// Step 10.
+    STEP_10(Scale.STEP, 12 / 24.0, "Step 10"),
+
+    /// Step 11.
+    STEP_11(Scale.STEP, 7 / 24.0, "Step 11"),
+
+    /// Step 12.
+    STEP_12(Scale.STEP, 12 / 24.0, "Step 12"),
+
+    /// Step 13.
+    STEP_13(Scale.STEP, 10 / 24.0, "Step 13"),
+
+    /// Step 14.
+    STEP_14(Scale.STEP, 12 / 24.0, "Step 14"),
+
+    /// Step 15.
+    STEP_15(Scale.STEP, 7 / 24.0, "Step 15"),
+
+    /// Step 16.
+    STEP_16(Scale.STEP, 3 / 24.0, "Step 16"),
+
+    /// Step 1 gate.
+    GATE_1(Scale.SWITCH, 1, "Step 1 gate"),
+
+    /// Step 2 gate.
+    GATE_2(Scale.SWITCH, 1, "Step 2 gate"),
+
+    /// Step 3 gate.
+    GATE_3(Scale.SWITCH, 1, "Step 3 gate"),
+
+    /// Step 4 gate.
+    GATE_4(Scale.SWITCH, 1, "Step 4 gate"),
+
+    /// Step 5 gate.
+    GATE_5(Scale.SWITCH, 1, "Step 5 gate"),
+
+    /// Step 6 gate.
+    GATE_6(Scale.SWITCH, 1, "Step 6 gate"),
+
+    /// Step 7 gate.
+    GATE_7(Scale.SWITCH, 1, "Step 7 gate"),
+
+    /// Step 8 gate.
+    GATE_8(Scale.SWITCH, 1, "Step 8 gate"),
+
+    /// Step 9 gate.
+    GATE_9(Scale.SWITCH, 1, "Step 9 gate"),
+
+    /// Step 10 gate.
+    GATE_10(Scale.SWITCH, 1, "Step 10 gate"),
+
+    /// Step 11 gate.
+    GATE_11(Scale.SWITCH, 1, "Step 11 gate"),
+
+    /// Step 12 gate.
+    GATE_12(Scale.SWITCH, 1, "Step 12 gate"),
+
+    /// Step 13 gate.
+    GATE_13(Scale.SWITCH, 1, "Step 13 gate"),
+
+    /// Step 14 gate.
+    GATE_14(Scale.SWITCH, 1, "Step 14 gate"),
+
+    /// Step 15 gate.
+    GATE_15(Scale.SWITCH, 0, "Step 15 gate"),
+
+    /// Step 16 gate.
+    GATE_16(Scale.SWITCH, 1, "Step 16 gate");
+
+    private static final Control[] ALL = values();
 
     private final Scale scale;
     private final double initial;
@@ -215,6 +379,22 @@ public enum Control {
         this.scale = scale;
         this.initial = initial;
         this.label = label;
+    }
+
+    /// Returns the pitch control of a step of the sequencer.
+    ///
+    /// @param number the number of the step from 0
+    /// @return the control
+    public static Control step(final int number) {
+        return ALL[STEP_1.ordinal() + number];
+    }
+
+    /// Returns the switch of a step of the sequencer that lets it sound.
+    ///
+    /// @param number the number of the step from 0
+    /// @return the switch
+    public static Control gate(final int number) {
+        return ALL[GATE_1.ordinal() + number];
     }
 
     /// {@return what the positions mean}

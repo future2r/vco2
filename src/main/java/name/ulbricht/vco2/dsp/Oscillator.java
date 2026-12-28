@@ -46,6 +46,14 @@ public final class Oscillator {
         this.sine = Math.sin(2 * Math.PI * this.phase);
     }
 
+    /// Returns a smoothed rising sawtooth.
+    ///
+    /// @param position  the position in the period, from 0 to 1
+    /// @param increment the part of the period that one sample takes
+    static double sawtooth(final double position, final double increment) {
+        return 2 * position - 1 - smooth(position, increment);
+    }
+
     private double pulse(final double width, final double step, final double increment) {
         final var fall = this.phase < width ? this.phase - width + 1 : this.phase - width;
         return (this.phase < width ? 1 : -1) + step - smooth(fall, increment);

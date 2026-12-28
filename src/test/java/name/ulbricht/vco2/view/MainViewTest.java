@@ -1,8 +1,10 @@
 package name.ulbricht.vco2.view;
 
 import java.nio.file.Path;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javafx.css.PseudoClass;
 import javafx.event.Event;
@@ -11,9 +13,11 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.shape.Circle;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,6 +26,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Control;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -103,6 +108,57 @@ class MainViewTest {
             Event.fireEvent(button, key(KeyEvent.KEY_RELEASED, KeyCode.A));
             assertEquals(0, scene.getRoot().lookupAll(".white-key").stream()
                     .filter(node -> node.getPseudoClassStates().contains(held)).count());
+            return null;
+        });
+    }
+
+    /// The units below the panel have the controls that are not on it.
+    @Test
+    void everyOtherControlIsBelowThePanel() throws Exception {
+        Fx.call(() -> {
+            final var scene = open();
+            final var tabs = (TabPane) scene.getRoot().lookup(".drawer");
+            final var controls = tabs.getTabs().stream()
+                    .flatMap(tab -> ((Parent) tab.getContent()).getChildrenUnmodifiable().stream())
+                    .filter(PanelControl.class::isInstance).map(child -> ((PanelControl) child).getControl()).toList();
+            assertEquals(EnumSet.range(Control.KEYBOARD_INTERVAL, Control.GATE_16), Set.copyOf(controls));
+            assertEquals(controls.size(), Set.copyOf(controls).size(), "a control exists twice");
+            for (final var tab : tabs.getTabs()) {
+                tabs.getSelectionModel().select(tab);
+                scene.getRoot().applyCss();
+                scene.getRoot().layout();
+                write(scene, "tab" + tabs.getTabs().indexOf(tab));
+            }
+            return null;
+        });
+    }
+
+    @Test
+    void theLampsFollowTheSequencer() throws Exception {
+        Fx.call(() -> {
+            final var engine = new Engine();
+            final var viewModel = new MainViewModel(engine, new TestDialogs());
+            final var pane = new SequencerPane();
+            pane.connect(viewModel);
+            final var start = (ToggleButton) pane.lookup(".toggle-button");
+            final var lit = PseudoClass.getPseudoClass("lit");
+            start.fire();
+            engine.render(new float[Engine.BLOCK], new float[Engine.BLOCK]);
+            pane.showStep();
+            final var lamps = pane.getChildren().stream().filter(Circle.class::isInstance).toList();
+            assertEquals(Engine.STEPS, lamps.size());
+            assertTrue(lamps.getFirst().getPseudoClassStates().contains(lit));
+            start.fire();
+            engine.render(new float[Engine.BLOCK], new float[Engine.BLOCK]);
+            pane.showStep();
+            assertFalse(lamps.getFirst().getPseudoClassStates().contains(lit));
+
+            final var labels = pane.getChildren().stream().filter(Label.class::isInstance).map(Label.class::cast)
+                    .map(Label::getText).toList();
+            assertEquals(List.of("124 BPM", "C2", "C3", "G2", "C3", "D♯2"), labels.subList(0, 6));
+            viewModel.clearSequence();
+            assertEquals(0, viewModel.getPatch().get(Control.GATE_1));
+            assertEquals(0, viewModel.getPatch().get(Control.STEP_16));
             return null;
         });
     }

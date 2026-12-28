@@ -35,12 +35,6 @@ final class Circuit {
     /// The voltage from which on a gate is open.
     private static final double GATE = 1;
 
-    /// The time constant in seconds with which the controls follow the hand, so that they do not crackle.
-    private static final double CONTROL_LAG = 0.004;
-
-    /// The distance at which a control has reached its target. Its remaining step is inaudible.
-    private static final double NEAR = 1e-7;
-
     /// How much lower the low frequency range of an oscillator is, in octaves: 0.03 instead of 10 Hertz.
     private static final double LOW_RANGE = Math.log(0.03 / 10) / Math.log(2);
 
@@ -56,9 +50,7 @@ final class Circuit {
 
     private Wiring wiring = new Wiring(Map.of());
     private final double[] volts = new double[Jack.values().length];
-    private final double[] targets = new double[Control.values().length];
-    private final double[] positions = new double[Control.values().length];
-    private final double controlFactor;
+    private final Controls controls;
 
     // what the controls mean that only take effect with the next block
     private double portamentoTime;
@@ -88,7 +80,7 @@ final class Circuit {
     ///
     /// @param sampleRate the samples per second
     Circuit(final double sampleRate) {
-        this.controlFactor = 1 - Math.exp(-1 / (CONTROL_LAG * sampleRate));
+        this.controls = new Controls(sampleRate, Control.values()[0], Control.KEYBOARD_PORTAMENTO);
         this.portamento = new Lag(sampleRate);
         this.lag = new Lag(sampleRate);
         this.clock = new Clock(sampleRate);
@@ -114,12 +106,11 @@ final class Circuit {
         this.wiring = newWiring;
     }
 
-    /// Moves a control. Controls that move freely get there within some milliseconds.
+    /// Moves the controls.
     ///
-    /// @param control  the number of the control
-    /// @param position the position from 0 to 1
-    void move(final int control, final double position) {
-        this.targets[control] = position;
+    /// @param positions the positions of all controls
+    void move(final Positions positions) {
+        this.controls.move(positions);
     }
 
     /// Prepares what does not have to follow the controls sample by sample.
@@ -140,12 +131,7 @@ final class Circuit {
     /// @param trigger       whether a key has just been pressed
     /// @param start         whether the button for a manual start is held
     void next(final double keyboardVolts, final boolean gate, final boolean trigger, final boolean start) {
-        for (var index = 0; index < this.positions.length; index++) {
-            final var distance = this.targets[index] - this.positions[index];
-            // arriving exactly keeps denormal numbers away, which the processor computes slowly
-            this.positions[index] = Math.abs(distance) < NEAR ? this.targets[index]
-                    : this.positions[index] + distance * this.controlFactor;
-        }
+        this.controls.follow();
         this.volts[Jack.TEN_VOLTS.ordinal()] = FULL;
         nextKeyboard(keyboardVolts, gate, trigger);
         nextClock();
@@ -306,18 +292,14 @@ final class Circuit {
     }
 
     private double at(final Control control) {
-        return this.positions[control.ordinal()];
-    }
-
-    private double target(final Control control) {
-        return this.targets[control.ordinal()];
+        return this.controls.at(control);
     }
 
     private double value(final Control control) {
-        return control.scale().toValue(target(control));
+        return this.controls.value(control);
     }
 
     private boolean isOn(final Control control) {
-        return target(control) > 0.5;
+        return this.controls.isOn(control);
     }
 }

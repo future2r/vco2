@@ -1,7 +1,6 @@
 package name.ulbricht.vco2.engine;
 
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicLongArray;
 
 import name.ulbricht.vco2.dsp.Decimator;
 import name.ulbricht.vco2.dsp.Saturation;
@@ -22,6 +21,9 @@ public final class Engine {
     /// How many samples are rendered at once. This is also how exactly the keys are timed: 2.7 milliseconds.
     public static final int BLOCK = 128;
 
+    /// The number of steps of the sequencer.
+    public static final int STEPS = 16;
+
     /// The part of the full scale that an audio signal of 1 volt reaches.
     private static final double OUTPUT_LEVEL = 0.2;
 
@@ -30,9 +32,14 @@ public final class Engine {
     private static final int RELEASE_ALL = 1000;
     private static final int START = 1001;
     private static final int STOP = 1002;
+    private static final int START_SEQUENCER = 1003;
+    private static final int STOP_SEQUENCER = 1004;
+
+    /// The level from which on the output is limited softly.
+    private static final double SOFT_LIMIT = 0.8;
 
     // written by the other thread
-    private final AtomicLongArray positions = new AtomicLongArray(Control.values().length);
+    private final Positions positions = new Positions();
     private volatile Wiring wiring = new Wiring(Map.of());
     private final EventQueue events = new EventQueue();
 
@@ -41,9 +48,20 @@ public final class Engine {
     private final Keyboard keyboard = new Keyboard();
     private final Decimator left = new Decimator();
     private final Decimator right = new Decimator();
+    private final Controls unitControls = new Controls(SAMPLE_RATE, Control.STRINGS_ON, Control.GATE_16);
+    private final Units units = new Units(SAMPLE_RATE);
+    private final Transport transport = new Transport(SAMPLE_RATE);
+    private final Sequencer sequencer = new Sequencer();
     private Wiring connected;
     private int pending = EventQueue.NONE;
     private boolean start;
+    private boolean sequencing;
+    private boolean drumming;
+
+    /// Whether the pitch comes from the sequencer. After it has stopped, the last tone fades out with its pitch.
+    private boolean sequenced;
+
+    private volatile int step = -1;
 
     private final ScopeBuffer scope = new ScopeBuffer();
 
@@ -65,7 +83,7 @@ public final class Engine {
     /// @param control  the control
     /// @param position the position from 0 to 1
     public void move(final Control control, final double position) {
-        this.positions.set(control.ordinal(), Double.doubleToRawLongBits(position));
+        this.positions.set(control, position);
     }
 
     /// Plugs the cables.
@@ -101,6 +119,18 @@ public final class Engine {
         this.events.write(held ? START : STOP);
     }
 
+    /// Starts the sequencer with its first step, or stops it. While it runs, it takes the place of the keyboard.
+    ///
+    /// @param running whether it runs
+    public void setSequencerRunning(final boolean running) {
+        this.events.write(running ? START_SEQUENCER : STOP_SEQUENCER);
+    }
+
+    /// {@return the step the sequencer plays, from 0, or -1 while it stands}
+    public int step() {
+        return this.step;
+    }
+
     /// {@return the samples played last}
     public ScopeBuffer scope() {
         return this.scope;
@@ -116,35 +146,58 @@ public final class Engine {
             this.connected = newWiring;
             this.circuit.connect(newWiring);
         }
-        for (var control = 0; control < this.positions.length(); control++) {
-            this.circuit.move(control, Double.longBitsToDouble(this.positions.get(control)));
-        }
+        this.circuit.move(this.positions);
+        this.unitControls.move(this.positions);
         handleEvents();
         this.circuit.beginBlock();
+        this.units.beginBlock(this.unitControls);
+        startRhythm();
+        final var tempo = this.unitControls.value(Control.TEMPO);
 
-        final var volts = this.keyboard.volts();
-        final var gate = this.keyboard.isHeld();
-        var trigger = this.keyboard.takeTrigger();
+        final var keyTrigger = this.keyboard.takeTrigger();
+        this.sequenced = this.sequencing || this.sequenced && !this.keyboard.isHeld();
+        var trigger = keyTrigger && !this.sequencing;
         for (var index = 0; index < BLOCK; index++) {
+            final var tick = this.sequencing || this.drumming ? this.transport.next(tempo) : Transport.NONE;
+            if (this.sequencing && tick != Transport.NONE) {
+                trigger = this.sequencer.next(tick, this.unitControls);
+            }
+            final var volts = this.sequenced ? this.sequencer.volts() : this.keyboard.volts();
+            final var gate = this.sequencing ? this.sequencer.isHeld() : this.keyboard.isHeld();
             this.circuit.next(volts, gate, trigger, this.start);
             trigger = false;
             final var left1 = output(Jack.LEFT, Control.SPEAKER_LEFT);
             final var right1 = output(Jack.RIGHT, Control.SPEAKER_RIGHT);
             this.circuit.next(volts, gate, false, this.start);
-            leftSamples[index] = finish(this.left.next(left1, output(Jack.LEFT, Control.SPEAKER_LEFT)));
-            rightSamples[index] = finish(
-                    this.right.next(right1, output(Jack.RIGHT, Control.SPEAKER_RIGHT)));
+            this.unitControls.follow();
+            this.units.next(this.left.next(left1, output(Jack.LEFT, Control.SPEAKER_LEFT)),
+                    this.right.next(right1, output(Jack.RIGHT, Control.SPEAKER_RIGHT)), tick, this.unitControls);
+            leftSamples[index] = finish(this.units.left());
+            rightSamples[index] = finish(this.units.right());
         }
+        this.step = this.sequencer.step();
         this.scope.write(leftSamples, rightSamples);
+    }
+
+    /// The rhythm begins with a bar; if the sequencer already runs, it joins in.
+    private void startRhythm() {
+        final var on = this.unitControls.isOn(Control.RHYTHM_ON);
+        if (on && !this.drumming && !this.sequencing) {
+            this.transport.reset();
+        }
+        this.drumming = on;
     }
 
     private double output(final Jack jack, final Control speaker) {
         return Saturation.limit(this.circuit.volts(jack) * this.circuit.position(speaker) * OUTPUT_LEVEL);
     }
 
-    /// The filter of the decimator can exceed the limit a little.
+    /// Limits the sum of all instruments.
     private static float finish(final double sample) {
-        return (float) Math.clamp(sample, -1, 1);
+        final var excess = Math.abs(sample) - SOFT_LIMIT;
+        final var room = 1 - SOFT_LIMIT;
+        return (float) (excess <= 0 ? sample
+                : Math.copySign(SOFT_LIMIT + room * Saturation.limit(excess / room), sample));
     }
 
     /// Applies what has happened at the keyboard. A key that is pressed and released within one block would never
@@ -169,15 +222,26 @@ public final class Engine {
         switch (event) {
             case RELEASE_ALL -> {
                 this.keyboard.releaseAll();
+                this.units.strings().releaseAll();
                 this.start = false;
             }
             case START -> this.start = true;
             case STOP -> this.start = false;
+            case START_SEQUENCER -> {
+                this.sequencing = true;
+                this.transport.reset();
+            }
+            case STOP_SEQUENCER -> {
+                this.sequencing = false;
+                this.sequencer.stop();
+            }
             default -> {
                 if (event < 0) {
                     this.keyboard.release(event - RELEASE);
+                    this.units.strings().release(event - RELEASE);
                 } else {
                     this.keyboard.press(event);
+                    this.units.strings().press(event);
                 }
             }
         }

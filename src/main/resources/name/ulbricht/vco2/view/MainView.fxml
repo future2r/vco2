@@ -14,11 +14,13 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import name.ulbricht.vco2.view.EffectsPane?>
 <?import name.ulbricht.vco2.view.FitPane?>
 <?import name.ulbricht.vco2.view.KeyboardPane?>
 <?import name.ulbricht.vco2.view.LibraryPane?>
 <?import name.ulbricht.vco2.view.PanelView?>
 <?import name.ulbricht.vco2.view.ScopeView?>
+<?import name.ulbricht.vco2.view.SequencerPane?>
 
 <BorderPane fx:id="rootPane" stylesheets="@MainView.css" xmlns="http://javafx.com/javafx/27"
     xmlns:fx="http://javafx.com/fxml/1" fx:controller="name.ulbricht.vco2.view.MainViewController">
@@ -68,6 +70,12 @@
                     <TabPane styleClass="drawer" tabClosingPolicy="UNAVAILABLE">
                         <Tab text="%tab.keyboard">
                             <KeyboardPane fx:id="keyboardPane" />
+                        </Tab>
+                        <Tab text="%tab.sequencer">
+                            <SequencerPane fx:id="sequencerPane" />
+                        </Tab>
+                        <Tab text="%tab.effects">
+                            <EffectsPane fx:id="effectsPane" />
                         </Tab>
                     </TabPane>
                 </VBox>

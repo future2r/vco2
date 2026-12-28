@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.shape.Circle?>
+<?import name.ulbricht.vco2.view.Knob?>
+<?import name.ulbricht.vco2.view.PanelToggle?>
+<?import name.ulbricht.vco2.view.Print?>
+
+<fx:root type="javafx.scene.layout.Pane" styleClass="panel" prefWidth="1784" prefHeight="225"
+    xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
+
+    <ToggleButton fx:id="startButton" styleClass="panel-toggle" text="START / STOP" layoutX="24" layoutY="20" prefWidth="130"
+        prefHeight="44" />
+    <Button styleClass="panel-toggle" text="CLEAR" onAction="#handleClear" layoutX="170" layoutY="20" prefWidth="84"
+        prefHeight="44" />
+    <Print centerX="89" centerY="100" text="TEMPO" />
+    <Knob control="TEMPO" layoutX="63" layoutY="114" prefWidth="52" prefHeight="52" />
+    <Label fx:id="tempoLabel" styleClass="readout" layoutX="124" layoutY="122" prefWidth="120" prefHeight="36" />
+
+    <Circle styleClass="step-lamp" centerX="356" centerY="18" radius="6" />
+    <Knob control="STEP_1" layoutX="330" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="322" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_1" layoutX="331" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="356" centerY="188" text="1" />
+
+    <Circle styleClass="step-lamp" centerX="445" centerY="18" radius="6" />
+    <Knob control="STEP_2" layoutX="419" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="411" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_2" layoutX="420" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="445" centerY="188" text="2" />
+
+    <Circle styleClass="step-lamp" centerX="534" centerY="18" radius="6" />
+    <Knob control="STEP_3" layoutX="508" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="500" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_3" layoutX="509" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="534" centerY="188" text="3" />
+
+    <Circle styleClass="step-lamp" centerX="623" centerY="18" radius="6" />
+    <Knob control="STEP_4" layoutX="597" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="589" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_4" layoutX="598" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="623" centerY="188" text="4" />
+
+    <Circle styleClass="step-lamp" centerX="712" centerY="18" radius="6" />
+    <Knob control="STEP_5" layoutX="686" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="678" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_5" layoutX="687" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="712" centerY="188" text="5" />
+
+    <Circle styleClass="step-lamp" centerX="801" centerY="18" radius="6" />
+    <Knob control="STEP_6" layoutX="775" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="767" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_6" layoutX="776" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="801" centerY="188" text="6" />
+
+    <Circle styleClass="step-lamp" centerX="890" centerY="18" radius="6" />
+    <Knob control="STEP_7" layoutX="864" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="856" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_7" layoutX="865" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="890" centerY="188" text="7" />
+
+    <Circle styleClass="step-lamp" centerX="979" centerY="18" radius="6" />
+    <Knob control="STEP_8" layoutX="953" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="945" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_8" layoutX="954" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="979" centerY="188" text="8" />
+
+    <Circle styleClass="step-lamp" centerX="1068" centerY="18" radius="6" />
+    <Knob control="STEP_9" layoutX="1042" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1034" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_9" layoutX="1043" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1068" centerY="188" text="9" />
+
+    <Circle styleClass="step-lamp" centerX="1157" centerY="18" radius="6" />
+    <Knob control="STEP_10" layoutX="1131" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1123" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_10" layoutX="1132" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1157" centerY="188" text="10" />
+
+    <Circle styleClass="step-lamp" centerX="1246" centerY="18" radius="6" />
+    <Knob control="STEP_11" layoutX="1220" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1212" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_11" layoutX="1221" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1246" centerY="188" text="11" />
+
+    <Circle styleClass="step-lamp" centerX="1335" centerY="18" radius="6" />
+    <Knob control="STEP_12" layoutX="1309" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1301" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_12" layoutX="1310" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1335" centerY="188" text="12" />
+
+    <Circle styleClass="step-lamp" centerX="1424" centerY="18" radius="6" />
+    <Knob control="STEP_13" layoutX="1398" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1390" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_13" layoutX="1399" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1424" centerY="188" text="13" />
+
+    <Circle styleClass="step-lamp" centerX="1513" centerY="18" radius="6" />
+    <Knob control="STEP_14" layoutX="1487" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1479" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_14" layoutX="1488" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1513" centerY="188" text="14" />
+
+    <Circle styleClass="step-lamp" centerX="1602" centerY="18" radius="6" />
+    <Knob control="STEP_15" layoutX="1576" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1568" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_15" layoutX="1577" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1602" centerY="188" text="15" />
+
+    <Circle styleClass="step-lamp" centerX="1691" centerY="18" radius="6" />
+    <Knob control="STEP_16" layoutX="1665" layoutY="34" prefWidth="52" prefHeight="52" />
+    <Label styleClass="readout" layoutX="1657" layoutY="92" prefWidth="68" prefHeight="26" />
+    <PanelToggle control="GATE_16" layoutX="1666" layoutY="128" prefWidth="50" prefHeight="36" />
+    <Print centerX="1691" centerY="188" text="16" />
+
+</fx:root>

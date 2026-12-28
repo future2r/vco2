@@ -36,8 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PanelViewTest {
 
     /// The controls that are not on the front panel but beside the keys.
-    private static final Set<Control> BESIDE_THE_KEYS = EnumSet.of(Control.KEYBOARD_INTERVAL, Control.KEYBOARD_FIXED,
-            Control.KEYBOARD_TUNING, Control.KEYBOARD_PORTAMENTO);
+    private static final Set<Control> BELOW_THE_PANEL = EnumSet.range(Control.KEYBOARD_INTERVAL, Control.GATE_16);
 
     private final MainViewModel viewModel = new MainViewModel(new Engine(), new TestDialogs());
 
@@ -52,7 +51,7 @@ class PanelViewTest {
             final var panel = open();
             final var controls = panel.getChildren().stream().filter(PanelControl.class::isInstance)
                     .map(child -> ((PanelControl) child).getControl()).toList();
-            assertEquals(EnumSet.complementOf(EnumSet.copyOf(BESIDE_THE_KEYS)), Set.copyOf(controls));
+            assertEquals(EnumSet.complementOf(EnumSet.copyOf(BELOW_THE_PANEL)), Set.copyOf(controls));
             assertEquals(controls.size(), Set.copyOf(controls).size(), "a control exists twice");
 
             final var jacks = panel.getChildren().stream().filter(JackView.class::isInstance)

@@ -364,3 +364,20 @@
     -fx-opacity: 0.75;
     -fx-font-size: 0.9em;
 }
+
+.readout {
+    -fx-alignment: center;
+    -fx-background-color: #07100a;
+    -fx-background-radius: 2;
+    -fx-text-fill: #7dffa0;
+    -fx-font-size: 13;
+}
+
+.step-lamp {
+    -fx-fill: #3b1512;
+    -fx-stroke: #0a0b0b;
+}
+
+.step-lamp:lit {
+    -fx-fill: #ff5a48;
+}

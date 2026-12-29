@@ -7,7 +7,10 @@ import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
+import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 
 import org.junit.jupiter.api.Test;
@@ -37,10 +40,8 @@ class AudioOutputTest {
         engine.load(Patch.INITIAL.with(Control.VCA_GAIN, 1).with(Control.VCF_VCO3, 1));
         final var recorded = new ByteArrayOutputStream();
         final var calls = new CopyOnWriteArrayList<String>();
-        final var output = new AudioOutput(engine, line(recorded, calls, false));
-        while (recorded.size() < 200_000) {
-            Thread.sleep(2);
-        }
+        final var output = new AudioOutput(engine, () -> line(recorded, calls, false), List::of);
+        waitFor(recorded, 200_000);
         output.close();
 
         assertEquals(List.of("start", "drain", "stop", "close"), calls);
@@ -51,10 +52,56 @@ class AudioOutputTest {
     }
 
     @Test
-    void aBrokenDeviceDoesNotPreventClosing() {
+    void aBrokenDeviceDoesNotPreventClosing() throws Exception {
         final var calls = new CopyOnWriteArrayList<String>();
-        new AudioOutput(new Engine(), line(new ByteArrayOutputStream(), calls, true)).close();
+        new AudioOutput(new Engine(), () -> line(new ByteArrayOutputStream(), calls, true), List::of).close();
         assertEquals("close", calls.getLast());
+    }
+
+    /// There may be no other device at first.
+    @Test
+    void theSoundLeavesADeviceThatIsGone() throws Exception {
+        final var calls = new CopyOnWriteArrayList<String>();
+        final var recorded = new ByteArrayOutputStream();
+        final var opened = new AtomicInteger();
+        try (var _ = new AudioOutput(new Engine(), () -> switch (opened.incrementAndGet()) {
+            case 1 -> line(new ByteArrayOutputStream(), calls, true);
+            case 2 -> throw new IllegalArgumentException("no device");
+            case 3 -> throw new LineUnavailableException();
+            default -> line(recorded, new CopyOnWriteArrayList<>(), false);
+        }, List::of)) {
+            waitFor(recorded, 10_000);
+            assertEquals(List.of("start", "stop", "close"), calls.subList(0, 3));
+            assertEquals(4, opened.get());
+        }
+    }
+
+    @Test
+    void theSoundMovesToANewDevice() throws Exception {
+        final var calls = new CopyOnWriteArrayList<String>();
+        final var first = new ByteArrayOutputStream();
+        final var second = new ByteArrayOutputStream();
+        final var devices = new AtomicReference<>(List.of("loudspeaker"));
+        final var opened = new AtomicInteger();
+        try (var _ = new AudioOutput(new Engine(), () -> opened.incrementAndGet() == 1 ? line(first, calls, false)
+                : line(second, new CopyOnWriteArrayList<>(), false), devices::get)) {
+            waitFor(first, 10_000);
+            // longer than between two looks at the devices
+            Thread.sleep(700);
+            assertEquals(1, opened.get());
+            devices.set(List.of("loudspeaker", "headphones"));
+            waitFor(second, 10_000);
+            assertEquals(List.of("start", "stop", "close"), calls);
+            assertEquals(2, opened.get());
+        }
+    }
+
+    private static void waitFor(final ByteArrayOutputStream recorded, final int size) throws InterruptedException {
+        final var end = System.nanoTime() + 20_000_000_000L;
+        while (recorded.size() < size) {
+            assertTrue(System.nanoTime() < end, "nothing is played");
+            Thread.sleep(2);
+        }
     }
 
     private static int peak(final ShortBuffer samples) {

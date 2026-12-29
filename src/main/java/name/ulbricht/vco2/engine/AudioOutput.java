@@ -1,14 +1,21 @@
 package name.ulbricht.vco2.engine;
 
+import java.util.List;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.Mixer;
 import javax.sound.sampled.SourceDataLine;
 
 /// Plays an engine on the audio output of the system. The output sets the pace: writing to it waits until there is
 /// room.
+///
+/// When headphones or loudspeakers are plugged in or out, the sound moves to the device that is the default one then. A
+/// device that is gone lets the render thread wait forever; a second thread notices that and opens the output again.
 public final class AudioOutput implements AutoCloseable {
 
     /// How many blocks the output buffers, about 43 milliseconds: a key is heard that much later, but the sound does
@@ -22,26 +29,60 @@ public final class AudioOutput implements AutoCloseable {
     /// How many blocks the sound fades out before the output is closed, which would crackle otherwise.
     private static final int FADE_BLOCKS = 16;
 
-    /// How long the render thread may take to end, in milliseconds.
+    /// How long a thread may take to end, in milliseconds.
     private static final long END_TIME = 1000;
 
+    /// The time between two looks at the devices, in milliseconds. It is much longer than what the output buffers.
+    private static final long CHECK_TIME = 500;
+
+    /// After how many looks without progress a device counts as gone. A wireless one may take a moment to start.
+    private static final int PATIENCE = 3;
+
     private final Engine engine;
-    private final SourceDataLine line;
+    private final Device device;
+    private final Supplier<List<String>> devices;
     private final Thread thread;
+    private final Thread watcher;
+
+    /// The output, which is closed while there is no device.
+    private volatile SourceDataLine line;
+
+    /// The number of blocks the output has taken. Only the render thread changes it.
+    private volatile long written;
     private volatile boolean closing;
+
+    /// Opens the default device.
+    interface Device {
+
+        /// Opens a new line to the device that is the default one now.
+        ///
+        /// @return the open line, not yet started
+        /// @throws LineUnavailableException if the device is in use
+        /// @throws IllegalArgumentException if there is no device
+        SourceDataLine open() throws LineUnavailableException;
+    }
 
     /// Starts to play.
     ///
-    /// @param engine the engine
-    /// @param line   the open output
-    AudioOutput(final Engine engine, final SourceDataLine line) {
+    /// @param engine  the engine
+    /// @param device  opens the output
+    /// @param devices the names of all devices
+    /// @throws LineUnavailableException if the device is in use
+    /// @throws IllegalArgumentException if there is no device
+    AudioOutput(final Engine engine, final Device device, final Supplier<List<String>> devices)
+            throws LineUnavailableException {
         this.engine = engine;
-        this.line = line;
+        this.device = device;
+        this.devices = devices;
+        this.line = device.open();
         this.thread = new Thread(this::play, "audio");
         this.thread.setDaemon(true);
         this.thread.setPriority(Thread.MAX_PRIORITY);
-        line.start();
+        this.watcher = new Thread(this::watch, "audio devices");
+        this.watcher.setDaemon(true);
+        this.line.start();
         this.thread.start();
+        this.watcher.start();
     }
 
     /// Opens the audio output and starts to play.
@@ -51,13 +92,62 @@ public final class AudioOutput implements AutoCloseable {
     /// @throws IllegalStateException if there is no audio output or it is in use
     public static AudioOutput open(final Engine engine) {
         try {
-            final var line = AudioSystem.getSourceDataLine(FORMAT);
-            line.open(FORMAT, BUFFERED_BLOCKS * Engine.BLOCK * BYTES_PER_FRAME);
-            return new AudioOutput(engine, line);
+            return new AudioOutput(engine, AudioOutput::openDefault, AudioOutput::names);
         } catch (final LineUnavailableException | IllegalArgumentException e) {
             // without any output device, the format is an illegal argument
             throw new IllegalStateException("The audio output is not available", e);
         }
+    }
+
+    private static SourceDataLine openDefault() throws LineUnavailableException {
+        final var line = AudioSystem.getSourceDataLine(FORMAT);
+        line.open(FORMAT, BUFFERED_BLOCKS * Engine.BLOCK * BYTES_PER_FRAME);
+        return line;
+    }
+
+    private static List<String> names() {
+        return Stream.of(AudioSystem.getMixerInfo()).map(Mixer.Info::getName).toList();
+    }
+
+    /// Opens the output again when the devices have changed or the current one takes nothing any more.
+    private void watch() {
+        var known = this.devices.get();
+        var before = this.written;
+        var idle = 0;
+        while (!this.closing) {
+            try {
+                Thread.sleep(CHECK_TIME);
+            } catch (InterruptedException _) {
+                // the output is being closed
+                return;
+            }
+            final var found = this.devices.get();
+            final var taken = this.written;
+            idle = taken == before ? idle + 1 : 0;
+            if (!this.closing && (idle == PATIENCE || !found.equals(known))) {
+                reopen();
+                idle = 0;
+            }
+            known = found;
+            before = taken;
+        }
+    }
+
+    /// Lets go of the device before it opens the default one, because the system would hand out the same one again.
+    private void reopen() {
+        release(this.line);
+        try {
+            final var opened = this.device.open();
+            opened.start();
+            this.line = opened;
+        } catch (LineUnavailableException | IllegalArgumentException _) {
+            // there is no device at the moment: the next look tries it again
+        }
+    }
+
+    private static void release(final SourceDataLine line) {
+        line.stop();
+        line.close();
     }
 
     private void play() {
@@ -65,6 +155,7 @@ public final class AudioOutput implements AutoCloseable {
         final var right = new float[Engine.BLOCK];
         final var bytes = new byte[Engine.BLOCK * BYTES_PER_FRAME];
         var fade = FADE_BLOCKS;
+        var blocks = 1L;
         while (fade > 0) {
             this.engine.render(left, right);
             final var before = fade;
@@ -72,8 +163,9 @@ public final class AudioOutput implements AutoCloseable {
                 fade--;
             }
             encode(left, right, (double) before / FADE_BLOCKS, (double) fade / FADE_BLOCKS, bytes);
-            final var written = this.line.write(bytes, 0, bytes.length);
-            if (written < bytes.length) {
+            if (this.line.write(bytes, 0, bytes.length) == bytes.length) {
+                this.written = blocks++;
+            } else {
                 // a device that was unplugged no longer sets the pace: do not occupy the processor
                 LockSupport.parkNanos(BLOCK_NANOS);
             }
@@ -106,7 +198,9 @@ public final class AudioOutput implements AutoCloseable {
     @Override
     public void close() {
         this.closing = true;
+        this.watcher.interrupt();
         try {
+            this.watcher.join(END_TIME);
             this.thread.join(END_TIME);
         } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
@@ -115,7 +209,6 @@ public final class AudioOutput implements AutoCloseable {
         if (!this.thread.isAlive()) {
             this.line.drain();
         }
-        this.line.stop();
-        this.line.close();
+        release(this.line);
     }
 }

@@ -13,6 +13,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 
+import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.patch.Control;
 
 /// The sequencer with a knob, a switch and a lamp for each step.
@@ -69,6 +70,17 @@ public final class SequencerPane extends Pane {
             bindText(this.noteLabels.get(step), Control.step(step));
         }
         this.startButton.selectedProperty().subscribe(newViewModel::setSequencerRunning);
+        newViewModel.lessons().stepProperty().subscribe(step ->
+                step.ifPresentOrElse(this::showHints, () -> Hint.hide(this)));
+    }
+
+    private void showHints(final LessonStep step) {
+        Hint.show(this, step);
+        Hint.mark(this.startButton, step.isSequenced());
+        if (!step.isSequenced()) {
+            // it would keep the keys from sounding
+            this.startButton.setSelected(false);
+        }
     }
 
     private void bindText(final Label label, final Control control) {

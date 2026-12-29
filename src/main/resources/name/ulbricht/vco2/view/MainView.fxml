@@ -75,14 +75,14 @@
             <FitPane>
                 <VBox>
                     <PanelView fx:id="panelView" />
-                    <TabPane styleClass="drawer" tabClosingPolicy="UNAVAILABLE">
-                        <Tab text="%tab.keyboard">
+                    <TabPane fx:id="drawer" styleClass="drawer" tabClosingPolicy="UNAVAILABLE">
+                        <Tab fx:id="keyboardTab" text="%tab.keyboard">
                             <KeyboardPane fx:id="keyboardPane" />
                         </Tab>
-                        <Tab text="%tab.sequencer">
+                        <Tab fx:id="sequencerTab" text="%tab.sequencer">
                             <SequencerPane fx:id="sequencerPane" />
                         </Tab>
-                        <Tab text="%tab.effects">
+                        <Tab fx:id="effectsTab" text="%tab.effects">
                             <EffectsPane fx:id="effectsPane" />
                         </Tab>
                     </TabPane>

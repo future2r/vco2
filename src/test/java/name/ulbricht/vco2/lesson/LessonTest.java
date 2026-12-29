@@ -11,6 +11,7 @@ import name.ulbricht.vco2.engine.Player;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Scale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -133,6 +134,90 @@ class LessonTest {
         assertEquals(1, differentPitches(start));
         assertTrue(differentPitches(start.withCable(Jack.VCO2_SAWTOOTH, Jack.HOLD_IN)) > 5);
         assertEquals(start.withCable(Jack.VCO2_SAWTOOTH, Jack.HOLD_IN), start(Lesson.CABLES, 1));
+    }
+
+    @Test
+    void theSequencerPlaysWhatItsStepsSay() {
+        final var monotone = start(Lesson.SEQUENCER, 1);
+        final var first = sequence(monotone);
+        final var changed = sequence(monotone.with(Control.STEP_5, 0.5));
+        // the bass sounds an octave below the key
+        assertEquals(32.7, first.part(0, 0.4).strongestFrequency(), 2);
+        // the fifth step begins with the second beat
+        final var beat = 60 / Scale.TEMPO.toValue(monotone.get(Control.TEMPO));
+        final var step = beat / 4;
+        assertTrue(changed.part(beat, beat + step).amplitude(32.7)
+                < first.part(beat, beat + step).amplitude(32.7) / 3, "the pitch stays");
+
+        final var even = start(Lesson.SEQUENCER, 2);
+        var paused = even;
+        for (final var gate : new LessonStep(Lesson.SEQUENCER, 2).controls()) {
+            paused = paused.with(gate, 0);
+        }
+        assertEquals(start(Lesson.SEQUENCER, 3), paused);
+        // the second half of a pause, when the tone before has ended
+        assertTrue(sequence(paused).part(1.5 * step, 2 * step).rms()
+                < sequence(even).part(1.5 * step, 2 * step).rms() / 2, "no pause");
+
+        final var bass = start(Lesson.SEQUENCER, 3);
+        assertTrue(brightness(sequence(bass.with(Control.VCF_FREQUENCY, 0.5))) > 2 * brightness(sequence(bass)));
+    }
+
+    @Test
+    void theStringsPlayChordsAndGetWide() {
+        final var start = start(Lesson.STRINGS, 0);
+        final var chord = chord(start).left();
+        for (final var frequency : List.of(130.8, 164.8, 196.0)) {
+            assertTrue(chord.amplitude(frequency) > 10 * chord.amplitude(145), frequency + " Hz is missing");
+        }
+        assertTrue(chord(start.with(Control.STRINGS_16, 0.8)).left().amplitude(65.4) > 10 * chord.amplitude(65.4));
+
+        final var soft = start(Lesson.STRINGS, 1).with(Control.STRINGS_ATTACK, 0.66);
+        assertTrue(attack(soft).part(0, 0.1).rms() < attack(start).part(0, 0.1).rms() / 3, "a hard attack");
+
+        final var dry = start(Lesson.STRINGS, 2);
+        assertTrue(width(dry) < 0.01, "wide from the start");
+        assertTrue(width(dry.with(Control.STRINGS_ENSEMBLE, 0.8)) > 0.1, "not wide");
+        assertTrue(unevenness(dry.with(Control.PHASER_ON, 1).with(Control.PHASER_RATE, 0.6)) > unevenness(dry) + 0.1);
+
+        final var echo = start(Lesson.STRINGS, 3);
+        assertTrue(afterChord(echo.with(Control.ECHO_ON, 1)) > 10 * afterChord(echo), "no echo");
+    }
+
+    /// Plays the beginning of the sequence.
+    private static Signal sequence(final Patch patch) {
+        final var player = new Player(patch);
+        player.engine().setSequencerRunning(true);
+        return player.play(4);
+    }
+
+    private static Player.Stereo chord(final Patch patch) {
+        final var player = new Player(patch);
+        List.of(48, 52, 55).forEach(player.engine()::press);
+        player.play(1);
+        return player.playStereo(1.5);
+    }
+
+    /// Returns how much the channels differ, compared with one of them.
+    private static double width(final Patch patch) {
+        final var stereo = chord(patch);
+        final var left = stereo.left().samples();
+        final var right = stereo.right().samples();
+        var difference = 0.0;
+        for (var index = 0; index < left.length; index++) {
+            difference += (left[index] - right[index]) * (left[index] - right[index]);
+        }
+        return Math.sqrt(difference / left.length) / stereo.left().rms();
+    }
+
+    /// Returns the volume after a short chord has faded.
+    private static double afterChord(final Patch patch) {
+        final var player = new Player(patch);
+        player.engine().press(A3);
+        player.play(0.3);
+        player.engine().release(A3);
+        player.play(0.5);
+        return player.play(1.5).rms();
     }
 
     private static Patch start(final Lesson lesson, final int index) {

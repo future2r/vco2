@@ -128,7 +128,13 @@ class MainViewTest {
                 final var shown = step.get();
                 waitForPulses(stage.getScene());
                 Fx.call(() -> {
-                    assertEquals(shown.controls().size() + shown.jacks().size(), hinted(root), shown.toString());
+                    assertEquals(shown.controls().size() + shown.jacks().size() + (shown.isSequenced() ? 1 : 0),
+                            hinted(root), shown.toString());
+                    assertEquals(switch (shown.lesson()) {
+                        case SEQUENCER -> 1;
+                        case STRINGS -> 2;
+                        default -> 0;
+                    }, ((TabPane) root.lookup(".drawer")).getSelectionModel().getSelectedIndex(), shown.toString());
                     assertTrue(pane.lookupAll(".label").stream()
                             .anyMatch(label -> ((Label) label).getText().equals(shown.task())), shown.toString());
                     write(stage.getScene(), "lesson-" + shown.lesson() + "-" + (shown.index() + 1));
@@ -193,7 +199,8 @@ class MainViewTest {
 
     private static long hinted(final Parent root) {
         final var hinted = PseudoClass.getPseudoClass("hinted");
-        return ((Parent) root.lookup(".panel")).getChildrenUnmodifiable().stream()
+        return root.lookupAll(".panel").stream()
+                .flatMap(panel -> ((Parent) panel).getChildrenUnmodifiable().stream())
                 .filter(node -> node.getPseudoClassStates().contains(hinted)).count();
     }
 
@@ -266,6 +273,24 @@ class MainViewTest {
             viewModel.clearSequence();
             assertEquals(0, viewModel.getPatch().get(Control.GATE_1));
             assertEquals(0, viewModel.getPatch().get(Control.STEP_16));
+            return null;
+        });
+    }
+
+    /// The sequencer runs on within its lesson, but does not take the keyboard away from another one.
+    @Test
+    void otherLessonsStopTheSequencer() throws Exception {
+        Fx.call(() -> {
+            final var viewModel = new MainViewModel(new Engine(), new TestDialogs());
+            final var pane = new SequencerPane();
+            pane.connect(viewModel);
+            final var start = (ToggleButton) pane.lookup(".toggle-button");
+            viewModel.lessons().show(Lesson.SEQUENCER.first());
+            start.fire();
+            viewModel.lessons().next();
+            assertTrue(start.isSelected());
+            viewModel.lessons().show(Lesson.OWN_SOUND.first());
+            assertFalse(start.isSelected());
             return null;
         });
     }

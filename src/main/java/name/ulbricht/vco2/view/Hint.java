@@ -20,9 +20,22 @@ final class Hint {
     /// @param step   the step
     static void show(final Parent parent, final LessonStep step) {
         for (final var child : parent.getChildrenUnmodifiable()) {
-            mark(child, child instanceof final PanelControl control && step.controls().contains(control.getControl())
-                    || child instanceof final JackView jack && step.jacks().contains(jack.getJack()));
+            mark(child, isNeeded(child, step));
         }
+    }
+
+    /// Finds out whether a step is about any of some controls and jacks.
+    ///
+    /// @param parent contains them
+    /// @param step   the step
+    /// @return `true` if [#show(Parent, LessonStep)] marks one of them
+    static boolean concerns(final Parent parent, final LessonStep step) {
+        return parent.getChildrenUnmodifiable().stream().anyMatch(child -> isNeeded(child, step));
+    }
+
+    private static boolean isNeeded(final Node node, final LessonStep step) {
+        return node instanceof final PanelControl control && step.controls().contains(control.getControl())
+                || node instanceof final JackView jack && step.jacks().contains(jack.getJack());
     }
 
     /// Takes all marks away.
@@ -32,7 +45,11 @@ final class Hint {
         parent.getChildrenUnmodifiable().forEach(child -> mark(child, false));
     }
 
-    private static void mark(final Node node, final boolean hinted) {
+    /// Marks a node or takes its mark away.
+    ///
+    /// @param node   the node
+    /// @param hinted whether it is marked
+    static void mark(final Node node, final boolean hinted) {
         node.pseudoClassStateChanged(HINTED, hinted);
     }
 }

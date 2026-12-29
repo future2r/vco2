@@ -38,6 +38,11 @@ public record LessonStep(Lesson lesson, int index) {
         return this.lesson.exercise(this.index).jacks();
     }
 
+    /// {@return whether the sequencer plays, instead of the keyboard}
+    public boolean isSequenced() {
+        return this.lesson.exercise(this.index).sequenced();
+    }
+
     /// {@return what the step is about, in the language of the user}
     public String topic() {
         return text("topic");

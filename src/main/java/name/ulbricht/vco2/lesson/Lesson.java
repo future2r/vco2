@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
@@ -62,6 +63,23 @@ public enum Lesson {
             plug(Sound.STAIRCASE.load().with(Control.VCF_FREQUENCY, 0.35).with(Control.VCF_RESONANCE, 0.7),
                     Jack.HOLD, Jack.VCF_FM_IN_1)),
 
+    /// A sequence that plays on its own.
+    SEQUENCER(
+            sequence(evenSequence(), Control.TEMPO),
+            sequence(monotone(), Control.STEP_5, Control.STEP_9, Control.STEP_13),
+            sequence(evenSequence(), Control.GATE_2, Control.GATE_5, Control.GATE_8, Control.GATE_10,
+                    Control.GATE_14),
+            sequence(Sound.SEQUENCER_BASS.load(), Control.VCF_FREQUENCY, Control.VCF_RESONANCE)),
+
+    /// Chords, and what makes them wide.
+    STRINGS(
+            turn(strings(), Control.STRINGS_16, Control.STRINGS_8, Control.STRINGS_4),
+            turn(strings(), Control.STRINGS_ATTACK, Control.STRINGS_RELEASE),
+            turn(strings().with(Control.STRINGS_ATTACK, 0.6).with(Control.STRINGS_RELEASE, 0.65),
+                    Control.STRINGS_ENSEMBLE, Control.PHASER_ON, Control.PHASER_RATE),
+            turn(strings().with(Control.STRINGS_ENSEMBLE, 0.8).with(Control.PHASER_ON, 1),
+                    Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT)),
+
     /// From the basic sound to a lead of one's own.
     OWN_SOUND(
             turn(basic(), Control.VCF_VCO1, Control.VCO3_FINE),
@@ -79,11 +97,15 @@ public enum Lesson {
     }
 
     private static Exercise turn(final Patch start, final Control... controls) {
-        return new Exercise(start, Set.of(controls), Set.of());
+        return new Exercise(start, Set.of(controls), Set.of(), false);
+    }
+
+    private static Exercise sequence(final Patch start, final Control... controls) {
+        return new Exercise(start, Set.of(controls), Set.of(), true);
     }
 
     private static Exercise plug(final Patch start, final Jack... jacks) {
-        return new Exercise(start, Set.of(), Set.of(jacks));
+        return new Exercise(start, Set.of(), Set.of(jacks), false);
     }
 
     private static Patch basic() {
@@ -106,6 +128,30 @@ public enum Lesson {
 
     private static Patch twoOscillators() {
         return basic().with(Control.VCF_VCO1, 0.5).with(Control.VCF_VCO3, 0.6).with(Control.VCO3_FINE, 0.52);
+    }
+
+    /// The bass of the library without its pauses.
+    private static Patch evenSequence() {
+        var patch = Sound.SEQUENCER_BASS.load();
+        for (var step = 0; step < Engine.STEPS; step++) {
+            patch = patch.with(Control.gate(step), 1);
+        }
+        return patch;
+    }
+
+    private static Patch monotone() {
+        var patch = evenSequence();
+        for (var step = 0; step < Engine.STEPS; step++) {
+            patch = patch.with(Control.step(step), 0);
+        }
+        return patch;
+    }
+
+    /// Strings with one octave and without any effect. They come and go quickly.
+    private static Patch strings() {
+        return Sound.OXYGENE_STRINGS.load().with(Control.STRINGS_16, 0).with(Control.STRINGS_4, 0)
+                .with(Control.STRINGS_ATTACK, 0.3).with(Control.STRINGS_RELEASE, 0.4)
+                .with(Control.STRINGS_ENSEMBLE, 0).with(Control.PHASER_ON, 0).with(Control.ECHO_ON, 0);
     }
 
     private static Patch withoutCables(final Patch patch) {
@@ -137,9 +183,10 @@ public enum Lesson {
 
     /// What is tried out in a step.
     ///
-    /// @param start    the patch to start with
-    /// @param controls the controls to move
-    /// @param jacks    the jacks to use
-    record Exercise(Patch start, Set<Control> controls, Set<Jack> jacks) {
+    /// @param start     the patch to start with
+    /// @param controls  the controls to move
+    /// @param jacks     the jacks to use
+    /// @param sequenced whether the sequencer plays, instead of the keyboard
+    record Exercise(Patch start, Set<Control> controls, Set<Jack> jacks, boolean sequenced) {
     }
 }

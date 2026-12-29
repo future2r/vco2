@@ -8,12 +8,15 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
+import name.ulbricht.vco2.lesson.LessonStep;
 
 /// Connects the main view with its view model.
 public final class MainViewController {
@@ -34,6 +37,14 @@ public final class MainViewController {
     private ScopeView scopeView;
     @FXML
     private PanelView panelView;
+    @FXML
+    private TabPane drawer;
+    @FXML
+    private Tab keyboardTab;
+    @FXML
+    private Tab sequencerTab;
+    @FXML
+    private Tab effectsTab;
     @FXML
     private KeyboardPane keyboardPane;
     @FXML
@@ -66,6 +77,7 @@ public final class MainViewController {
         this.sequencerPane.connect(this.viewModel);
         this.effectsPane.connect(this.viewModel);
         this.lessonPane.connect(this.viewModel.lessons());
+        this.viewModel.lessons().stepProperty().subscribe(step -> step.ifPresent(this::showTab));
         this.scopeView.setBuffer(this.viewModel.scope());
         this.statusLabel.textProperty().bind(this.viewModel.statusProperty());
         this.soundLabel.textProperty().bind(this.viewModel.sounds().nameProperty());
@@ -93,6 +105,17 @@ public final class MainViewController {
             this.keyboardPane.keys().releaseAll();
             this.viewModel.releaseAll();
         });
+    }
+
+    /// Opens the tab that a step of the introduction needs.
+    private void showTab(final LessonStep step) {
+        final Tab tab;
+        if (step.isSequenced()) {
+            tab = this.sequencerTab;
+        } else {
+            tab = Hint.concerns(this.effectsPane, step) ? this.effectsTab : this.keyboardTab;
+        }
+        this.drawer.getSelectionModel().select(tab);
     }
 
     private void showRecentFiles() {

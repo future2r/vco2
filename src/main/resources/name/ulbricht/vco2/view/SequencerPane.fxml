@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.shape.Circle?>
+<?import name.ulbricht.vco2.view.HelpTooltip?>
 <?import name.ulbricht.vco2.view.Knob?>
 <?import name.ulbricht.vco2.view.PanelToggle?>
 <?import name.ulbricht.vco2.view.Print?>
@@ -12,9 +13,17 @@
     xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
 
     <ToggleButton fx:id="startButton" styleClass="panel-toggle" text="START / STOP" layoutX="24" layoutY="20" prefWidth="130"
-        prefHeight="44" />
+        prefHeight="44">
+        <tooltip>
+            <HelpTooltip text="%help.sequencer" />
+        </tooltip>
+    </ToggleButton>
     <Button styleClass="panel-toggle" text="CLEAR" onAction="#handleClear" layoutX="170" layoutY="20" prefWidth="84"
-        prefHeight="44" />
+        prefHeight="44">
+        <tooltip>
+            <HelpTooltip text="%help.clear" />
+        </tooltip>
+    </Button>
     <Print centerX="89" centerY="100" text="TEMPO" />
     <Knob control="TEMPO" layoutX="63" layoutY="114" prefWidth="52" prefHeight="52" />
     <Label fx:id="tempoLabel" styleClass="readout" layoutX="124" layoutY="122" prefWidth="120" prefHeight="36" />

@@ -3,7 +3,6 @@ package name.ulbricht.vco2.view;
 import javafx.css.PseudoClass;
 import javafx.geometry.Point2D;
 import javafx.scene.control.Button;
-import javafx.scene.control.Tooltip;
 
 import name.ulbricht.vco2.patch.Jack;
 
@@ -32,7 +31,7 @@ public final class JackView extends Button {
     public void setJack(final Jack newJack) {
         this.jack = newJack;
         setAccessibleText(newJack.label());
-        setTooltip(new Tooltip(newJack.label()));
+        setTooltip(HelpTooltip.of(newJack));
     }
 
     /// Shows whether a cable starts here whose other end is not plugged in.

@@ -1,7 +1,6 @@
 package name.ulbricht.vco2.view;
 
 import javafx.scene.control.Slider;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
@@ -49,7 +48,7 @@ public abstract class PanelSlider extends Slider implements PanelControl {
         setBlockIncrement(newControl.scale().step());
         setValue(newControl.initial());
         setAccessibleText(newControl.label());
-        setTooltip(new Tooltip(newControl.label()));
+        setTooltip(HelpTooltip.of(newControl));
     }
 
     /// Moves the control; those for frequencies stop at semitones.

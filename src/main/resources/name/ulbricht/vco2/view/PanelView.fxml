@@ -10,6 +10,7 @@
 <?import javafx.scene.transform.Scale?>
 <?import javafx.scene.transform.Translate?>
 <?import name.ulbricht.vco2.view.Fader?>
+<?import name.ulbricht.vco2.view.HelpTooltip?>
 <?import name.ulbricht.vco2.view.JackView?>
 <?import name.ulbricht.vco2.view.Knob?>
 <?import name.ulbricht.vco2.view.Logo?>
@@ -397,7 +398,11 @@
     <PanelSwitch control="RING_DC" layoutX="158.1" layoutY="508.3" />
     <PanelSwitch control="GATE_KEYBOARD" upward="true" layoutX="1229.3" layoutY="445.9" />
     <PanelSwitch control="PREAMP_RANGE" upward="true" layoutX="207.5" layoutY="40.3" />
-    <Button fx:id="startButton" styleClass="start-button" layoutX="1243" layoutY="330" />
+    <Button fx:id="startButton" styleClass="start-button" layoutX="1243" layoutY="330">
+        <tooltip>
+            <HelpTooltip text="%help.start" />
+        </tooltip>
+    </Button>
 
     <JackView jack="FOLLOWER_IN" layoutX="17.9" layoutY="511.9" />
     <JackView jack="RING_IN_1" layoutX="108.9" layoutY="511.9" />

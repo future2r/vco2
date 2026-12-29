@@ -3,7 +3,6 @@ package name.ulbricht.vco2.view;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.control.Tooltip;
 
 import name.ulbricht.vco2.patch.Control;
 
@@ -33,7 +32,7 @@ public final class PanelToggle extends ToggleButton implements PanelControl {
         this.control = newControl;
         this.value.set(newControl.initial());
         setAccessibleText(newControl.label());
-        setTooltip(new Tooltip(newControl.label()));
+        setTooltip(HelpTooltip.of(newControl));
     }
 
     /// Returns the position of the control.

@@ -3,7 +3,6 @@ package name.ulbricht.vco2.view;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.scene.control.Button;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Region;
 
 import name.ulbricht.vco2.patch.Control;
@@ -51,7 +50,7 @@ public final class PanelSwitch extends Button implements PanelControl {
         this.control = newControl;
         this.value.set(newControl.initial());
         setAccessibleText(newControl.label());
-        setTooltip(new Tooltip(newControl.label()));
+        setTooltip(HelpTooltip.of(newControl));
     }
 
     /// {@return whether the last position is at the top}

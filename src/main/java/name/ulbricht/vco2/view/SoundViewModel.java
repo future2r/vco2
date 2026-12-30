@@ -22,6 +22,7 @@ import javafx.collections.ObservableList;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.lesson.Place;
 import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Contents;
 import name.ulbricht.vco2.patch.Control;
@@ -142,7 +143,7 @@ public final class SoundViewModel {
     }
 
     /// Loads the piece of a step of the introduction, after asking whether to save the changes. What was changed in an
-    /// exercise is dropped without a question, apart from the last step, whose result is worth keeping.
+    /// exercise is dropped without a question, unless its result is worth keeping.
     ///
     /// @param step the step
     /// @return `true` if loaded
@@ -151,7 +152,10 @@ public final class SoundViewModel {
             return false;
         }
         show(step.start(), step.lesson().title(), Optional.empty(), Optional.empty());
-        this.disposable = step.next().isPresent();
+        if (!step.places().contains(Place.DEVICE)) {
+            this.main.chooseDevice(step.device());
+        }
+        this.disposable = !step.isKept();
         return true;
     }
 

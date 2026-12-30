@@ -602,11 +602,25 @@
     -fx-background-insets: -2, 0;
 }
 
-.run-button:hinted {
+.run-button:hinted, .record-button:hinted, .device-name:hinted, .device-play:hinted, .device-power:hinted {
     -fx-border-color: -vco2-accent;
     -fx-border-width: 2;
     -fx-border-insets: -4;
     -fx-border-radius: 5;
+}
+
+.device-power:hinted, .device-power:hinted:selected {
+    -fx-background-insets: 1, 2;
+    -fx-background-radius: 8;
+    -fx-border-radius: 12;
+}
+
+.device-power:hinted {
+    -fx-background-color: #888888, #3a3c3e;
+}
+
+.device-power:hinted:selected {
+    -fx-background-color: #5c0f0a, radial-gradient(center 40% 38%, radius 60%, #ff8d80, #e02a1f 45%);
 }
 
 .record-button {

@@ -26,6 +26,7 @@ import javafx.scene.layout.HBox;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.lesson.Place;
 import name.ulbricht.vco2.library.Point;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Marks;
@@ -192,8 +193,10 @@ public final class MainViewController {
         this.runItem.selectedProperty().bindBidirectional(this.viewModel.runningProperty());
         this.startButton.textProperty().bind(this.viewModel.runningProperty()
                 .map(running -> Messages.format(running ? "action.stop" : "action.start")));
-        this.viewModel.lessons().stepProperty().subscribe(step ->
-                Hint.mark(this.startButton, step.filter(LessonStep::isSequenced).isPresent()));
+        this.viewModel.lessons().stepProperty().subscribe(step -> {
+            Hint.mark(this.startButton, step, Place.START);
+            Hint.mark(this.recordButton, step, Place.RECORD);
+        });
 
         this.viewModel.recording().activeProperty().subscribe(active -> {
             this.recordButton.setSelected(active);
@@ -233,7 +236,7 @@ public final class MainViewController {
 
     /// Opens the tab that a step of the introduction needs.
     private void showTab(final LessonStep step) {
-        showTab(step.marks(), step.isSequenced());
+        showTab(step.marks(step.device()), step.isSequenced());
     }
 
     /// Opens the tab with the controls of a point, or else the one that plays the sound.

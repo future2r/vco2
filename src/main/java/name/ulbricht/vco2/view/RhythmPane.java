@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.MenuButton;
 import javafx.scene.layout.VBox;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.lesson.Place;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Piece;
 
@@ -31,6 +33,8 @@ public final class RhythmPane extends VBox {
     /// @param viewModel the state of the window
     void connect(final MainViewModel viewModel) {
         PanelControls.connect(this, viewModel);
+        viewModel.marksProperty().subscribe(marks -> getChildren().forEach(row -> Hint.show((Parent) row, marks)));
+        viewModel.lessons().stepProperty().subscribe(step -> Hint.mark(this.rhythmButton, step, Place.RHYTHMS));
         for (final var rhythm : RHYTHMS) {
             final var item = new CheckMenuItem(name(rhythm));
             final var position = viewModel.positionProperty(rhythm);

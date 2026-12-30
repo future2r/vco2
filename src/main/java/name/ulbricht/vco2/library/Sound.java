@@ -379,7 +379,12 @@ public enum Sound {
         return complete(piece, _ -> name);
     }
 
-    private static Piece complete(final Piece piece, final IntFunction<String> names) {
+    /// Gives the devices of a piece names, and those without a purpose the basic sound.
+    ///
+    /// @param piece the piece
+    /// @param names returns the name of a device that plays; gets its number from 0
+    /// @return the new piece
+    public static Piece complete(final Piece piece, final IntFunction<String> names) {
         final var spare = spare();
         return new Piece(IntStream.range(0, Piece.DEVICES).mapToObj(number -> {
             final var device = piece.device(number);

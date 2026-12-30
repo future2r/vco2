@@ -2,10 +2,12 @@ package name.ulbricht.vco2.lesson;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Piece;
@@ -27,27 +29,55 @@ public record LessonStep(Lesson lesson, int index) {
 
     /// {@return the piece to start with}
     public Piece start() {
-        return Sound.complete(this.lesson.exercise(this.index).start(), this.lesson.title());
+        final var piece = exercise().start();
+        final var several = piece.devices().stream().filter(Device::isOn).count() > 1;
+        return Sound.complete(piece, number -> several
+                ? Messages.format("lesson." + this.lesson + ".device." + (number + 1)) : this.lesson.title());
     }
 
-    /// {@return the controls to move}
+    private Lesson.Exercise exercise() {
+        return this.lesson.exercise(this.index);
+    }
+
+    /// {@return the number of the device the keys play, from 0}
+    public int device() {
+        return exercise().device();
+    }
+
+    /// {@return the controls to move, of all devices}
     public Set<Control> controls() {
-        return this.lesson.exercise(this.index).controls();
+        return exercise().marks().stream().flatMap(marks -> marks.controls().stream()).collect(Collectors.toSet());
     }
 
-    /// {@return the jacks to use}
+    /// {@return the jacks to use, of all devices}
     public Set<Jack> jacks() {
-        return this.lesson.exercise(this.index).jacks();
+        return exercise().marks().stream().flatMap(marks -> marks.jacks().stream()).collect(Collectors.toSet());
     }
 
-    /// {@return the controls and jacks to mark}
-    public Marks marks() {
-        return new Marks(controls(), jacks());
+    /// Returns what to mark while a device is shown.
+    ///
+    /// @param number the number of the device from 0
+    /// @return its controls and jacks, and the controls that all devices share
+    public Marks marks(final int number) {
+        final var own = exercise().marks().stream().filter(marks -> marks.device() == number).toList();
+        return new Marks(number, exercise().marks().stream().flatMap(marks -> marks.controls().stream()
+                .filter(control -> marks.device() == number || control.isCommon())).collect(Collectors.toSet()),
+                own.stream().flatMap(marks -> marks.jacks().stream()).collect(Collectors.toSet()));
     }
 
-    /// {@return whether the sequencer plays, instead of the keyboard}
+    /// {@return what else to operate}
+    public Set<Place> places() {
+        return exercise().places();
+    }
+
+    /// {@return whether only the sequencer plays, instead of the keyboard}
     public boolean isSequenced() {
-        return this.lesson.exercise(this.index).sequenced();
+        return exercise().sequenced();
+    }
+
+    /// {@return whether the result is worth keeping: it is a sound or a piece of the user}
+    public boolean isKept() {
+        return this.index == this.lesson.size() - 1 && this.lesson.compareTo(Lesson.OWN_SOUND) >= 0;
     }
 
     /// {@return what the step is about, in the language of the user}

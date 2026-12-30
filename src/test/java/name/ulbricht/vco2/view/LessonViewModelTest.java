@@ -1,7 +1,9 @@
 package name.ulbricht.vco2.view;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -11,6 +13,7 @@ import name.ulbricht.vco2.lesson.Lesson;
 import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// Walks through the introduction.
 class LessonViewModelTest {
 
-    private static final LessonStep LAST = new LessonStep(Lesson.OWN_SOUND, Lesson.OWN_SOUND.size() - 1);
+    private static final LessonStep KEPT = new LessonStep(Lesson.OWN_SOUND, Lesson.OWN_SOUND.size() - 1);
 
     @TempDir
     private Path folder;
@@ -62,11 +65,11 @@ class LessonViewModelTest {
 
         this.dialogs.answer(Dialogs.Answer.DISCARD);
         this.lessons.open();
-        assertTrue(this.lessons.show(LAST));
+        assertTrue(this.lessons.show(KEPT));
         this.dialogs.answer(Dialogs.Answer.CANCEL);
         change();
         this.lessons.previous();
-        assertEquals(Optional.of(LAST), this.lessons.stepProperty().get());
+        assertEquals(Optional.of(KEPT), this.lessons.stepProperty().get());
         assertEquals(0.9, this.main.getPatch().get(Control.VCF_RING));
     }
 
@@ -77,13 +80,13 @@ class LessonViewModelTest {
         this.dialogs.choose(this.folder.resolve("mine.vco2"));
         assertTrue(this.main.sounds().save());
         change();
-        assertFalse(this.lessons.show(LAST));
+        assertFalse(this.lessons.show(KEPT));
 
         this.dialogs.answer(Dialogs.Answer.DISCARD);
         this.main.sounds().load(Sound.BASIC);
         this.dialogs.answer(Dialogs.Answer.CANCEL);
         change();
-        assertFalse(this.lessons.show(LAST));
+        assertFalse(this.lessons.show(KEPT));
     }
 
     @Test
@@ -110,6 +113,41 @@ class LessonViewModelTest {
         assertEquals(1, this.dialogs.questions());
         assertEquals(Optional.empty(), this.lessons.stepProperty().get());
         assertEquals(0.9, this.main.getPatch().get(Control.VCF_RING));
+    }
+
+    /// The result of a whole lesson is kept, although another one follows.
+    @Test
+    void onesOwnSoundIsNotDroppedByTheNextLesson() {
+        this.lessons.open();
+        assertTrue(this.lessons.show(KEPT));
+        change();
+        this.lessons.next();
+        assertEquals(1, this.dialogs.questions());
+        assertEquals(Optional.of(KEPT), this.lessons.stepProperty().get());
+    }
+
+    /// The sequencer runs on, the device to play is chosen, and all marks are at their devices.
+    @Test
+    void theLastLessonLeadsThroughTheDevices() {
+        this.lessons.show(Lesson.WHOLE_PIECE.first());
+        // choosing the device is part of the exercise
+        assertEquals(0, this.main.getDevice());
+        this.main.runningProperty().set(true);
+        this.lessons.next();
+        assertEquals(1, this.main.getDevice());
+        assertFalse(this.main.keys().holdingProperty(1).get());
+        this.lessons.next();
+        assertTrue(this.main.keys().holdingProperty(1).get());
+        assertEquals(Set.of(Control.DEVICE_LEVEL, Control.DEVICE_PAN), this.main.marksProperty().get().controls());
+        this.main.chooseDevice(0);
+        assertEquals(Set.of(Control.DEVICE_ON), this.main.marksProperty().get().controls());
+        this.lessons.next();
+        this.main.chooseDevice(3);
+        assertEquals(Set.of(Control.RHYTHM_ON, Control.TEMPO), this.main.marksProperty().get().controls());
+        this.lessons.next();
+        assertEquals(2, this.main.getDevice());
+        assertTrue(this.main.runningProperty().get());
+        assertEquals(List.of("Bass"), this.main.getPiece().devices().stream().map(Device::name).limit(1).toList());
     }
 
     private void change() {

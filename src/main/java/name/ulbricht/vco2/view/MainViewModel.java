@@ -22,7 +22,7 @@ import javafx.beans.property.SimpleDoubleProperty;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.engine.ScopeBuffer;
-import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.lesson.Place;
 import name.ulbricht.vco2.library.Point;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Device;
@@ -86,7 +86,7 @@ public final class MainViewModel {
         this.explanation = new ExplanationViewModel(this, this.sounds, this.lessons);
         this.running.subscribe((_, isRunning) -> run(isRunning));
         this.lessons.stepProperty().subscribe(step -> {
-            if (step.isPresent() && !step.get().isSequenced()) {
+            if (step.isPresent() && !step.get().places().contains(Place.START)) {
                 // it would keep the keys from sounding
                 this.running.set(false);
             }
@@ -103,8 +103,7 @@ public final class MainViewModel {
     }
 
     private void mark() {
-        this.marks.set(this.lessons.stepProperty().get().map(LessonStep::marks)
-                .filter(lesson -> lesson.device() == getDevice())
+        this.marks.set(this.lessons.stepProperty().get().map(step -> step.marks(getDevice()))
                 .or(() -> this.explanation.pointProperty().get().filter(this.explanation::fits)
                         .map(Point::marks)).orElse(Marks.NONE));
     }

@@ -37,8 +37,9 @@ class LessonTest {
             for (final var text : List.of(step.topic(), step.task(), step.result(), step.lesson().title())) {
                 assertFalse(text.isBlank(), step.toString());
             }
-            // only the last step leaves open what to do
-            assertEquals(step.next().isEmpty(), step.controls().isEmpty() && step.jacks().isEmpty(), step.toString());
+            // only the end of one's own sound leaves open what to do
+            assertEquals(step.lesson() == Lesson.OWN_SOUND && step.isKept(),
+                    step.controls().isEmpty() && step.jacks().isEmpty() && step.places().isEmpty(), step.toString());
         }
     }
 
@@ -185,6 +186,25 @@ class LessonTest {
 
         final var echo = start(Lesson.STRINGS, 3);
         assertTrue(afterChord(echo.with(Control.ECHO_ON, 1)) > 10 * afterChord(echo), "no echo");
+    }
+
+    /// The chord joins the bass, the rhythm both of them, and the melody is louder than all.
+    @Test
+    void thePieceGrows() {
+        final var bass = Player.start(start(Lesson.WHOLE_PIECE, 1)).play(4);
+        final var piece = start(Lesson.WHOLE_PIECE, 3);
+        final var chord = Player.start(piece).play(4);
+        assertTrue(chord.amplitude(329.63) > 10 * bass.amplitude(329.63), "no chord");
+        final var rhythm = Player.start(piece.with(Control.RHYTHM_ON, 1)).play(4);
+        assertTrue(rhythm.power(5000, 15_000) > 3 * chord.power(5000, 15_000), "no rhythm");
+
+        final var player = Player.start(start(Lesson.WHOLE_PIECE, 4));
+        player.play(2);
+        final var before = player.play(2);
+        player.engine().press(2, 69);
+        final var melody = player.play(2);
+        assertTrue(melody.amplitude(440) > 5 * before.amplitude(440), "no melody");
+        assertTrue(melody.peak() < 1, "too loud: " + melody.peak());
     }
 
     /// Plays the beginning of the sequence.

@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -78,7 +79,7 @@ class ExplanationViewModelTest {
         this.main.lessons().open();
         assertFalse(this.explanation.availableProperty().get());
         assertEquals(Optional.empty(), this.explanation.pointProperty().get());
-        assertEquals(Lesson.SIGNAL_PATH.first().marks(), this.main.marksProperty().get());
+        assertEquals(Lesson.SIGNAL_PATH.first().marks(0), this.main.marksProperty().get());
 
         this.main.sounds().load(Sound.POPCORN);
         assertEquals(Optional.empty(), this.explanation.pointProperty().get());
@@ -136,9 +137,9 @@ class ExplanationViewModelTest {
     void anExerciseMarksOnlyItsDevice() {
         this.main.lessons().open();
         this.main.chooseDevice(1);
-        assertEquals(Marks.NONE, this.main.marksProperty().get());
+        assertEquals(new Marks(1, Set.of(), Set.of()), this.main.marksProperty().get());
         this.main.chooseDevice(0);
-        assertEquals(Lesson.SIGNAL_PATH.first().marks(), this.main.marksProperty().get());
+        assertEquals(Lesson.SIGNAL_PATH.first().marks(0), this.main.marksProperty().get());
     }
 
     private void assertPoint(final Point point) {

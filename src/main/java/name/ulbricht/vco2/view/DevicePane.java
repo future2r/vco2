@@ -1,7 +1,10 @@
 package name.ulbricht.vco2.view;
 
+import java.util.Optional;
+
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
@@ -9,7 +12,10 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.lesson.Place;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Piece;
 
 /// One device in the bar above the panel: its name, whether it is on, what plays it, its level and its pan.
@@ -58,6 +64,7 @@ public final class DevicePane extends VBox {
         newViewModel.deviceProperty().subscribe(chosen ->
                 pseudoClassStateChanged(CHOSEN, chosen.intValue() == this.device));
         newViewModel.pieceProperty().subscribe(this::show);
+        newViewModel.lessons().stepProperty().subscribe(this::mark);
         this.nameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
                 newViewModel.askForName();
@@ -69,6 +76,13 @@ public final class DevicePane extends VBox {
                 handleChoose();
             }
         });
+    }
+
+    /// Marks what a step of the introduction is about, whichever device is chosen.
+    private void mark(final Optional<LessonStep> step) {
+        final var marks = step.map(shown -> shown.marks(this.device)).orElse(Marks.NONE);
+        getChildren().forEach(row -> Hint.show((Parent) row, marks));
+        Hint.mark(this.nameButton, step.filter(shown -> shown.device() == this.device), Place.DEVICE);
     }
 
     private void show(final Piece piece) {

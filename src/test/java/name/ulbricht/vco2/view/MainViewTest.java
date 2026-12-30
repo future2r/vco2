@@ -309,7 +309,7 @@ class MainViewTest {
                 final var shown = step.get();
                 waitForPulses(stage.getScene());
                 Fx.call(() -> {
-                    assertEquals(shown.controls().size() + shown.jacks().size() + (shown.isSequenced() ? 1 : 0),
+                    assertEquals(shown.controls().size() + shown.jacks().size() + shown.places().size(),
                             hinted(root), shown.toString());
                     assertEquals(switch (shown.lesson()) {
                         case SEQUENCER -> 1;

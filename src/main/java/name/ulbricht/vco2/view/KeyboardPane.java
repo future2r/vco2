@@ -4,6 +4,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.Pane;
 
+import name.ulbricht.vco2.lesson.Place;
+
 /// The keyboard with its own controls.
 public final class KeyboardPane extends Pane {
 
@@ -23,6 +25,7 @@ public final class KeyboardPane extends Pane {
     void connect(final MainViewModel viewModel) {
         PanelControls.connect(this, viewModel);
         viewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));
+        viewModel.lessons().stepProperty().subscribe(step -> Hint.mark(this.holdButton, step, Place.HOLD));
         final var keys = viewModel.keys();
         this.keyboardView.setOnPress(keys::press);
         this.keyboardView.setOnRelease(keys::release);

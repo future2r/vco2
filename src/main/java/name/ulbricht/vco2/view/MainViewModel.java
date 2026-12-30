@@ -285,12 +285,6 @@ public final class MainViewModel {
         this.piece.set(current.with(number, current.device(number).withHeld(chord)));
     }
 
-    /// Lets the user change the name of the chosen device.
-    public void askForName() {
-        this.dialogs.askForName(this.piece.get().device(getDevice()).name())
-                .ifPresent(name -> rename(getDevice(), name));
-    }
-
     /// Changes the name of a device.
     ///
     /// @param number the number from 0

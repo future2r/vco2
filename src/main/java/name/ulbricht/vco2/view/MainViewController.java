@@ -1,17 +1,22 @@
 package name.ulbricht.vco2.view;
 
-import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.Tab;
@@ -22,6 +27,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
@@ -59,6 +65,22 @@ public final class MainViewController {
     private Menu deviceMenu;
     @FXML
     private HBox topBar;
+    @FXML
+    private VBox topBox;
+    @FXML
+    private MenuButton menuButton;
+    @FXML
+    private MenuItem libraryItem;
+    @FXML
+    private MenuItem previousItem;
+    @FXML
+    private MenuItem nextItem;
+    @FXML
+    private MenuItem saveAsItem;
+    @FXML
+    private Button previousButton;
+    @FXML
+    private Button nextButton;
     @FXML
     private Button saveAsButton;
     @FXML
@@ -100,8 +122,10 @@ public final class MainViewController {
     @FXML
     private ExplanationPane explanationPane;
 
-    /// Below this width, the top bar has no room for what is in the menu as well.
-    private static final double WIDE = 1400;
+    /// Below this width, the bar with the devices leaves out what is not necessary.
+    private static final double NARROW = 1200;
+
+    private static final boolean MAC = System.getProperty("os.name", "").startsWith("Mac");
 
     private final MainViewModel viewModel;
 
@@ -174,25 +198,32 @@ public final class MainViewController {
     }
 
     private void connectBars() {
-        for (final var child : this.deviceBar.getChildren()) {
-            if (child instanceof final DevicePane device) {
-                device.connect(this.viewModel);
-            }
-        }
-        this.rhythmPane.connect(this.viewModel);
+        final var narrow = this.deviceBar.widthProperty().lessThan(NARROW);
+        devicePanes().forEach(pane -> pane.connect(this.viewModel, narrow));
+        this.viewModel.deviceProperty().subscribe((before, chosen) -> {
+            this.rootPane.getStyleClass().remove(DevicePane.styleClass(before.intValue()));
+            this.rootPane.getStyleClass().add(DevicePane.styleClass(chosen.intValue()));
+        });
+        this.rootPane.getStyleClass().add(DevicePane.styleClass(this.viewModel.getDevice()));
+        this.rhythmPane.connect(this.viewModel, narrow);
         PanelControls.connect(this.topBar, this.viewModel);
         this.viewModel.marksProperty().subscribe(marks -> Hint.show(this.topBar, marks));
         this.tempoLabel.textProperty().bind(this.tempoKnob.valueProperty()
                 .map(position -> ControlTexts.value(Control.TEMPO, position.doubleValue())));
-        for (final var button : List.of(this.saveAsButton, this.unplugAllButton)) {
-            button.visibleProperty().bind(this.topBar.widthProperty().greaterThan(WIDE));
-            button.managedProperty().bind(button.visibleProperty());
-        }
+        connectMenu();
+        describe(this.menuButton, "action.menu", Optional.empty());
+        describe(this.libraryButton, "action.library", Optional.of(this.libraryItem));
+        describe(this.previousButton, "action.previous", Optional.of(this.previousItem));
+        describe(this.nextButton, "action.next", Optional.of(this.nextItem));
+        describe(this.explanationButton, "action.explanation", Optional.empty());
+        describe(this.saveAsButton, "action.saveAs", Optional.of(this.saveAsItem));
+        describe(this.unplugAllButton, "action.unplugAll", Optional.empty());
 
         this.startButton.selectedProperty().bindBidirectional(this.viewModel.runningProperty());
         this.runItem.selectedProperty().bindBidirectional(this.viewModel.runningProperty());
-        this.startButton.textProperty().bind(this.viewModel.runningProperty()
-                .map(running -> Messages.format(running ? "action.stop" : "action.start")));
+        this.viewModel.runningProperty().subscribe(running ->
+                describe(this.startButton, running ? "action.stop" : "action.start", Optional.of(this.runItem),
+                        "help.run"));
         this.viewModel.lessons().stepProperty().subscribe(step -> {
             Hint.mark(this.startButton, step, Place.START);
             Hint.mark(this.recordButton, step, Place.RECORD);
@@ -201,6 +232,8 @@ public final class MainViewController {
         this.viewModel.recording().activeProperty().subscribe(active -> {
             this.recordButton.setSelected(active);
             this.recordItem.setSelected(active);
+            describe(this.recordButton, active ? "action.stop" : "action.record", Optional.of(this.recordItem),
+                    "help.record");
             showRecordingTime();
             if (active) {
                 this.clock.start();
@@ -210,11 +243,49 @@ public final class MainViewController {
         });
     }
 
+    private void connectMenu() {
+        if (MAC) {
+            useMenuBar();
+        }
+        this.rootPane.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.F10 && this.menuButton.isVisible()) {
+                this.menuButton.show();
+                event.consume();
+            }
+        });
+    }
+
+    /// Moves the menus from the button to a menu bar, which macOS shows at the top of the screen.
+    void useMenuBar() {
+        final var menus = this.menuButton.getItems().stream().map(Menu.class::cast).toList();
+        this.menuButton.getItems().clear();
+        this.menuButton.setVisible(false);
+        this.menuButton.setManaged(false);
+        final var bar = new MenuBar(menus.toArray(Menu[]::new));
+        bar.setUseSystemMenuBar(true);
+        this.topBox.getChildren().addFirst(bar);
+    }
+
+    /// Tells what a button with an icon does: its name with the key of the menu item, and some help.
+    private static void describe(final ButtonBase button, final String name, final Optional<MenuItem> item,
+            final String... help) {
+        button.setAccessibleText(Messages.format(name));
+        final var key = item.map(MenuItem::getAccelerator).map(keys -> " (" + keys.getDisplayText() + ")");
+        final var tooltip = new HelpTooltip();
+        tooltip.setText(Stream.concat(Stream.of(Messages.format(name) + key.orElse("")),
+                Stream.of(help).map(Messages::format)).collect(Collectors.joining("\n")));
+        button.setTooltip(tooltip);
+    }
+
+    private Stream<DevicePane> devicePanes() {
+        return this.deviceBar.getChildren().stream().filter(DevicePane.class::isInstance).map(DevicePane.class::cast);
+    }
+
     private void showRecordingTime() {
         final var recording = this.viewModel.recording();
         final var seconds = (int) recording.seconds();
         this.recordButton.setText(recording.activeProperty().get()
-                ? Messages.format("action.recording", seconds / 60, seconds % 60) : Messages.format("action.record"));
+                ? Messages.format("action.recording", seconds / 60, seconds % 60) : "");
     }
 
     private void connectDeviceMenu() {
@@ -288,7 +359,7 @@ public final class MainViewController {
 
     @FXML
     private void handleRename() {
-        this.viewModel.askForName();
+        devicePanes().filter(pane -> pane.getDevice() == this.viewModel.getDevice()).forEach(DevicePane::rename);
     }
 
     @FXML

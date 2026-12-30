@@ -60,7 +60,7 @@ public final class Knob extends PanelSlider {
         event.consume();
     }
 
-    /// Creates the picture: a dial with a pointer.
+    /// Creates the picture: a dial with a cap and a pointer.
     ///
     /// @return the skin
     @Override
@@ -70,14 +70,19 @@ public final class Knob extends PanelSlider {
 
     private static final class DialSkin extends SkinBase<Knob> {
 
+        /// The size of the cap, as a part of the dial.
+        private static final double CAP = 0.66;
+
         private final Region dial = new Region();
+        private final Region cap = new Region();
         private final Region pointer = new Region();
 
         DialSkin(final Knob knob) {
             super(knob);
             this.dial.getStyleClass().add("dial");
+            this.cap.getStyleClass().add("cap");
             this.pointer.getStyleClass().add("pointer");
-            getChildren().setAll(this.dial, this.pointer);
+            getChildren().setAll(this.dial, this.cap, this.pointer);
             registerChangeListener(knob.valueProperty(), _ -> turnPointer());
             turnPointer();
         }
@@ -92,6 +97,8 @@ public final class Knob extends PanelSlider {
             final var left = x + (width - size) / 2;
             final var top = y + (height - size) / 2;
             this.dial.resizeRelocate(left, top, size, size);
+            final var edge = size * (1 - CAP) / 2;
+            this.cap.resizeRelocate(left + edge, top + edge, size * CAP, size * CAP);
             // as large as the dial, because a node turns around its own center; the style sheet draws only the line
             this.pointer.resizeRelocate(left, top, size, size);
         }

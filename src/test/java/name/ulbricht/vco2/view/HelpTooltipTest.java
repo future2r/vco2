@@ -32,7 +32,7 @@ class HelpTooltipTest {
     void everyTextBelongsToAControlOrJack() throws Exception {
         Fx.run(() -> {
             final var expected = new HashSet<>(Set.of("help.source", "help.start", "help.clear", "help.run",
-                    "help.record", "help.device", "help.rhythms", "help.hold",
+                    "help.record", "help.device", "help.rename", "help.rhythms", "help.hold",
                     "help.control.STEP", "help.control.GATE"));
             Arrays.stream(Control.values()).peek(HelpTooltip::of).map(Enum::name)
                     .filter(name -> !name.matches("(STEP|GATE)_\\d+")).forEach(name ->

@@ -101,8 +101,7 @@ class MainViewModelTest {
         this.viewModel.chooseDevice(1);
         this.viewModel.rename(1, "Bass");
         this.viewModel.rename(1, " ");
-        this.viewModel.askForName();
-        assertEquals("Bass!", this.viewModel.getPiece().device(1).name());
+        assertEquals("Bass", this.viewModel.getPiece().device(1).name());
         assertTrue(this.viewModel.sounds().dirtyProperty().get());
     }
 

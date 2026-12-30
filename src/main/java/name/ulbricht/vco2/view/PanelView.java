@@ -13,7 +13,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
-import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
 
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
@@ -28,6 +28,8 @@ public final class PanelView extends Pane {
 
     private static final double SHADOW_X = 6;
     private static final double SHADOW_Y = 9;
+
+    private static final double PLUG_WIDTH = 16;
 
     /// How far a plug stands out of the jack.
     private static final double PLUG_LENGTH = 9;
@@ -138,8 +140,9 @@ public final class PanelView extends Pane {
         return curve;
     }
 
-    private static Line plug(final Point2D jack) {
-        final var plug = new Line(jack.getX(), jack.getY(), jack.getX(), jack.getY() + PLUG_LENGTH);
+    private static Rectangle plug(final Point2D jack) {
+        final var plug = new Rectangle(jack.getX() - PLUG_WIDTH / 2, jack.getY() - PLUG_WIDTH / 2, PLUG_WIDTH,
+                PLUG_WIDTH + PLUG_LENGTH);
         plug.getStyleClass().add("plug");
         return plug;
     }

@@ -1,5 +1,7 @@
 package name.ulbricht.vco2.view;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
@@ -13,21 +15,28 @@ import java.util.stream.Stream;
 
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.event.EventType;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 
@@ -82,6 +91,12 @@ class MainViewTest {
     void theAboutDialogBringsItsStylesheet() throws Exception {
         assertEquals(List.of(MainView.getStylesheet()),
                 Fx.call(() -> List.copyOf(new AboutPane(AboutInfo.ofRuntime()).getStylesheets())));
+    }
+
+    @Test
+    void messagesHaveTheColorsOfTheApplication() throws Exception {
+        assertEquals(List.of(MainView.getStylesheet()), Fx.call(() -> List.copyOf(
+                FxDialogs.create(Alert.AlertType.ERROR, "", ButtonType.OK).getDialogPane().getStylesheets())));
     }
 
     @Test
@@ -215,9 +230,7 @@ class MainViewTest {
         try {
             final var root = stage.getScene().getRoot();
             final var pane = root.lookup(".explanation");
-            final var button = root.lookupAll(".toggle-button").stream().map(ToggleButton.class::cast)
-                    .filter(toggle -> toggle.getText().equals(Messages.format("action.explanation"))).findFirst()
-                    .orElseThrow();
+            final var button = (ToggleButton) root.lookup(".explanation-button");
             Fx.run(viewModel.lessons()::open);
             assertTrue(button.isDisabled());
             for (final var sound : Sound.values()) {
@@ -268,9 +281,7 @@ class MainViewTest {
             final var viewModel = loader.<MainViewController>getController().getViewModel();
             final var pane = root.lookup(".explanation");
             final var item = checkItem(root, "menu.view.explanation");
-            final var button = root.lookupAll(".toggle-button").stream().map(ToggleButton.class::cast)
-                    .filter(toggle -> toggle.getText().equals(Messages.format("action.explanation"))).findFirst()
-                    .orElseThrow();
+            final var button = (ToggleButton) root.lookup(".explanation-button");
             viewModel.lessons().open();
             assertTrue(item.isDisable());
             viewModel.sounds().load(Sound.POPCORN);
@@ -302,7 +313,7 @@ class MainViewTest {
             final var pane = root.lookup(".lesson");
             final var width = panelWidth(root);
             assertFalse(pane.isVisible());
-            Fx.run(() -> ((MenuBar) root.lookup(".menu-bar")).getMenus().getLast().getItems().getFirst().fire());
+            Fx.run(() -> menus(root).getLast().getItems().getFirst().fire());
             assertTrue(pane.isVisible());
             Optional<LessonStep> step = Optional.of(Lesson.values()[0].first());
             while (step.isPresent()) {
@@ -385,7 +396,7 @@ class MainViewTest {
     }
 
     private static CheckMenuItem checkItem(final Parent root, final String key) {
-        return ((MenuBar) root.lookup(".menu-bar")).getMenus().stream().flatMap(menu -> menu.getItems().stream())
+        return menus(root).stream().flatMap(menu -> menu.getItems().stream())
                 .filter(CheckMenuItem.class::isInstance).map(CheckMenuItem.class::cast)
                 .filter(item -> item.getText().equals(Messages.format(key))).findFirst().orElseThrow();
     }
@@ -409,6 +420,58 @@ class MainViewTest {
             assertEquals(0, scene.getRoot().lookupAll(".white-key").stream()
                     .filter(node -> node.getPseudoClassStates().contains(held)).count());
             return null;
+        });
+    }
+
+    private static List<Menu> menus(final Node root) {
+        return ((MenuButton) root.lookup(".main-menu")).getItems().stream().map(Menu.class::cast).toList();
+    }
+
+    /// The keys of the menu work although the menu is closed, and every icon tells what it does.
+    @Test
+    void theMenuIsBehindAButton() throws Exception {
+        final var stage = Fx.call(() -> {
+            final var newStage = new Stage();
+            newStage.setScene(open());
+            newStage.show();
+            return newStage;
+        });
+        try {
+            final var root = stage.getScene().getRoot();
+            final var name = (Label) root.lookup(".sound-name");
+            final var before = Fx.call(name::getText);
+            press(stage, KeyCode.F8);
+            assertNotEquals(before, Fx.call(name::getText));
+            final var menu = (MenuButton) root.lookup(".main-menu");
+            press(stage, KeyCode.F10);
+            assertTrue(Fx.call(menu::isShowing));
+            Fx.run(() -> {
+                menu.hide();
+                final var buttons = root.lookupAll(".icon-button").stream().map(ButtonBase.class::cast).toList();
+                assertEquals(9, buttons.size());
+                buttons.forEach(button -> assertTrue(
+                        button.getTooltip().getText().startsWith(button.getAccessibleText())));
+            });
+        } finally {
+            Fx.run(stage::hide);
+        }
+    }
+
+    /// macOS shows the menus at the top of the screen.
+    @Test
+    void theMenusMoveToAMenuBar() throws Exception {
+        Fx.run(() -> {
+            try {
+                final var loader = MainView.load(new Engine());
+                final var root = show(loader.getRoot()).getRoot();
+                final var expected = menus(root);
+                loader.<MainViewController>getController().useMenuBar();
+                root.applyCss();
+                assertEquals(expected, ((MenuBar) root.lookup(".menu-bar")).getMenus());
+                assertFalse(root.lookup(".main-menu").isVisible());
+            } catch (final IOException e) {
+                throw new UncheckedIOException(e);
+            }
         });
     }
 
@@ -481,6 +544,8 @@ class MainViewTest {
             viewModel.positionProperty(1, Control.VCF_RING).set(0.6);
             ((Button) devices.get(1).lookup(".device-name")).fire();
             assertEquals(1, viewModel.getDevice());
+            assertEquals(List.of("device-2"),
+                    root.getStyleClass().stream().filter(name -> name.startsWith("device-")).toList());
             final var chosen = PseudoClass.getPseudoClass("chosen");
             assertEquals(List.of(devices.get(1)),
                     devices.stream().filter(pane -> pane.getPseudoClassStates().contains(chosen)).toList());
@@ -491,9 +556,7 @@ class MainViewTest {
             assertEquals(0, viewModel.positionProperty(0, Control.VCF_RING).get());
             assertEquals(0.2, viewModel.positionProperty(1, Control.VCF_RING).get());
 
-            final var play = devices.stream().map(pane -> ((ButtonBase) pane.lookup(".device-play")).getText());
-            assertEquals(List.of("Sequencer", "Chord", "Sequencer", "Keys"), play.toList());
-            final var rhythms = (MenuButton) root.lookup(".rhythm .device-play");
+            final var rhythms = (MenuButton) root.lookup(".rhythm-list");
             ((CheckMenuItem) rhythms.getItems().getFirst()).fire();
             assertEquals(1, viewModel.positionProperty(Control.RHYTHM_SWING).get());
             assertEquals("Swing + Rock", rhythms.getText());
@@ -502,6 +565,93 @@ class MainViewTest {
             write(scene, "devices");
             return null;
         });
+    }
+
+    /// Even in the smallest window, every device has its name and its controls.
+    @Test
+    void theBarFitsIntoTheSmallestWindow() throws Exception {
+        Fx.call(() -> {
+            final var loader = MainView.load(new Engine());
+            final var scene = new Scene(loader.getRoot(), 880, 600);
+            final var root = scene.getRoot();
+            loader.<MainViewController>getController().getViewModel().sounds().load(Sound.CHASE);
+            // the bar learns its width from the first layout
+            for (var pass = 0; pass < 2; pass++) {
+                root.applyCss();
+                root.layout();
+            }
+            write(scene, "narrow");
+            final var rhythm = root.lookup(".rhythm");
+            assertTrue(rhythm.localToScene(rhythm.getLayoutBounds()).getMaxX() <= scene.getWidth());
+            for (final var pane : root.lookupAll(".device")) {
+                assertTrue(pane.lookup(".fader").getLayoutBounds().getWidth() >= 40);
+                final var power = pane.lookup(".device-power");
+                assertTrue(power.getLayoutX() + power.getLayoutBounds().getWidth()
+                        <= pane.getLayoutBounds().getWidth());
+            }
+            for (final var name : root.lookupAll(".device-name")) {
+                assertTrue(name.getLayoutBounds().getWidth() >= Math.min(30, name.prefWidth(-1) - 1));
+            }
+            return null;
+        });
+    }
+
+    /// The pencil turns the name into a text field, in which the letters do not play.
+    @Test
+    void aNameIsChangedInPlace() throws Exception {
+        Fx.call(() -> {
+            final var loader = MainView.load(new Engine());
+            final var scene = show(loader.getRoot());
+            final var viewModel = loader.<MainViewController>getController().getViewModel();
+            final var pane = scene.getRoot().lookupAll(".device").stream().filter(DevicePane.class::isInstance)
+                    .map(DevicePane.class::cast).toList().get(1);
+            final var pencil = (Button) pane.lookup(".device-rename");
+            final var field = (TextField) pane.lookup(".device-name-field");
+            final var name = pane.lookup(".device-name");
+
+            pencil.fire();
+            assertTrue(field.isVisible());
+            assertFalse(name.isVisible());
+            assertEquals(field, scene.getFocusOwner());
+            assertEquals("Basic Sound", field.getSelectedText());
+            Event.fireEvent(field, key(KeyEvent.KEY_PRESSED, KeyCode.A));
+            final var held = PseudoClass.getPseudoClass("held");
+            assertTrue(scene.getRoot().lookupAll(".white-key").stream()
+                    .noneMatch(node -> node.getPseudoClassStates().contains(held)));
+            field.setText("Bass");
+            scene.getRoot().applyCss();
+            scene.getRoot().layout();
+            write(scene, "rename");
+            field.fireEvent(new ActionEvent());
+            assertEquals("Bass", viewModel.getPiece().device(1).name());
+            assertFalse(field.isVisible());
+            assertEquals(name, scene.getFocusOwner());
+
+            pencil.fire();
+            field.setText("Lead");
+            Event.fireEvent(field, key(KeyEvent.KEY_PRESSED, KeyCode.ESCAPE));
+            assertFalse(field.isVisible());
+            assertEquals("Bass", viewModel.getPiece().device(1).name());
+
+            pencil.fire();
+            field.setText("Lead");
+            Event.fireEvent(field, press());
+            assertTrue(field.isVisible());
+            Event.fireEvent(scene.getRoot(), press());
+            assertEquals("Lead", viewModel.getPiece().device(1).name());
+
+            pencil.fire();
+            field.setText("Bass");
+            viewModel.rename(1, "Strings");
+            assertFalse(field.isVisible());
+            assertEquals("Strings", viewModel.getPiece().device(1).name());
+            return null;
+        });
+    }
+
+    private static MouseEvent press() {
+        return new MouseEvent(MouseEvent.MOUSE_PRESSED, 0, 0, 0, 0, MouseButton.PRIMARY, 1, false, false, false, false,
+                true, false, false, false, false, true, null);
     }
 
     /// The sequencer runs on within its lesson, but does not take the keyboard away from another one.

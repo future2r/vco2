@@ -14,6 +14,37 @@
     -vco2-panel: #2f3335;
     -vco2-print: #ecebe5;
     -vco2-accent: #ffb347;
+    /* light falls from the top left */
+    -vco2-face: -vco2-panel;
+    -vco2-plate: linear-gradient(to bottom right, #3a3f41, #2f3335 45%, #292c2e);
+    -vco2-metal: linear-gradient(to bottom right, #fffaea, #cfc5ab 30%, #857b66 65%, #b9af96);
+    -vco2-metal-inside: linear-gradient(to bottom right, #6b6250, #d8ceb4);
+    -vco2-lamp: radial-gradient(center 40% 35%, radius 60%, #ffe0da, #ff6a5a 25%, #e02a1f 60%, #a81710);
+}
+
+/* The color of a device: in the bar, and on the panel that shows it. */
+.device-1 {
+    -vco2-device: #6fb3e0;
+    -vco2-face: #2a343a;
+    -vco2-plate: linear-gradient(to bottom right, #343f46, #2a343a 45%, #252d32);
+}
+
+.device-2 {
+    -vco2-device: #8cc47a;
+    -vco2-face: #2c352e;
+    -vco2-plate: linear-gradient(to bottom right, #364038, #2c352e 45%, #262d28);
+}
+
+.device-3 {
+    -vco2-device: #b99be0;
+    -vco2-face: #312f39;
+    -vco2-plate: linear-gradient(to bottom right, #3b3944, #312f39 45%, #2a2831);
+}
+
+.device-4 {
+    -vco2-device: #e58fa8;
+    -vco2-face: #372f32;
+    -vco2-plate: linear-gradient(to bottom right, #423a3d, #372f32 45%, #30292b);
 }
 
 .logo-line, .logo-wave, .logo-two {
@@ -60,8 +91,85 @@
 
 .top-bar {
     -fx-alignment: center-left;
-    -fx-spacing: 1em;
-    -fx-padding: 0.6em 1em;
+    -fx-spacing: 0.6em;
+    -fx-padding: 0.6em 0.7em;
+}
+
+.icon-button {
+    -fx-min-height: 30;
+    -fx-pref-width: 34;
+    -fx-padding: 0;
+}
+
+.main-menu > .label {
+    -fx-padding: 0 0 0 9;
+}
+
+.main-menu > .arrow-button, .main-menu > .arrow-button > .arrow {
+    -fx-padding: 0;
+}
+
+.icon {
+    -fx-min-width: 15;
+    -fx-max-width: 15;
+    -fx-min-height: 14;
+    -fx-max-height: 14;
+    -fx-background-color: -vco2-print;
+}
+
+.icon-menu {
+    -fx-shape: "M0 0 H15 V2 H0 Z M0 5 H15 V7 H0 Z M0 10 H15 V12 H0 Z";
+}
+
+.icon-library {
+    -fx-shape: "M0 0 H3.5 V14 H0 Z M4.5 0 H8 V14 H4.5 Z M9 1 L12 0 L15.5 13 L12.5 14 Z";
+}
+
+.icon-previous, .icon-next {
+    -fx-min-width: 8;
+    -fx-max-width: 8;
+}
+
+.icon-previous {
+    -fx-shape: "M7 0 L9 2 L4 7 L9 12 L7 14 L0 7 Z";
+}
+
+.icon-next {
+    -fx-shape: "M2 0 L0 2 L5 7 L0 12 L2 14 L9 7 Z";
+}
+
+.icon-explanation {
+    -fx-shape: "M7 0 A7 7 0 1 1 7 14 A7 7 0 1 1 7 0 Z M6 3 V5 H8 V3 Z M6 6 V11 H8 V6 Z";
+}
+
+.icon-save {
+    -fx-shape: "M0 0 H11 L14 3 V14 H0 Z M3 1.5 V5 H9 V1.5 Z M3 8 V12.5 H11 V8 Z";
+}
+
+.icon-unplug {
+    -fx-shape: "M2 0H4V3H2ZM7 0H9V3H7ZM0 4H11V7L8 10H6.5V14H4.5V10H3L0 7ZM9 9L10 8L15 13L14 14ZM14 8L15 9L10 14L9 13Z";
+}
+
+.icon-start {
+    -fx-min-width: 12;
+    -fx-max-width: 12;
+    -fx-shape: "M0 0 L12 7 L0 14 Z";
+}
+
+.run-button:selected > .icon-start, .record-button:selected > .icon-record {
+    -fx-min-height: 12;
+    -fx-max-height: 12;
+    -fx-background-color: white;
+    -fx-shape: "M0 0 H12 V12 H0 Z";
+}
+
+.icon-record {
+    -fx-min-width: 12;
+    -fx-max-width: 12;
+    -fx-min-height: 12;
+    -fx-max-height: 12;
+    -fx-background-color: #ff5a48;
+    -fx-shape: "M6 0 A6 6 0 1 1 6 12 A6 6 0 1 1 6 0 Z";
 }
 
 .scope {
@@ -81,12 +189,19 @@
 
 .panel {
     -fx-font-size: 12;
-    -fx-background-color: #4a4e50, -vco2-panel;
-    -fx-background-insets: 0, 1;
+    -fx-background-color: #55595b, #1f2223, -vco2-plate;
+    -fx-background-insets: 0, 1 0 0 1, 1;
+}
+
+.screw {
+    -fx-background-color: #17191a, linear-gradient(to bottom right, #a9abab, #5d6061),
+            linear-gradient(from 25% 0% to 75% 100%, transparent 44%, #17191a 44%, #17191a 56%, transparent 56%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 7;
 }
 
 .brand {
-    -fx-background-color: -vco2-print, -vco2-panel;
+    -fx-background-color: -vco2-print, -vco2-face;
     -fx-background-insets: 0, 1.5;
 }
 
@@ -107,7 +222,7 @@
 }
 
 .panel-box {
-    -fx-fill: -vco2-panel;
+    -fx-fill: -vco2-face;
     -fx-stroke: -vco2-print;
     -fx-stroke-width: 1.5;
 }
@@ -124,8 +239,9 @@
 }
 
 .panel-lamp {
-    -fx-fill: radial-gradient(center 40% 38%, radius 60%, #ff8d80, #e02a1f 45%);
+    -fx-fill: -vco2-lamp;
     -fx-stroke: #5c0f0a;
+    -fx-effect: dropshadow(gaussian, #ff3b2ecc, 18, 0.2, 0, 0);
 }
 
 .panel-power {
@@ -141,23 +257,33 @@
     -fx-padding: 0;
 }
 
+/* The slot has a lit edge at the bottom right. */
 .fader .track {
-    -fx-background-color: #050606;
-    -fx-background-insets: 0;
+    -fx-background-color: #5a5f61, #050606;
+    -fx-background-insets: 0 -1 -1 0, 0;
     -fx-background-radius: 2;
     -fx-padding: 2;
 }
 
+/* A cap that is hollow in the middle, where a line shows the position. */
 .fader .thumb {
     -fx-padding: 10;
-    -fx-background-color: #000000, #4b4d4f, linear-gradient(to bottom right, #3c3e40, #111213 45%, #060606);
-    -fx-background-insets: 0, 1, 2;
-    -fx-background-radius: 2;
-    -fx-effect: dropshadow(gaussian, #00000099, 5, 0, 4, 4);
+    -vco2-cap: linear-gradient(to bottom, #6a6d6f, #3b3e40 12%, #17191a 44%, #f4f2ea 44%, #f4f2ea 56%, #2c2f31 56%,
+            #3d4042 86%, #0d0e0e);
+    -fx-background-color: #000000, -vco2-cap;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3, 2;
+    -fx-effect: dropshadow(gaussian, #000000aa, 6, 0, 3, 4);
+}
+
+.fader:horizontal .thumb {
+    -vco2-cap: linear-gradient(to right, #6a6d6f, #3b3e40 12%, #17191a 44%, #f4f2ea 44%, #f4f2ea 56%, #2c2f31 56%,
+            #3d4042 86%, #0d0e0e);
 }
 
 .fader:focused .thumb {
-    -fx-background-color: -vco2-accent, #000000, linear-gradient(to bottom right, #3c3e40, #111213 45%, #060606);
+    -fx-background-color: -vco2-accent, -vco2-cap;
+    -fx-background-insets: -1, 1;
 }
 
 .fader:hinted, .knob:hinted {
@@ -166,15 +292,26 @@
     -fx-background-radius: 8, 6;
 }
 
+/* The dark ring under the cap; its dashed border makes the ribs. */
 .knob .dial {
-    -fx-background-color: radial-gradient(center 45% 40%, radius 50%, #e8e6df 54%, #17181a 62%, #17181a 90%, #050505);
+    -fx-background-color: #050505, linear-gradient(to bottom right, #45484a, #17181a 50%, #0b0c0c);
+    -fx-background-insets: 0, 1;
     -fx-background-radius: 100;
-    -fx-effect: dropshadow(gaussian, #00000099, 7, 0, 3, 5);
+    -fx-border-color: #4a4d4f;
+    -fx-border-width: 3;
+    -fx-border-style: segments(1.4, 2.6) inside;
+    -fx-border-radius: 100;
+    -fx-effect: dropshadow(gaussian, #000000aa, 9, 0, 3, 5);
 }
 
 .knob:focused .dial {
     -fx-border-color: -vco2-accent;
-    -fx-border-radius: 100;
+}
+
+.knob .cap {
+    -fx-background-color: #050505, linear-gradient(to bottom right, #ffffff, #e2dfd5 40%, #a09c90);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 100;
 }
 
 .knob .pointer {
@@ -202,7 +339,7 @@
     -fx-max-width: 10;
     -fx-min-height: 11;
     -fx-max-height: 11;
-    -fx-background-color: #75787a;
+    -fx-background-color: linear-gradient(to bottom, #b4b7b9, #75787a 30%, #4c4f51);
 }
 
 .jack, .jack:hover, .jack:armed, .start-button, .start-button:hover {
@@ -215,32 +352,32 @@
 }
 
 .jack, .jack:hover, .jack:armed {
-    -fx-background-color: #4d4636, #cfc5ab, #7d7462, #e9dfc6, #050505;
-    -fx-background-insets: 0, 1, 4, 6, 8.5;
+    -fx-background-color: #1b1a17, -vco2-metal, #3f3929, -vco2-metal-inside, #050505;
+    -fx-background-insets: 0, 1, 5, 6, 8;
 }
 
 .jack:hover {
-    -fx-background-color: #4d4636, #fff8e4, #7d7462, #e9dfc6, #050505;
+    -fx-background-color: #1b1a17, #fff8e4, #3f3929, -vco2-metal-inside, #050505;
 }
 
 .jack:focused, .jack:chosen {
-    -fx-background-color: -vco2-accent, #cfc5ab, #7d7462, #e9dfc6, #050505;
-    -fx-background-insets: -1, 1, 4, 6, 8.5;
+    -fx-background-color: -vco2-accent, -vco2-metal, #3f3929, -vco2-metal-inside, #050505;
+    -fx-background-insets: -1, 1, 5, 6, 8;
 }
 
 .jack:chosen {
-    -fx-background-insets: -4, 1, 4, 6, 8.5;
+    -fx-background-insets: -4, 1, 5, 6, 8;
     -fx-background-radius: 16;
 }
 
 .jack:hinted {
-    -fx-background-color: -vco2-accent, #5c4a26, #cfc5ab, #7d7462, #e9dfc6, #050505;
-    -fx-background-insets: -7, -4, 1, 4, 6, 8.5;
+    -fx-background-color: -vco2-accent, #5c4a26, -vco2-metal, #3f3929, -vco2-metal-inside, #050505;
+    -fx-background-insets: -7, -4, 1, 5, 6, 8;
     -fx-background-radius: 20;
 }
 
 .jack:hinted:focused, .jack:hinted:chosen {
-    -fx-background-color: -vco2-accent, -vco2-accent, #cfc5ab, #7d7462, #e9dfc6, #050505;
+    -fx-background-color: -vco2-accent, -vco2-accent, -vco2-metal, #3f3929, -vco2-metal-inside, #050505;
 }
 
 .start-button, .start-button:hover {
@@ -267,19 +404,21 @@
 }
 
 .cable {
-    -fx-stroke: #8f8b80;
+    -fx-stroke: #77736a;
     -fx-stroke-width: 7;
 }
 
 .cable-shine {
-    -fx-stroke: #d9d5c8;
-    -fx-stroke-width: 4;
+    -fx-stroke: #dedacd;
+    -fx-stroke-width: 3.5;
 }
 
 .plug {
-    -fx-stroke: #efece2;
-    -fx-stroke-width: 16;
-    -fx-stroke-line-cap: round;
+    -fx-fill: linear-gradient(to right, #6f6a5d, #f6f3ea 35%, #cbc6b8 60%, #5f5a4e);
+    -fx-stroke: #2a2822;
+    -fx-stroke-width: 0.8;
+    -fx-arc-width: 16;
+    -fx-arc-height: 16;
 }
 
 .sound-name {
@@ -489,6 +628,7 @@
 
 .panel-lamp:off {
     -fx-fill: #3a3c3e;
+    -fx-effect: null;
 }
 
 /* The four devices and the rhythm, between the top bar and the panel. */
@@ -500,30 +640,32 @@
 .device {
     -fx-pref-width: 200;
     -fx-min-width: 120;
-    -fx-spacing: 3;
-    -fx-padding: 3 8 4 8;
+    -fx-alignment: center-left;
+    -fx-spacing: 7;
+    -fx-padding: 3 8 3 8;
     -fx-background-color: -fx-box-border, -vco2-panel;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 4, 3;
 }
 
 .device:chosen {
-    -fx-background-color: -vco2-accent, -vco2-panel;
+    -fx-background-color: -vco2-device, -vco2-panel;
     -fx-background-insets: 0, 2;
 }
 
 .rhythm {
     -fx-pref-width: 170;
+    -fx-min-width: 160;
     -fx-background-color: -fx-box-border, #26292b;
 }
 
-.device-row {
+.device-title {
     -fx-alignment: center-left;
-    -fx-spacing: 7;
+    -fx-spacing: 5;
 }
 
 .device-number {
-    -fx-text-fill: -vco2-accent;
+    -fx-text-fill: -vco2-device;
     -fx-font-weight: bold;
 }
 
@@ -537,6 +679,35 @@
 
 .device-name:focused {
     -fx-underline: true;
+}
+
+/* The pencil is beside the name of the chosen device and of the one below the mouse. */
+.device-rename, .device-rename:hover, .device-rename:armed, .device-rename:focused {
+    -fx-background-color: transparent;
+    -fx-padding: 3;
+    -fx-opacity: 0;
+}
+
+.device:hover .device-rename, .device:chosen .device-rename, .device .device-rename:focused {
+    -fx-opacity: 1;
+}
+
+.pencil {
+    -fx-min-width: 11;
+    -fx-max-width: 11;
+    -fx-min-height: 11;
+    -fx-max-height: 11;
+    -fx-background-color: #a5a49e;
+    -fx-shape: "M0 9 L0 12 L3 12 L10 5 L7 2 Z M8 1 L9 0 L12 3 L11 4 Z";
+}
+
+.device-rename:hover .pencil, .device-rename:focused .pencil {
+    -fx-background-color: -vco2-accent;
+}
+
+.device-name-field {
+    -fx-padding: 2 4 2 4;
+    -fx-font-weight: bold;
 }
 
 .device:off .device-name {
@@ -559,7 +730,8 @@
 }
 
 .device-power:selected {
-    -fx-background-color: #5c0f0a, radial-gradient(center 40% 38%, radius 60%, #ff8d80, #e02a1f 45%);
+    -fx-background-color: #5c0f0a, -vco2-lamp;
+    -fx-effect: dropshadow(gaussian, #ff3b2e99, 10, 0.1, 0, 0);
 }
 
 .device-power:focused {
@@ -567,42 +739,35 @@
     -fx-border-radius: 8;
 }
 
-.device-play, .device-play:hover, .device-play:selected {
-    -fx-min-width: 74;
-    -fx-pref-width: 74;
-    -fx-max-width: 74;
+.rhythm-list, .rhythm-list:hover {
+    -fx-min-width: 60;
+    -fx-pref-width: 90;
+    -fx-max-width: 90;
     -fx-padding: 1 5 1 5;
     -fx-background-color: -fx-box-border, #202324;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 3;
     -fx-font-size: 11;
-    -fx-font-weight: normal;
     -fx-text-fill: -vco2-print;
 }
 
-.device-play > .label {
+.rhythm-list > .label {
     -fx-padding: 0;
 }
 
-.device-play > .arrow-button {
+.rhythm-list > .arrow-button {
     -fx-padding: 0 0 0 2;
 }
 
-.rhythm .device-play {
-    -fx-min-width: 90;
-    -fx-pref-width: 90;
-    -fx-max-width: 90;
-}
-
 .device .fader .thumb {
-    -fx-padding: 8 5 8 5;
+    -fx-padding: 8 6 8 6;
 }
 
 .device .fader:hinted {
     -fx-background-insets: -2, 0;
 }
 
-.run-button:hinted, .record-button:hinted, .device-name:hinted, .device-play:hinted, .device-power:hinted {
+.run-button:hinted, .record-button:hinted, .device-name:hinted, .rhythm-list:hinted, .device-power:hinted {
     -fx-border-color: -vco2-accent;
     -fx-border-width: 2;
     -fx-border-insets: -4;
@@ -620,14 +785,13 @@
 }
 
 .device-power:hinted:selected {
-    -fx-background-color: #5c0f0a, radial-gradient(center 40% 38%, radius 60%, #ff8d80, #e02a1f 45%);
+    -fx-background-color: #5c0f0a, -vco2-lamp;
 }
 
-.record-button {
-    -fx-pref-width: 105;
-}
-
-.record-button:selected {
+/* Beside the icon, there is the time. */
+.top-bar > .record-button:selected {
+    -fx-text-fill: white;
+    -fx-pref-width: 74;
     -fx-base: #a3231a;
 }
 

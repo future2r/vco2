@@ -61,11 +61,6 @@ final class TestDialogs implements Dialogs {
     }
 
     @Override
-    public Optional<String> askForName(final String name) {
-        return Optional.of(name + "!");
-    }
-
-    @Override
     public Answer askToSave(final String name) {
         this.questions++;
         return this.answer;

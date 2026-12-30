@@ -3,11 +3,13 @@ package name.ulbricht.vco2.view;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.value.ObservableBooleanValue;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.lesson.Place;
@@ -15,11 +17,13 @@ import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Piece;
 
 /// The rhythm in the bar above the panel. Several rhythms can be mixed.
-public final class RhythmPane extends VBox {
+public final class RhythmPane extends HBox {
 
     private static final List<Control> RHYTHMS = List.of(Control.RHYTHM_SWING, Control.RHYTHM_ROCK,
             Control.RHYTHM_SLOW_ROCK, Control.RHYTHM_RHUMBA, Control.RHYTHM_BOSSA_NOVA);
 
+    @FXML
+    private Label titleLabel;
     @FXML
     private MenuButton rhythmButton;
 
@@ -31,9 +35,12 @@ public final class RhythmPane extends VBox {
     /// Connects the rhythm. This is done once.
     ///
     /// @param viewModel the state of the window
-    void connect(final MainViewModel viewModel) {
+    /// @param narrow    whether there is little room: then there is no title
+    void connect(final MainViewModel viewModel, final ObservableBooleanValue narrow) {
+        this.titleLabel.visibleProperty().bind(Bindings.not(narrow));
+        this.titleLabel.managedProperty().bind(this.titleLabel.visibleProperty());
         PanelControls.connect(this, viewModel);
-        viewModel.marksProperty().subscribe(marks -> getChildren().forEach(row -> Hint.show((Parent) row, marks)));
+        viewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));
         viewModel.lessons().stepProperty().subscribe(step -> Hint.mark(this.rhythmButton, step, Place.RHYTHMS));
         for (final var rhythm : RHYTHMS) {
             final var item = new CheckMenuItem(name(rhythm));

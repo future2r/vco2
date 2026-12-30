@@ -41,12 +41,6 @@ public interface Dialogs {
     /// @return whether to drop it
     boolean confirmDiscard();
 
-    /// Asks for the name of a device.
-    ///
-    /// @param name the current name
-    /// @return the new name, or empty if the user cancelled
-    Optional<String> askForName(String name);
-
     /// Asks whether to save the changes of a piece before another one replaces it.
     ///
     /// @param name the name of the piece

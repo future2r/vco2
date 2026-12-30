@@ -8,7 +8,6 @@ import java.util.function.Supplier;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.Region;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
@@ -57,17 +56,6 @@ final class FxDialogs implements Dialogs {
         return alert.showAndWait().filter(discard::equals).isPresent();
     }
 
-    @Override
-    public Optional<String> askForName(final String name) {
-        final var dialog = new TextInputDialog(name);
-        dialog.initOwner(this.owner.get());
-        dialog.setTitle(Messages.format("dialog.name.title"));
-        dialog.setHeaderText(null);
-        dialog.setGraphic(null);
-        dialog.setContentText(Messages.format("dialog.name.text"));
-        return dialog.showAndWait();
-    }
-
     private FileChooser chooser(final String title, final String filter, final String extension) {
         final var chooser = new FileChooser();
         chooser.setTitle(Messages.format(title));
@@ -104,9 +92,16 @@ final class FxDialogs implements Dialogs {
     }
 
     private Alert alert(final Alert.AlertType type, final String text, final ButtonType... buttons) {
-        final var alert = new Alert(type, text, buttons);
+        final var alert = create(type, text, buttons);
         alert.initOwner(this.owner.get());
+        return alert;
+    }
+
+    /// Creates a message in the colors of the application.
+    static Alert create(final Alert.AlertType type, final String text, final ButtonType... buttons) {
+        final var alert = new Alert(type, text, buttons);
         alert.setTitle(Messages.format("application.title"));
+        alert.getDialogPane().getStylesheets().add(MainView.getStylesheet());
         // on a scaled screen, the last line of the text would be cut off
         alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         return alert;

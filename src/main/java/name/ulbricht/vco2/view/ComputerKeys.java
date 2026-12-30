@@ -5,11 +5,12 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
 
+import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 /// Plays the keyboard with the letters of the computer: the row from A holds the white keys, the row above the black
-/// ones. The comma and the period shift them by an octave.
+/// ones. The comma and the period shift them by an octave. In a text field, all of them only write.
 final class ComputerKeys {
 
     /// The letters by semitone. Y and Z are in the same place on an English and on a German keyboard.
@@ -43,7 +44,7 @@ final class ComputerKeys {
             // whatever else is held down now, the note has to end
             this.keyboard.hold(event.getCode(), OptionalInt.empty());
         } else if (event.getEventType() == KeyEvent.KEY_PRESSED && !event.isShortcutDown() && !event.isControlDown()
-                && !event.isAltDown() && !event.isMetaDown()) {
+                && !event.isAltDown() && !event.isMetaDown() && !(event.getTarget() instanceof TextInputControl)) {
             press(event);
         }
     }

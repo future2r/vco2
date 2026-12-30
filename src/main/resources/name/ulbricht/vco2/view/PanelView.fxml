@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.shape.SVGPath?>
@@ -485,6 +486,11 @@
     <JackView jack="MULTIPLE_1" layoutX="14" layoutY="729" />
     <JackView jack="MULTIPLE_2" layoutX="14" layoutY="761.5" />
     <JackView jack="MULTIPLE_3" layoutX="14" layoutY="794" />
+
+    <Region styleClass="screw" layoutX="8" layoutY="8" prefWidth="14" prefHeight="14" />
+    <Region styleClass="screw" layoutX="1762" layoutY="8" prefWidth="14" prefHeight="14" />
+    <Region styleClass="screw" layoutX="8" layoutY="843" prefWidth="14" prefHeight="14" />
+    <Region styleClass="screw" layoutX="1762" layoutY="843" prefWidth="14" prefHeight="14" />
 
     <Pane fx:id="cablePane" mouseTransparent="true" />
 

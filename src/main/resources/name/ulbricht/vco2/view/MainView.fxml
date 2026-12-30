@@ -16,6 +16,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import name.ulbricht.vco2.view.EffectsPane?>
+<?import name.ulbricht.vco2.view.ExplanationPane?>
 <?import name.ulbricht.vco2.view.FitPane?>
 <?import name.ulbricht.vco2.view.KeyboardPane?>
 <?import name.ulbricht.vco2.view.LessonPane?>
@@ -48,6 +49,9 @@
                     <MenuItem text="%menu.sound.reset" onAction="#handleReset" />
                 </Menu>
                 <Menu text="%menu.view">
+                    <CheckMenuItem fx:id="explanationItem" text="%menu.view.explanation"
+                        onAction="#handleExplanation" />
+                    <SeparatorMenuItem />
                     <CheckMenuItem fx:id="fullScreenItem" text="%menu.view.fullScreen" accelerator="F11" />
                 </Menu>
                 <Menu text="%menu.help">
@@ -61,6 +65,7 @@
                 <Button text="‹" accessibleText="%action.previous" onAction="#handlePrevious" />
                 <Label fx:id="soundLabel" styleClass="sound-name" />
                 <Button text="›" accessibleText="%action.next" onAction="#handleNext" />
+                <ToggleButton fx:id="explanationButton" text="%action.explanation" onAction="#handleExplanation" />
                 <Button text="%action.saveAs" onAction="#handleSaveAs" />
                 <Button text="%action.unplugAll" onAction="#handleUnplugAll" />
                 <Label fx:id="statusLabel" minWidth="0" />
@@ -93,7 +98,10 @@
     </center>
 
     <right>
-        <LessonPane fx:id="lessonPane" />
+        <HBox>
+            <LessonPane fx:id="lessonPane" />
+            <ExplanationPane fx:id="explanationPane" />
+        </HBox>
     </right>
 
 </BorderPane>

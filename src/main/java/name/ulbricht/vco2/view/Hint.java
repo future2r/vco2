@@ -4,9 +4,9 @@ import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 
-import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.patch.Marks;
 
-/// Marks the controls and jacks that a step of the introduction is about.
+/// Marks the controls and jacks that the introduction or an explanation is about.
 final class Hint {
 
     private static final PseudoClass HINTED = PseudoClass.getPseudoClass("hinted");
@@ -14,35 +14,30 @@ final class Hint {
     private Hint() {
     }
 
-    /// Marks the controls and jacks of a step and takes the mark from all others.
+    /// Marks some controls and jacks and takes the mark from all others. Other nodes stay as they are.
     ///
     /// @param parent contains them
-    /// @param step   the step
-    static void show(final Parent parent, final LessonStep step) {
+    /// @param marks  what to mark
+    static void show(final Parent parent, final Marks marks) {
         for (final var child : parent.getChildrenUnmodifiable()) {
-            mark(child, isNeeded(child, step));
+            if (child instanceof PanelControl || child instanceof JackView) {
+                mark(child, isMarked(child, marks));
+            }
         }
     }
 
-    /// Finds out whether a step is about any of some controls and jacks.
+    /// Finds out whether any of some controls and jacks is to be marked.
     ///
     /// @param parent contains them
-    /// @param step   the step
-    /// @return `true` if [#show(Parent, LessonStep)] marks one of them
-    static boolean concerns(final Parent parent, final LessonStep step) {
-        return parent.getChildrenUnmodifiable().stream().anyMatch(child -> isNeeded(child, step));
+    /// @param marks  what to mark
+    /// @return `true` if [#show(Parent, Marks)] marks one of them
+    static boolean concerns(final Parent parent, final Marks marks) {
+        return parent.getChildrenUnmodifiable().stream().anyMatch(child -> isMarked(child, marks));
     }
 
-    private static boolean isNeeded(final Node node, final LessonStep step) {
-        return node instanceof final PanelControl control && step.controls().contains(control.getControl())
-                || node instanceof final JackView jack && step.jacks().contains(jack.getJack());
-    }
-
-    /// Takes all marks away.
-    ///
-    /// @param parent contains the controls and jacks
-    static void hide(final Parent parent) {
-        parent.getChildrenUnmodifiable().forEach(child -> mark(child, false));
+    private static boolean isMarked(final Node node, final Marks marks) {
+        return node instanceof final PanelControl control && marks.controls().contains(control.getControl())
+                || node instanceof final JackView jack && marks.jacks().contains(jack.getJack());
     }
 
     /// Marks a node or takes its mark away.

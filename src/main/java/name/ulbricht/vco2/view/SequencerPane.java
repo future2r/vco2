@@ -2,6 +2,7 @@ package name.ulbricht.vco2.view;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javafx.animation.AnimationTimer;
 import javafx.css.PseudoClass;
@@ -70,14 +71,14 @@ public final class SequencerPane extends Pane {
             bindText(this.noteLabels.get(step), Control.step(step));
         }
         this.startButton.selectedProperty().subscribe(newViewModel::setSequencerRunning);
-        newViewModel.lessons().stepProperty().subscribe(step ->
-                step.ifPresentOrElse(this::showHints, () -> Hint.hide(this)));
+        newViewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));
+        newViewModel.lessons().stepProperty().subscribe(this::prepare);
     }
 
-    private void showHints(final LessonStep step) {
-        Hint.show(this, step);
-        Hint.mark(this.startButton, step.isSequenced());
-        if (!step.isSequenced()) {
+    private void prepare(final Optional<LessonStep> step) {
+        final var sequenced = step.filter(LessonStep::isSequenced).isPresent();
+        Hint.mark(this.startButton, sequenced);
+        if (step.isPresent() && !sequenced) {
             // it would keep the keys from sounding
             this.startButton.setSelected(false);
         }

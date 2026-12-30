@@ -15,7 +15,6 @@ public final class EffectsPane extends Pane {
     /// @param viewModel the state of the window
     void connect(final MainViewModel viewModel) {
         PanelControls.connect(this, viewModel);
-        viewModel.lessons().stepProperty().subscribe(step ->
-                step.ifPresentOrElse(shown -> Hint.show(this, shown), () -> Hint.hide(this)));
+        viewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));
     }
 }

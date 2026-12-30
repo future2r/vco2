@@ -17,6 +17,9 @@ import javafx.scene.input.KeyEvent;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.library.Point;
+import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Marks;
 
 /// Connects the main view with its view model.
 public final class MainViewController {
@@ -25,6 +28,8 @@ public final class MainViewController {
     private Parent rootPane;
     @FXML
     private Menu recentMenu;
+    @FXML
+    private CheckMenuItem explanationItem;
     @FXML
     private CheckMenuItem fullScreenItem;
     @FXML
@@ -55,6 +60,10 @@ public final class MainViewController {
     private LibraryPane libraryPane;
     @FXML
     private LessonPane lessonPane;
+    @FXML
+    private ToggleButton explanationButton;
+    @FXML
+    private ExplanationPane explanationPane;
 
     private final MainViewModel viewModel;
 
@@ -78,6 +87,15 @@ public final class MainViewController {
         this.effectsPane.connect(this.viewModel);
         this.lessonPane.connect(this.viewModel.lessons());
         this.viewModel.lessons().stepProperty().subscribe(step -> step.ifPresent(this::showTab));
+        final var explanation = this.viewModel.explanation();
+        this.explanationPane.connect(explanation);
+        this.explanationButton.disableProperty().bind(explanation.availableProperty().not());
+        this.explanationItem.disableProperty().bind(this.explanationButton.disableProperty());
+        explanation.pointProperty().subscribe(point -> {
+            this.explanationButton.setSelected(point.isPresent());
+            this.explanationItem.setSelected(point.isPresent());
+            point.ifPresent(this::showTab);
+        });
         this.scopeView.setBuffer(this.viewModel.scope());
         this.statusLabel.textProperty().bind(this.viewModel.statusProperty());
         this.soundLabel.textProperty().bind(this.viewModel.sounds().nameProperty());
@@ -110,11 +128,20 @@ public final class MainViewController {
 
     /// Opens the tab that a step of the introduction needs.
     private void showTab(final LessonStep step) {
+        showTab(step.marks(), step.isSequenced());
+    }
+
+    /// Opens the tab with the controls of a point, or else the one that plays the sound.
+    private void showTab(final Point point) {
+        showTab(point.marks(), point.sound().play() == Sound.Play.SEQUENCER);
+    }
+
+    private void showTab(final Marks marks, final boolean sequenced) {
         final Tab tab;
-        if (step.isSequenced()) {
-            tab = this.sequencerTab;
+        if (Hint.concerns(this.effectsPane, marks)) {
+            tab = this.effectsTab;
         } else {
-            tab = Hint.concerns(this.effectsPane, step) ? this.effectsTab : this.keyboardTab;
+            tab = sequenced ? this.sequencerTab : this.keyboardTab;
         }
         this.drawer.getSelectionModel().select(tab);
     }
@@ -156,6 +183,16 @@ public final class MainViewController {
     @FXML
     private void handleLibrary() {
         this.libraryButton.setSelected(!this.libraryButton.isSelected());
+    }
+
+    @FXML
+    private void handleExplanation() {
+        final var explanation = this.viewModel.explanation();
+        if (explanation.pointProperty().get().isPresent()) {
+            explanation.close();
+        } else {
+            explanation.open();
+        }
     }
 
     @FXML

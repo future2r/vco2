@@ -197,6 +197,92 @@ class MainViewTest {
         }
     }
 
+    /// Every point marks its controls and jacks and opens the tab they are on.
+    @Test
+    void theExplanationShowsWhatItIsAbout() throws Exception {
+        final var loader = Fx.call(() -> MainView.load(new Engine()));
+        final var viewModel = loader.<MainViewController>getController().getViewModel();
+        final var stage = Fx.call(() -> {
+            final var newStage = new Stage();
+            newStage.setScene(show(loader.getRoot()));
+            newStage.show();
+            return newStage;
+        });
+        try {
+            final var root = stage.getScene().getRoot();
+            final var pane = root.lookup(".explanation");
+            final var button = root.lookupAll(".toggle-button").stream().map(ToggleButton.class::cast)
+                    .filter(toggle -> toggle.getText().equals(Messages.format("action.explanation"))).findFirst()
+                    .orElseThrow();
+            Fx.run(viewModel.lessons()::open);
+            assertTrue(button.isDisabled());
+            for (final var sound : Sound.values()) {
+                Fx.run(() -> viewModel.sounds().load(sound));
+                assertFalse(button.isDisabled(), sound.toString());
+                if (!button.isSelected()) {
+                    Fx.run(button::fire);
+                }
+                assertTrue(pane.isVisible(), sound.toString());
+                for (final var point : sound.points()) {
+                    waitForPulses(stage.getScene());
+                    Fx.run(() -> ((ToggleButton) pane.lookupAll(".toggle-button").stream()
+                            .filter(node -> ((ToggleButton) node).getText().endsWith(point.title())).findFirst()
+                            .orElseThrow()).fire());
+                    waitForPulses(stage.getScene());
+                    Fx.call(() -> {
+                        assertEquals(1, pane.lookupAll(".toggle-button").stream()
+                                .filter(node -> ((ToggleButton) node).isSelected()).count());
+                        assertEquals(point.marks().controls().size() + point.marks().jacks().size(), hinted(root),
+                                point.toString());
+                        final var drawer = (TabPane) root.lookup(".drawer");
+                        final var shown = drawer.getSelectionModel().getSelectedItem();
+                        assertTrue(drawer.getTabs().stream().filter(tab -> tab != shown)
+                                .allMatch(tab -> hinted((Parent) tab.getContent()) == 0), point.toString());
+                        if (point.index() == 0) {
+                            write(stage.getScene(), "explanation-" + sound);
+                        }
+                        return null;
+                    });
+                }
+            }
+            Fx.run(() -> viewModel.sounds().load(Sound.POPCORN));
+            Fx.run(button::fire);
+            assertFalse(pane.isVisible());
+            assertEquals(0, hinted(root));
+        } finally {
+            Fx.run(stage::hide);
+        }
+    }
+
+    /// The button and the menu item do the same and agree.
+    @Test
+    void theExplanationIsInTheMenu() throws Exception {
+        Fx.call(() -> {
+            final var loader = MainView.load(new Engine());
+            final var root = show(loader.getRoot()).getRoot();
+            final var viewModel = loader.<MainViewController>getController().getViewModel();
+            final var pane = root.lookup(".explanation");
+            final var item = checkItem(root, "menu.view.explanation");
+            final var button = root.lookupAll(".toggle-button").stream().map(ToggleButton.class::cast)
+                    .filter(toggle -> toggle.getText().equals(Messages.format("action.explanation"))).findFirst()
+                    .orElseThrow();
+            viewModel.lessons().open();
+            assertTrue(item.isDisable());
+            viewModel.sounds().load(Sound.POPCORN);
+            assertFalse(item.isDisable());
+
+            item.fire();
+            assertTrue(pane.isVisible() && button.isSelected() && item.isSelected());
+            button.fire();
+            assertFalse(pane.isVisible() || button.isSelected() || item.isSelected());
+            button.fire();
+            assertTrue(pane.isVisible() && button.isSelected() && item.isSelected());
+            item.fire();
+            assertFalse(pane.isVisible() || button.isSelected() || item.isSelected());
+            return null;
+        });
+    }
+
     /// Every step marks all of its controls and jacks and explains them beside the panel.
     @Test
     void theIntroductionLeadsThroughAllSteps() throws Exception {
@@ -292,6 +378,12 @@ class MainViewTest {
         return root.lookupAll(".panel").stream()
                 .flatMap(panel -> ((Parent) panel).getChildrenUnmodifiable().stream())
                 .filter(node -> node.getPseudoClassStates().contains(hinted)).count();
+    }
+
+    private static CheckMenuItem checkItem(final Parent root, final String key) {
+        return ((MenuBar) root.lookup(".menu-bar")).getMenus().stream().flatMap(menu -> menu.getItems().stream())
+                .filter(CheckMenuItem.class::isInstance).map(CheckMenuItem.class::cast)
+                .filter(item -> item.getText().equals(Messages.format(key))).findFirst().orElseThrow();
     }
 
     private static Button button(final Node parent, final String text) {
@@ -427,9 +519,7 @@ class MainViewTest {
     /// The window and the menu item agree.
     private static void assertFullScreen(final boolean expected, final Stage stage) throws Exception {
         Fx.run(() -> {
-            final var item = ((MenuBar) stage.getScene().getRoot().lookup(".menu-bar")).getMenus().stream()
-                    .flatMap(menu -> menu.getItems().stream()).filter(CheckMenuItem.class::isInstance)
-                    .map(CheckMenuItem.class::cast).findFirst().orElseThrow();
+            final var item = checkItem(stage.getScene().getRoot(), "menu.view.fullScreen");
             assertEquals(expected, stage.isFullScreen());
             assertEquals(expected, item.isSelected());
         });

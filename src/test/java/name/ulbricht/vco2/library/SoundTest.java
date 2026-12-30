@@ -7,11 +7,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import name.ulbricht.vco2.dsp.Signal;
 import name.ulbricht.vco2.engine.Player;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Marks;
+import name.ulbricht.vco2.patch.Patch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -40,6 +44,64 @@ class SoundTest {
         assertFalse(sound.title().isBlank());
         assertFalse(sound.description().isBlank());
         assertFalse(sound.source().isBlank());
+    }
+
+    /// An explanation is about what the sound sets, not about what is always there.
+    @ParameterizedTest
+    @EnumSource
+    void theExplanationFitsTheSound(final Sound sound) {
+        final var patch = sound.load();
+        assertFalse(sound.points().isEmpty());
+        for (final var point : sound.points()) {
+            assertFalse(point.title().isBlank());
+            assertFalse(point.explanation().isBlank());
+            assertNotEquals(Marks.NONE, point.marks());
+            for (final var control : point.marks().controls()) {
+                assertNotEquals(control.initial(), patch.get(control), point.title() + ": " + control);
+            }
+            for (final var jack : point.marks().jacks()) {
+                assertTrue(patch.cables().containsKey(jack) || patch.cables().containsValue(jack),
+                        point.title() + ": " + jack);
+            }
+        }
+    }
+
+    /// Without what a point of the explanation is about, the sound is a different one.
+    @ParameterizedTest
+    @EnumSource
+    void theExplainedSettingsAreHeard(final Sound sound) {
+        final var patch = sound.load();
+        final var original = playTwoKeys(sound, patch);
+        for (final var point : sound.points()) {
+            final var changed = playTwoKeys(sound, without(patch, point.marks()));
+            final var difference = IntStream.range(0, original.samples().length)
+                    .mapToDouble(index -> original.samples()[index] - changed.samples()[index]).toArray();
+            final var ratio = new Signal(original.sampleRate(), difference).rms() / original.rms();
+            assertTrue(ratio > 0.05, sound + ", " + point.title() + ": " + ratio);
+        }
+    }
+
+    private static Signal playTwoKeys(final Sound sound, final Patch patch) {
+        final var player = new Player(patch);
+        player.engine().setSequencerRunning(sound.play() == Sound.Play.SEQUENCER);
+        player.engine().press(A3);
+        player.play(0.5);
+        player.engine().release(A3);
+        player.engine().press(A3 + 7);
+        return player.play(1.5);
+    }
+
+    private static Patch without(final Patch patch, final Marks marks) {
+        var changed = patch;
+        for (final var control : marks.controls()) {
+            changed = changed.with(control, control.initial());
+        }
+        for (final var cable : patch.cables().entrySet()) {
+            if (marks.jacks().contains(cable.getKey()) || marks.jacks().contains(cable.getValue())) {
+                changed = changed.withoutCable(cable.getKey());
+            }
+        }
+        return changed;
     }
 
     /// Melodies are played on the keys: the sounds have to be in tune. The springs of the reverb would add a pitch of

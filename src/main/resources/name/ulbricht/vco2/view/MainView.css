@@ -378,7 +378,8 @@
     -fx-vgap: 0.5em;
 }
 
-.library-filters > .toggle-button:selected {
+.top-bar > .toggle-button:selected, .library-filters > .toggle-button:selected,
+.point > .toggle-button:selected {
     -fx-base: -fx-accent;
 }
 
@@ -424,7 +425,7 @@
     -fx-font-size: 0.9em;
 }
 
-.lesson {
+.lesson, .explanation {
     -fx-pref-width: 340;
     -fx-padding: 1em;
     -fx-spacing: 0.8em;
@@ -452,6 +453,21 @@
     -fx-font-weight: bold;
     -fx-text-fill: -vco2-accent;
     -fx-padding: 0.5em 0 0 0;
+}
+
+.point {
+    -fx-spacing: 0.4em;
+    -fx-padding: 0 0 0.6em 0;
+}
+
+.point > .toggle-button {
+    -fx-alignment: center-left;
+    -fx-font-weight: bold;
+}
+
+.explanation-note {
+    -fx-wrap-text: true;
+    -fx-font-size: 0.9em;
 }
 
 .readout {

@@ -14,8 +14,11 @@ import javafx.beans.property.SimpleDoubleProperty;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.engine.ScopeBuffer;
+import name.ulbricht.vco2.lesson.LessonStep;
+import name.ulbricht.vco2.library.Point;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
+import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Patch;
 
 /// The state of the main window and its commands. It passes every change on to the engine and needs no running JavaFX.
@@ -35,6 +38,8 @@ public final class MainViewModel {
 
     private final SoundViewModel sounds;
     private final LessonViewModel lessons;
+    private final ExplanationViewModel explanation;
+    private final ReadOnlyObjectWrapper<Marks> marks = new ReadOnlyObjectWrapper<>(this, "marks", Marks.NONE);
 
     /// Creates the state of a new window with the first sound of the library.
     ///
@@ -49,6 +54,14 @@ public final class MainViewModel {
         }
         this.sounds = new SoundViewModel(this, dialogs);
         this.lessons = new LessonViewModel(this.sounds);
+        this.explanation = new ExplanationViewModel(this.sounds, this.lessons);
+        this.lessons.stepProperty().subscribe(this::mark);
+        this.explanation.pointProperty().subscribe(this::mark);
+    }
+
+    private void mark() {
+        this.marks.set(this.lessons.stepProperty().get().map(LessonStep::marks)
+                .or(() -> this.explanation.pointProperty().get().map(Point::marks)).orElse(Marks.NONE));
     }
 
     private void move(final Control control, final double position) {
@@ -113,6 +126,18 @@ public final class MainViewModel {
     /// {@return the introduction}
     public LessonViewModel lessons() {
         return this.lessons;
+    }
+
+    /// {@return the explanation of the loaded sound}
+    public ExplanationViewModel explanation() {
+        return this.explanation;
+    }
+
+    /// Returns what the introduction or the explanation is about at the moment.
+    ///
+    /// @return the property, never `null`
+    public ReadOnlyObjectProperty<Marks> marksProperty() {
+        return this.marks.getReadOnlyProperty();
     }
 
     /// Sets all controls and cables.

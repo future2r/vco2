@@ -19,6 +19,7 @@ public final class KeyboardPane extends Pane {
     /// @param viewModel the state of the window
     void connect(final MainViewModel viewModel) {
         PanelControls.connect(this, viewModel);
+        viewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));
         this.keyboardView.setOnPress(viewModel::press);
         this.keyboardView.setOnRelease(viewModel::release);
     }

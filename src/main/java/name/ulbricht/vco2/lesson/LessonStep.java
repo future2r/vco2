@@ -6,6 +6,7 @@ import java.util.Set;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
+import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Patch;
 
 /// A step of a lesson: it explains something and lets the user try it out.
@@ -36,6 +37,11 @@ public record LessonStep(Lesson lesson, int index) {
     /// {@return the jacks to use}
     public Set<Jack> jacks() {
         return this.lesson.exercise(this.index).jacks();
+    }
+
+    /// {@return the controls and jacks to mark}
+    public Marks marks() {
+        return new Marks(controls(), jacks());
     }
 
     /// {@return whether the sequencer plays, instead of the keyboard}

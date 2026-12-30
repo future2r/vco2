@@ -2,9 +2,15 @@ package name.ulbricht.vco2.library;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Jack;
+import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Patch;
 import name.ulbricht.vco2.patch.PatchFormat;
 import name.ulbricht.vco2.patch.PatchFormatException;
@@ -15,91 +21,212 @@ import name.ulbricht.vco2.patch.PatchFormatException;
 public enum Sound {
 
     /// The melody of "Oxygène 4".
-    OXYGENE_LEAD(Group.JARRE, Play.KEYS),
+    OXYGENE_LEAD(Group.JARRE, Play.KEYS,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCO1_FM_VCO2, Control.VCO3_FM_VCO2),
+            turned(Control.KEYBOARD_PORTAMENTO),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// The waves of "Oxygène 6".
-    OXYGENE_WAVES(Group.JARRE, Play.KEYS),
+    OXYGENE_WAVES(Group.JARRE, Play.KEYS,
+            turned(Control.VCF_NOISE, Control.NOISE_LEVEL, Control.NOISE_COLOR),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2),
+            turned(Control.AR_ATTACK, Control.AR_RELEASE),
+            turned(Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// The strings that lie under the whole of "Oxygène".
-    OXYGENE_STRINGS(Group.JARRE, Play.KEYS),
+    OXYGENE_STRINGS(Group.JARRE, Play.KEYS,
+            turned(Control.STRINGS_ON, Control.MIXER_VCA),
+            turned(Control.STRINGS_ATTACK, Control.STRINGS_RELEASE),
+            turned(Control.STRINGS_ENSEMBLE, Control.PHASER_ON, Control.PHASER_RATE),
+            turned(Control.ECHO_ON, Control.ECHO_TIME)),
 
     /// A sequence in the manner of "Equinoxe".
-    EQUINOXE_SEQUENCE(Group.JARRE, Play.SEQUENCER),
+    EQUINOXE_SEQUENCE(Group.JARRE, Play.SEQUENCER,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
+            turned(Control.VCF_RESONANCE),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT)),
 
     /// The strings of "Equinoxe 1".
-    EQUINOXE_STRINGS(Group.JARRE, Play.KEYS),
+    EQUINOXE_STRINGS(Group.JARRE, Play.KEYS,
+            turned(Control.STRINGS_ON, Control.MIXER_VCA),
+            turned(Control.STRINGS_4, Control.STRINGS_16),
+            turned(Control.STRINGS_ENSEMBLE, Control.PHASER_ON, Control.PHASER_RATE),
+            turned(Control.STRINGS_ATTACK, Control.STRINGS_RELEASE)),
 
     /// Rain and falling drops.
-    EQUINOXE_RAIN(Group.JARRE, Play.ITSELF),
+    EQUINOXE_RAIN(Group.JARRE, Play.ITSELF,
+            turned(Control.VCF_NOISE, Control.NOISE_LEVEL, Control.VCF_RESONANCE),
+            new Marks(Set.of(Control.VCF_FM_ADSR, Control.HOLD_LEVEL), Set.of(Jack.HOLD, Jack.VCF_FM_IN_1)),
+            new Marks(Set.of(Control.GATE_KEYBOARD, Control.HOLD_RATE), Set.of(Jack.GATE_IN)),
+            new Marks(Set.of(Control.MIXER_VCF), Set.of(Jack.NOISE, Jack.MIXER_IN_1))),
 
     /// The short tone of "Popcorn".
-    POPCORN(Group.FAMOUS, Play.KEYS),
+    POPCORN(Group.FAMOUS, Play.KEYS,
+            turned(Control.VCF_VCO1),
+            turned(Control.VCF_RESONANCE, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
+            new Marks(Set.of(Control.ADSR_SUSTAIN), Set.of(Jack.ADSR, Jack.VCA_LINEAR_IN))),
 
     /// A fast sequence in the manner of "On the Run".
-    ON_THE_RUN(Group.FAMOUS, Play.SEQUENCER),
+    ON_THE_RUN(Group.FAMOUS, Play.SEQUENCER,
+            turned(Control.TEMPO),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2),
+            turned(Control.VCF_RESONANCE),
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE)),
 
     /// A pulsing sequence through the phaser.
-    PULSTAR(Group.FAMOUS, Play.SEQUENCER),
+    PULSTAR(Group.FAMOUS, Play.SEQUENCER,
+            turned(Control.VCO1_FREQUENCY, Control.VCO3_FREQUENCY, Control.VCF_VCO1, Control.VCF_VCO3),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.VCF_RESONANCE),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT)),
 
     /// A cutting, gliding melody.
-    SUPERNATURE(Group.FAMOUS, Play.KEYS),
+    SUPERNATURE(Group.FAMOUS, Play.KEYS,
+            plugged(Jack.VCO1_SAWTOOTH, Jack.VCF_IN_2),
+            turned(Control.VCF_RESONANCE, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
+            turned(Control.KEYBOARD_PORTAMENTO),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCO1_FM_VCO2, Control.VCO3_FM_VCO2),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT)),
 
     /// A singing melody over strings.
-    MAGIC_FLY(Group.FAMOUS, Play.KEYS),
+    MAGIC_FLY(Group.FAMOUS, Play.KEYS,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCO1_FM_VCO2, Control.VCO3_FM_VCO2),
+            turned(Control.KEYBOARD_PORTAMENTO),
+            turned(Control.STRINGS_ON, Control.STRINGS_8, Control.STRINGS_4, Control.STRINGS_16),
+            turned(Control.ECHO_ON, Control.ECHO_REPEAT, Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// A bass that the echo doubles.
-    I_FEEL_LOVE(Group.FAMOUS, Play.SEQUENCER),
+    I_FEEL_LOVE(Group.FAMOUS, Play.SEQUENCER,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
+            turned(Control.ADSR_SUSTAIN, Control.AR_RELEASE),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_MIX)),
 
     /// A galloping bass.
-    CHASE(Group.FAMOUS, Play.SEQUENCER),
+    CHASE(Group.FAMOUS, Play.SEQUENCER,
+            turned(Control.GATE_2, Control.GATE_6, Control.GATE_10, Control.GATE_14),
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_SUSTAIN),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2)),
 
     /// A short, crisp melody.
-    AXEL_F(Group.FAMOUS, Play.KEYS),
+    AXEL_F(Group.FAMOUS, Play.KEYS,
+            plugged(Jack.VCO1_SAWTOOTH, Jack.VCF_IN_2),
+            turned(Control.VCO3_FINE),
+            turned(Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
+            turned(Control.AR_RELEASE, Control.ECHO_MIX, Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// A calm, rolling bass under strings.
-    CROCKETTS_THEME(Group.FAMOUS, Play.SEQUENCER),
+    CROCKETTS_THEME(Group.FAMOUS, Play.SEQUENCER,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
+            turned(Control.TEMPO),
+            turned(Control.STRINGS_ON, Control.STRINGS_ATTACK, Control.STRINGS_RELEASE, Control.STRINGS_ENSEMBLE)),
 
     /// A sequence whose filter opens slowly, over low strings.
-    STRANGER_THINGS(Group.FAMOUS, Play.SEQUENCER),
+    STRANGER_THINGS(Group.FAMOUS, Play.SEQUENCER,
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2),
+            new Marks(Set.of(Control.VCO3_FREQUENCY), Set.of(Jack.VCO1_SAWTOOTH, Jack.VCF_IN_2)),
+            turned(Control.TEMPO, Control.AR_RELEASE),
+            turned(Control.STRINGS_ON, Control.STRINGS_16, Control.STRINGS_4),
+            turned(Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// Random signals from space.
-    SPACE_SIGNALS(Group.EFFECTS, Play.ITSELF),
+    SPACE_SIGNALS(Group.EFFECTS, Play.ITSELF,
+            turned(Control.VCO1_FM_HOLD, Control.VCO2_FM_HOLD, Control.HOLD_RATE),
+            new Marks(Set.of(Control.VCF_FM_ADSR, Control.VCF_RESONANCE), Set.of(Jack.HOLD, Jack.VCF_FM_IN_1)),
+            turned(Control.RING_VCO1, Control.RING_VCO2, Control.VCF_RING),
+            turned(Control.GATE_KEYBOARD),
+            turned(Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// A whistling wind.
-    WIND(Group.EFFECTS, Play.KEYS),
+    WIND(Group.EFFECTS, Play.KEYS,
+            turned(Control.VCF_NOISE, Control.NOISE_LEVEL, Control.VCF_RESONANCE),
+            new Marks(Set.of(Control.PROCESSOR_LAG, Control.HOLD_RATE), Set.of(Jack.HOLD, Jack.PROCESSOR_IN_7)),
+            new Marks(Set.of(Control.VCF_FM_ADSR), Set.of(Jack.LAG, Jack.VCF_FM_IN_1)),
+            turned(Control.AR_ATTACK, Control.AR_RELEASE)),
 
     /// A siren that rises and falls.
-    SIREN(Group.EFFECTS, Play.ITSELF),
+    SIREN(Group.EFFECTS, Play.ITSELF,
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCO1_FM_VCO2),
+            turned(Control.VCF_VCO1, Control.VCF_FREQUENCY),
+            turned(Control.VCA_GAIN),
+            turned(Control.ECHO_ON, Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// A tone that climbs in steps.
-    STAIRCASE(Group.PATCHED, Play.ITSELF),
+    STAIRCASE(Group.PATCHED, Play.ITSELF,
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY),
+            new Marks(Set.of(Control.HOLD_RATE), Set.of(Jack.VCO2_SAWTOOTH, Jack.HOLD_IN)),
+            turned(Control.VCO1_FM_HOLD),
+            turned(Control.GATE_KEYBOARD)),
 
     /// A tone that alternates with its fifth.
-    TRILL(Group.PATCHED, Play.KEYS),
+    TRILL(Group.PATCHED, Play.KEYS,
+            plugged(Jack.SWITCH, Jack.VCO1_FM_IN_1),
+            new Marks(Set.of(Control.PROCESSOR_3), Set.of(Jack.INVERTER_2, Jack.SWITCH_IN_A)),
+            turned(Control.VCO1_FM_HOLD),
+            turned(Control.HOLD_RATE)),
 
     /// A tone as if played backwards.
-    REVERSED(Group.PATCHED, Play.KEYS),
+    REVERSED(Group.PATCHED, Play.KEYS,
+            turned(Control.AR_ATTACK, Control.AR_RELEASE),
+            plugged(Jack.ADSR, Jack.PROCESSOR_IN_5),
+            new Marks(Set.of(Control.VCF_FM_ADSR, Control.ADSR_DECAY), Set.of(Jack.INVERTER_2, Jack.VCF_FM_IN_1)),
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE)),
 
     /// A pad whose pulse gets wider and narrower.
-    PULSATING(Group.PATCHED, Play.KEYS),
+    PULSATING(Group.PATCHED, Play.KEYS,
+            turned(Control.VCO1_LOW, Control.VCO1_FREQUENCY),
+            new Marks(Set.of(Control.PROCESSOR_LAG), Set.of(Jack.VCO1_SQUARE, Jack.PROCESSOR_IN_7)),
+            new Marks(Set.of(Control.VCO2_PWM, Control.VCF_VCO2), Set.of(Jack.LAG, Jack.VCO2_PWM_IN)),
+            turned(Control.VCF_VCO3, Control.VCO3_FREQUENCY),
+            turned(Control.AR_ATTACK, Control.AR_RELEASE, Control.REVERB_LEFT, Control.REVERB_RIGHT)),
 
     /// A rotor.
-    HELICOPTER(Group.PATCHED, Play.ITSELF),
+    HELICOPTER(Group.PATCHED, Play.ITSELF,
+            turned(Control.VCF_NOISE, Control.NOISE_LEVEL, Control.NOISE_COLOR),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY),
+            plugged(Jack.VCO2_SAWTOOTH, Jack.PROCESSOR_IN_5),
+            plugged(Jack.INVERTER_2, Jack.VCF_FM_IN_1, Jack.VCA_LINEAR_IN),
+            turned(Control.MIXER_VCF)),
 
     /// One oscillator, filter and envelope, to build a sound from.
-    BASIC(Group.BASICS, Play.KEYS),
+    BASIC(Group.BASICS, Play.KEYS,
+            turned(Control.VCF_VCO3),
+            turned(Control.VCF_FM_ADSR),
+            turned(Control.VCA_VCF, Control.VCA_AR, Control.MIXER_VCA)),
 
     /// A short bass for the sequencer.
-    SEQUENCER_BASS(Group.BASICS, Play.SEQUENCER),
+    SEQUENCER_BASS(Group.BASICS, Play.SEQUENCER,
+            turned(Control.VCO1_FREQUENCY, Control.VCO3_FREQUENCY, Control.VCF_VCO1, Control.VCF_VCO3),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
+            turned(Control.AR_RELEASE, Control.REVERB_LEFT, Control.REVERB_RIGHT),
+            turned(Control.GATE_2, Control.GATE_5, Control.GATE_8, Control.GATE_10, Control.GATE_14)),
 
     /// A soft melody that glides from note to note.
-    SINGING_LEAD(Group.BASICS, Play.KEYS),
+    SINGING_LEAD(Group.BASICS, Play.KEYS,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCF_FREQUENCY),
+            turned(Control.KEYBOARD_PORTAMENTO),
+            turned(Control.ADSR_ATTACK, Control.AR_ATTACK, Control.AR_RELEASE),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCO1_FM_VCO2, Control.VCO3_FM_VCO2),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_MIX)),
 
     /// A bell made by the ring modulator.
-    METAL_BELL(Group.BASICS, Play.KEYS),
+    METAL_BELL(Group.BASICS, Play.KEYS,
+            turned(Control.RING_VCO1, Control.RING_VCO2, Control.VCF_RING),
+            turned(Control.VCO1_FREQUENCY, Control.VCO2_FREQUENCY),
+            turned(Control.ADSR_ATTACK, Control.ADSR_DECAY, Control.ADSR_SUSTAIN, Control.ADSR_RELEASE),
+            plugged(Jack.ADSR, Jack.VCA_LINEAR_IN)),
 
     /// A drum with a falling pitch.
-    SYNTHETIC_DRUM(Group.BASICS, Play.KEYS);
+    SYNTHETIC_DRUM(Group.BASICS, Play.KEYS,
+            new Marks(Set.of(Control.VCF_VCO2), Set.of(Jack.VCO2_SINE, Jack.VCF_IN_3)),
+            turned(Control.VCO2_FM_ADSR, Control.ADSR_DECAY),
+            new Marks(Set.of(Control.ADSR_SUSTAIN), Set.of(Jack.ADSR, Jack.VCA_LINEAR_IN)));
 
     /// What the sounds belong to. The sounds of a group follow each other.
     public enum Group {
@@ -145,10 +272,20 @@ public enum Sound {
 
     private final Group group;
     private final Play play;
+    private final List<Marks> explained;
 
-    Sound(final Group group, final Play play) {
+    Sound(final Group group, final Play play, final Marks... explained) {
         this.group = group;
         this.play = play;
+        this.explained = List.of(explained);
+    }
+
+    private static Marks turned(final Control... controls) {
+        return new Marks(Set.of(controls), Set.of());
+    }
+
+    private static Marks plugged(final Jack... jacks) {
+        return new Marks(Set.of(), Set.of(jacks));
     }
 
     /// {@return what the sound belongs to}
@@ -174,6 +311,12 @@ public enum Sound {
     /// {@return what is known about the original, in the language of the user}
     public String source() {
         return text("source");
+    }
+
+    /// {@return the explanation how the sound is made}
+    public List<Point> points() {
+        return IntStream.range(0, this.explained.size())
+                .mapToObj(index -> new Point(this, index, this.explained.get(index))).toList();
     }
 
     private String text(final String kind) {

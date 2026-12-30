@@ -205,6 +205,39 @@ class SoundViewModelTest {
         assertEquals(Sound.PULSTAR.piece(), this.main.getPiece());
     }
 
+    /// It does not matter whether a sound is loaded before or after the start.
+    @Test
+    void whileTheSequencersRunEverySoundPlays() {
+        this.main.runningProperty().set(true);
+        for (final var sound : Sound.values()) {
+            this.sounds.load(sound);
+            final var piece = this.main.getPiece();
+            assertTrue(piece.get(0, Control.RHYTHM_ON) > 0.5 || piece.devices().stream().anyMatch(device ->
+                    device.isOn() && (device.patch().get(Control.DEVICE_SEQUENCED) > 0.5
+                            || !device.held().isEmpty())), sound.title());
+            assertFalse(this.sounds.dirtyProperty().get(), sound.title());
+        }
+        this.sounds.reset();
+        assertEquals(1, this.main.getPatch().get(Control.DEVICE_SEQUENCED));
+        assertEquals(0, this.dialogs.questions());
+    }
+
+    /// An accompaniment that runs leaves the keys to the new sound.
+    @Test
+    void aSoundBesideARunningOneKeepsItsKeys() {
+        this.sounds.load(Sound.CHASE);
+        this.main.runningProperty().set(true);
+        this.main.chooseDevice(3);
+        this.sounds.load(Sound.OXYGENE_LEAD);
+        assertEquals(0, this.main.getPatch().get(Control.DEVICE_SEQUENCED));
+    }
+
+    @Test
+    void withoutTheStartTheKeysPlay() {
+        this.sounds.load(Sound.OXYGENE_LEAD);
+        assertEquals(0, this.main.getPatch().get(Control.DEVICE_SEQUENCED));
+    }
+
     /// Loading one sound after the other asks nothing.
     @Test
     void theLibraryIsTriedOutWithoutQuestions() {

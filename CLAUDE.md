@@ -40,6 +40,8 @@ ask instead of guessing.
 - Tests need neither a display nor an audio device: JavaFX runs headless (`test.jvm.options`).
 - UI without a window: `mvnw test -Dtest=MainViewTest -Dscreenshot=docs/screenshot.png` renders the picture of the
   README; render it again after a visible change.
+- The 3D landscape cannot be drawn headless in software. `LandscapePaneTest` draws pictures of it without a window if
+  `-Dlandscape=target` is set and `test.jvm.options` is given with `-Dprism.order=d3d` instead of `sw`.
 - Sounds without a loudspeaker: tests measure what the engine renders (`Player`, `Signal`).
   `mvnw test -Dtest=SamplesTest -Dsamples=target/samples` records every sound of the library as WAV, with a picture of
   its spectrum; look at them after a change to the sound.

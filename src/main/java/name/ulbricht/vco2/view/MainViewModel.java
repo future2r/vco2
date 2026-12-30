@@ -379,17 +379,31 @@ public final class MainViewModel {
     }
 
     private void run(final boolean isRunning) {
-        if (isRunning && isIdle()) {
-            // starting must be heard: this is no change the user has to save
-            IntStream.concat(IntStream.of(getDevice()), IntStream.range(0, Piece.DEVICES))
-                    .filter(number -> this.piece.get().device(number).isOn()).findFirst().ifPresent(number ->
-                            this.sounds.keepClean(() -> positionProperty(number, Control.DEVICE_SEQUENCED).set(1)));
+        if (isRunning) {
+            wake();
         }
         this.engine.setRunning(isRunning);
         this.keys.playChords(isRunning);
     }
 
-    /// Finds out whether nothing would be heard after the start.
+    /// Follows a sound that was loaded: while the sequencers run, it plays as if they were started after it.
+    void playLoaded() {
+        if (this.running.get()) {
+            wake();
+        }
+    }
+
+    /// Lets a sequencer play if nothing would be heard otherwise.
+    private void wake() {
+        if (isIdle()) {
+            // this is no change the user has to save
+            IntStream.concat(IntStream.of(getDevice()), IntStream.range(0, Piece.DEVICES))
+                    .filter(number -> this.piece.get().device(number).isOn()).findFirst().ifPresent(number ->
+                            this.sounds.keepClean(() -> positionProperty(number, Control.DEVICE_SEQUENCED).set(1)));
+        }
+    }
+
+    /// Finds out whether nothing would be heard while the sequencers run.
     private boolean isIdle() {
         final var current = this.piece.get();
         return current.get(0, Control.RHYTHM_ON) < 0.5 && IntStream.range(0, Piece.DEVICES).noneMatch(number ->

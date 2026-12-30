@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javafx.animation.AnimationTimer;
+import javafx.application.ConditionalFeature;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
@@ -28,6 +29,7 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
@@ -114,12 +116,21 @@ public final class MainViewController {
     @FXML
     private ExplanationPane explanationPane;
 
+    @FXML
+    private CheckMenuItem landscapeItem;
+
     /// Below this width, the bar with the devices leaves out what is not necessary.
     private static final double NARROW = 1200;
 
     private static final boolean MAC = System.getProperty("os.name", "").startsWith("Mac");
 
     private final MainViewModel viewModel;
+
+    /// The window with the landscape, once it was opened.
+    private Optional<LandscapeWindow> landscape = Optional.empty();
+
+    /// Whether the key of the landscape is held. It would open and close the window with every repetition.
+    private boolean landscapeKeyDown;
 
     private final AnimationTimer clock = new AnimationTimer() {
         @Override
@@ -183,9 +194,35 @@ public final class MainViewController {
             }
         });
         FullScreen.connect(this.rootPane, this.fullScreenItem);
-        WindowFocus.onLost(this.rootPane, () -> {
-            this.keyboardPane.keys().releaseAll();
-            this.viewModel.keys().releaseAll();
+        WindowFocus.onLost(this.rootPane, this::releaseKeys);
+        // needs a graphics card
+        this.landscapeItem.setDisable(!Platform.isSupported(ConditionalFeature.SCENE3D));
+        this.rootPane.addEventFilter(KeyEvent.ANY, this::ignoreRepetition);
+    }
+
+    /// Lets the key of the landscape work once until it is released. The landscape passes its keys on to here.
+    private void ignoreRepetition(final KeyEvent event) {
+        if (event.getCode() == KeyCode.F6) {
+            if (event.getEventType() == KeyEvent.KEY_PRESSED && this.landscapeKeyDown) {
+                event.consume();
+            }
+            this.landscapeKeyDown = event.getEventType() == KeyEvent.KEY_PRESSED;
+        }
+    }
+
+    /// Takes the focus from the landscape, for what is operated with the keys here.
+    private void takeFocus() {
+        Optional.ofNullable(this.rootPane.getScene().getWindow()).ifPresent(Window::requestFocus);
+    }
+
+    private void releaseKeys() {
+        this.keyboardPane.keys().releaseAll();
+        this.viewModel.keys().releaseAll();
+        // the focus may just move between the two windows; in another program, the release would be missed
+        Platform.runLater(() -> {
+            if (Window.getWindows().stream().noneMatch(Window::isFocused)) {
+                this.landscapeKeyDown = false;
+            }
         });
     }
 
@@ -239,6 +276,7 @@ public final class MainViewController {
         }
         this.rootPane.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.F10 && this.menuButton.isVisible()) {
+                takeFocus();
                 this.menuButton.show();
                 event.consume();
             }
@@ -349,6 +387,7 @@ public final class MainViewController {
 
     @FXML
     private void handleRename() {
+        takeFocus();
         devicePanes().filter(pane -> pane.getDevice() == this.viewModel.getDevice()).forEach(DevicePane::rename);
     }
 
@@ -385,6 +424,16 @@ public final class MainViewController {
         } else {
             explanation.open();
         }
+    }
+
+    @FXML
+    private void handleLandscape() {
+        if (this.landscape.isEmpty()) {
+            final var window = new LandscapeWindow(this.viewModel, this.rootPane, this::releaseKeys);
+            window.showingProperty().subscribe((_, showing) -> this.landscapeItem.setSelected(showing));
+            this.landscape = Optional.of(window);
+        }
+        this.landscape.get().show(this.landscapeItem.isSelected());
     }
 
     @FXML

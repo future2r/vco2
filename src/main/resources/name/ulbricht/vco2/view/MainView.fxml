@@ -69,6 +69,8 @@
                         <Menu text="%menu.view">
                             <CheckMenuItem fx:id="explanationItem" text="%menu.view.explanation"
                                 onAction="#handleExplanation" />
+                            <CheckMenuItem fx:id="landscapeItem" text="%menu.view.landscape" accelerator="F6"
+                                onAction="#handleLandscape" />
                             <SeparatorMenuItem />
                             <CheckMenuItem fx:id="fullScreenItem" text="%menu.view.fullScreen" accelerator="F11" />
                         </Menu>

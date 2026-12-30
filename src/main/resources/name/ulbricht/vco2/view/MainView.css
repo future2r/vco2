@@ -172,6 +172,25 @@
     -fx-stroke-width: 1.5;
 }
 
+.landscape {
+    -fx-background-color: linear-gradient(to bottom, #0c1012, #1c1f21);
+}
+
+.landscape-label {
+    -fx-text-fill: #c9c7c0;
+}
+
+/* The colors of the heights, from silence to the loudest sound. */
+.landscape-scale {
+    -fx-background-color: linear-gradient(to right, #04181d, #0f4247 18%, #2f8a5c 38%, #d9b341 58%, #ee7a2e 78%,
+        #f6b08c 92%, #ffe6d8);
+}
+
+/* On the left the wall, on the right the line on top of it. */
+.landscape-front {
+    -fx-background-color: linear-gradient(to right, #0b1a1d 50%, #ffdf9e 50%);
+}
+
 /* The front panel, in its own units: the window scales it as a whole. */
 
 .panel {

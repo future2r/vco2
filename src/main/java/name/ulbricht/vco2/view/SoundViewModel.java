@@ -133,6 +133,9 @@ public final class SoundViewModel {
                 insert(chosen.title(), chosen.piece(), Optional.of(chosen));
             }
         }
+        if (loaded) {
+            this.main.playLoaded();
+        }
         return loaded;
     }
 
@@ -164,6 +167,7 @@ public final class SoundViewModel {
     public void reset() {
         if (confirmClose()) {
             begin(Sound.BASIC);
+            this.main.playLoaded();
         }
     }
 
@@ -201,6 +205,7 @@ public final class SoundViewModel {
                     insert(name, Piece.of(patch), Optional.empty());
                 }
             }
+            this.main.playLoaded();
             remember(path);
         } catch (final PatchFormatException e) {
             this.dialogs.showError(Messages.format("file.formatError", path.getFileName(),

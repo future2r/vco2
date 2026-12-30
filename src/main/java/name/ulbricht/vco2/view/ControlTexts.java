@@ -77,7 +77,11 @@ final class ControlTexts {
         return Messages.format("control.percent", value);
     }
 
-    private static String frequency(final double hertz) {
+    /// Describes a frequency.
+    ///
+    /// @param hertz the frequency in Hertz
+    /// @return the value with its unit
+    static String frequency(final double hertz) {
         return hertz < 1000 ? Messages.format("control.hertz", rounded(hertz))
                 : Messages.format("control.kilohertz", rounded(hertz / 1000));
     }

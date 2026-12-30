@@ -15,7 +15,8 @@ class PatchTest {
     @Test
     void missingControlsAreAtTheirInitialPosition() {
         for (final var control : Control.values()) {
-            assertEquals(control.initial(), Patch.INITIAL.get(control));
+            assertEquals(!control.isCommon(), Patch.INITIAL.positions().containsKey(control));
+            assertEquals(control.initial(), Piece.of(Patch.INITIAL).get(0, control));
         }
         assertEquals(0.3, Patch.INITIAL.with(Control.VCA_GAIN, 0.3).get(Control.VCA_GAIN));
         assertEquals(0, Patch.INITIAL.get(Control.VCA_GAIN));
@@ -26,6 +27,19 @@ class PatchTest {
         for (final var position : new double[] {-0.1, 1.1, Double.NaN}) {
             assertThrows(IllegalArgumentException.class, () -> Patch.INITIAL.with(Control.VCA_GAIN, position));
         }
+    }
+
+    @Test
+    void aSharedControlDoesNotBelongToADevice() {
+        assertThrows(IllegalArgumentException.class, () -> Patch.INITIAL.with(Control.TEMPO, 0.5));
+    }
+
+    @Test
+    void aSoundTakesThePlaceOfAnother() {
+        final var place = Patch.INITIAL.with(Control.DEVICE_LEVEL, 0.2).with(Control.DEVICE_PAN, 0.1)
+                .with(Control.DEVICE_SEQUENCED, 1).with(Control.DEVICE_ON, 0).with(Control.VCF_RING, 0.4);
+        assertEquals(place.with(Control.DEVICE_ON, 1).with(Control.VCF_RING, 0.9),
+                Patch.INITIAL.with(Control.VCF_RING, 0.9).at(place));
     }
 
     @Test

@@ -11,7 +11,7 @@ class CircuitTest {
 
     @Test
     void controlsMoveSmoothlyAndArrive() {
-        final var circuit = new Circuit(96_000);
+        final var circuit = new Circuit(96_000, 0);
         final var positions = new Positions();
         positions.set(Control.VCA_VCF, 1);
         circuit.move(positions);

@@ -6,8 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
@@ -21,12 +23,19 @@ import javafx.collections.ObservableList;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Contents;
+import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 import name.ulbricht.vco2.patch.Patch;
 import name.ulbricht.vco2.patch.PatchFormat;
 import name.ulbricht.vco2.patch.PatchFormatException;
+import name.ulbricht.vco2.patch.Piece;
 import name.ulbricht.vco2.settings.Settings;
 
-/// Where the patch comes from, the library, a file or the introduction, and the commands that load and save it.
+/// Where the piece comes from, the library, a file or the introduction, and the commands that load and save it.
+///
+/// A piece from the library or a file replaces everything, a sound only the chosen device. As long as nothing else is
+/// in the piece, or it is an unchanged one of the library, a sound begins a new one.
 public final class SoundViewModel {
 
     /// The extension of the files, with its dot.
@@ -41,28 +50,39 @@ public final class SoundViewModel {
     private final ObservableList<Path> recentFiles = FXCollections.observableArrayList();
 
     /// The sound of the library that was loaded last.
-    private Sound sound = Sound.values()[0];
+    private Sound sound = Sound.OXYGENE_LEAD;
+
+    /// For every device the sound of the library it comes from.
+    private final List<Optional<Sound>> sources = new ArrayList<>(Collections.nCopies(Piece.DEVICES, Optional.empty()));
+
+    /// For every device what was loaded last.
+    private final List<Patch> loadedPatches = new ArrayList<>(Collections.nCopies(Piece.DEVICES, Patch.INITIAL));
+
+    private String title = "";
+
+    /// Whether the title is that of a sound. It does not fit any more when a second one joins.
+    private boolean single;
     private Optional<Path> file = Optional.empty();
 
-    /// The step of the introduction whose patch was loaded, until another one is loaded or it is saved.
-    private Optional<LessonStep> exercise = Optional.empty();
-
-    /// Whether the changes of the patch may be dropped without a question.
+    /// Whether the changes of the piece may be dropped without a question.
     private boolean disposable;
-    private Patch savedPatch = Patch.INITIAL;
 
-    /// Loads the first sound of the library.
+    /// The piece without unsaved changes, or empty if it exists nowhere else.
+    private Optional<Piece> savedPiece = Optional.empty();
+
+    /// Loads a sound to begin with.
     ///
-    /// @param main    holds the patch
+    /// @param main    holds the piece
     /// @param dialogs asks the user
     SoundViewModel(final MainViewModel main, final Dialogs dialogs) {
         this.main = main;
         this.dialogs = dialogs;
-        show(this.sound.load(), Optional.empty());
-        main.patchProperty().subscribe(this::update);
+        begin(this.sound);
+        main.pieceProperty().subscribe(this::update);
+        main.deviceProperty().subscribe(this::update);
     }
 
-    /// The name of the sound or its file, with a star if there are unsaved changes.
+    /// The name of the piece, with a star if there are unsaved changes.
     ///
     /// @return the property
     public ReadOnlyStringProperty nameProperty() {
@@ -76,7 +96,8 @@ public final class SoundViewModel {
         return this.dirty.getReadOnlyProperty();
     }
 
-    /// The sound of the library that the patch comes from, with or without changes; empty for a file or an exercise.
+    /// The sound of the library that the chosen device comes from, with or without changes; empty for a file or an
+    /// exercise.
     ///
     /// @return the property
     public ReadOnlyObjectProperty<Optional<Sound>> librarySoundProperty() {
@@ -97,20 +118,30 @@ public final class SoundViewModel {
         this.recentFiles.setAll(files);
     }
 
-    /// Loads a sound of the library, after asking whether to save the changes.
+    /// Loads a sound or a piece of the library, after asking whether to save the changes that would be lost.
     ///
     /// @param chosen the sound
     /// @return `true` if loaded
     public boolean load(final Sound chosen) {
-        if (!confirmClose()) {
-            return false;
+        final boolean loaded;
+        if (chosen.isPiece()) {
+            loaded = confirmClose();
+            if (loaded) {
+                show(chosen.piece(), chosen.title(), Optional.empty(), Optional.of(chosen));
+            }
+        } else {
+            loaded = confirmReplace();
+            if (loaded) {
+                insert(chosen.title(), chosen.piece(), Optional.of(chosen));
+            }
         }
-        this.sound = chosen;
-        show(chosen.load(), Optional.empty());
-        return true;
+        if (loaded) {
+            this.sound = chosen;
+        }
+        return loaded;
     }
 
-    /// Loads the patch of a step of the introduction, after asking whether to save the changes. What was changed in an
+    /// Loads the piece of a step of the introduction, after asking whether to save the changes. What was changed in an
     /// exercise is dropped without a question, apart from the last step, whose result is worth keeping.
     ///
     /// @param step the step
@@ -119,7 +150,8 @@ public final class SoundViewModel {
         if (!this.disposable && !confirmClose()) {
             return false;
         }
-        show(step.start(), Optional.empty(), Optional.of(step));
+        show(step.start(), step.lesson().title(), Optional.empty(), Optional.empty());
+        this.disposable = step.next().isPresent();
         return true;
     }
 
@@ -128,10 +160,22 @@ public final class SoundViewModel {
         this.disposable = false;
     }
 
-    /// Puts all controls back and pulls out all cables, after asking whether to save the changes. What remains is the
-    /// basic sound, because the initial patch cannot be heard.
+    /// Begins a new piece, after asking whether to save the changes. It consists of the basic sound, because the
+    /// initial patch cannot be heard.
     public void reset() {
-        load(Sound.BASIC);
+        if (confirmClose()) {
+            begin(Sound.BASIC);
+        }
+    }
+
+    private void begin(final Sound first) {
+        this.sound = first;
+        begin(first.piece(), first.title(), Optional.of(first));
+    }
+
+    private void begin(final Piece piece, final String name, final Optional<Sound> source) {
+        show(piece, name, Optional.empty(), source);
+        this.single = true;
     }
 
     /// Loads the sound of the library after the one loaded last.
@@ -149,47 +193,84 @@ public final class SoundViewModel {
         load(sounds[Math.floorMod(this.sound.ordinal() + distance, sounds.length)]);
     }
 
-    /// Lets the user choose a file and opens it, after asking whether to save the changes.
+    /// Lets the user choose a file and opens it, after asking whether to save the changes that would be lost.
     public void open() {
-        if (confirmClose()) {
-            this.dialogs.chooseFileToOpen().ifPresent(this::read);
-        }
+        this.dialogs.chooseFileToOpen().ifPresent(this::openRecent);
     }
 
-    /// Opens a recent file, after asking whether to save the changes.
+    /// Opens a file, after asking whether to save the changes that would be lost.
     ///
     /// @param path the file
     public void openRecent(final Path path) {
-        if (confirmClose()) {
-            read(path);
+        try (var input = Files.newInputStream(path)) {
+            final var name = FileNames.plain(path, EXTENSION);
+            switch (PatchFormat.read(input)) {
+                case final Piece piece -> {
+                    if (!confirmClose()) {
+                        return;
+                    }
+                    show(piece, name, Optional.of(path), Optional.empty());
+                }
+                case final Patch patch -> {
+                    if (!confirmReplace()) {
+                        return;
+                    }
+                    insert(name, Piece.of(patch), Optional.empty());
+                }
+            }
+            remember(path);
+        } catch (final PatchFormatException e) {
+            this.dialogs.showError(Messages.format("file.formatError", path.getFileName(),
+                    Messages.format("format." + e.problem(), e.entry())));
+        } catch (final IOException e) {
+            this.recentFiles.remove(path);
+            this.dialogs.showError(Messages.format("file.readError", path.getFileName(), e.toString()));
         }
     }
 
-    /// Saves the sound in its file; without one, the user chooses it.
+    /// Saves the piece in its file; without one, the user chooses it.
     ///
     /// @return `true` if saved
     public boolean save() {
         return this.file.isPresent() ? write(this.file.get()) : saveAs();
     }
 
-    /// Lets the user choose a file and saves the sound in it.
+    /// Lets the user choose a file and saves the piece in it.
     ///
     /// @return `true` if saved
     public boolean saveAs() {
-        return this.dialogs.chooseFileToSave(plainName() + EXTENSION).map(SoundViewModel::extend)
-                .filter(this::write).isPresent();
+        return chooseFile(plainName()).filter(this::write).isPresent();
     }
 
-    private static Path extend(final Path path) {
-        if (path.getFileName().toString().endsWith(EXTENSION)) {
-            return path;
+    /// Lets the user choose a file and saves only the chosen device in it, as a sound for other pieces.
+    public void saveDevice() {
+        final var device = this.main.getPiece().device(this.main.getDevice());
+        chooseFile(device.name()).filter(path -> write(path, device.patch())).ifPresent(path -> {
+            remember(path);
+            if (this.file.filter(own -> isSame(own, path)).isPresent()) {
+                // the sound has replaced the piece
+                this.file = Optional.empty();
+                this.savedPiece = Optional.empty();
+                update();
+            }
+        });
+    }
+
+    private static boolean isSame(final Path first, final Path second) {
+        try {
+            return Files.isSameFile(first, second);
+        } catch (IOException _) {
+            // one of them does not exist
+            return false;
         }
-        final var extended = path.resolveSibling(path.getFileName() + EXTENSION);
-        // the dialog has not asked whether to replace a file with the longer name
-        return Files.exists(extended) ? path : extended;
     }
 
-    /// Asks whether to save unsaved changes before the sound is replaced.
+    private Optional<Path> chooseFile(final String name) {
+        return this.dialogs.chooseFileToSave(FileNames.suggest(name, EXTENSION))
+                .map(path -> FileNames.extend(path, EXTENSION));
+    }
+
+    /// Asks whether to save unsaved changes before the piece is replaced.
     ///
     /// @return `true` if it may be replaced: it has no changes, they were saved, or the user discards them
     public boolean confirmClose() {
@@ -203,43 +284,77 @@ public final class SoundViewModel {
         };
     }
 
-    private void read(final Path path) {
-        try (var input = Files.newInputStream(path)) {
-            show(PatchFormat.read(input), Optional.of(path));
-            remember(path);
-        } catch (final PatchFormatException e) {
-            this.dialogs.showError(Messages.format("file.formatError", path.getFileName(),
-                    Messages.format("format." + e.problem(), e.entry())));
-        } catch (final IOException e) {
-            this.recentFiles.remove(path);
-            this.dialogs.showError(Messages.format("file.readError", path.getFileName(), e.toString()));
+    /// Asks whether to save before a sound replaces the chosen device. Without changes of its own, nothing is lost.
+    private boolean confirmReplace() {
+        final var device = this.main.getDevice();
+        final var changed = !this.main.getPatch().at(Patch.INITIAL)
+                .equals(this.loadedPatches.get(device).at(Patch.INITIAL));
+        return !changed && !isAlone(device) || confirmClose();
+    }
+
+    /// Finds out whether the other devices are still waiting for a sound.
+    private boolean isAlone(final int number) {
+        final var spare = Sound.spare().patch();
+        final var piece = this.main.getPiece();
+        return IntStream.range(0, Piece.DEVICES).filter(other -> other != number).mapToObj(piece::device)
+                .allMatch(device -> device.patch().equals(spare) && device.held().isEmpty());
+    }
+
+    /// Finds out whether a sound would replace a device of a piece of the library that is as it was loaded. Then the
+    /// user is trying out the library and does not want to hear the rest of the piece.
+    private boolean isTryingOut() {
+        final var piece = this.main.getPiece();
+        return !this.dirty.get() && piece.device(this.main.getDevice()).isOn()
+                && piece.devices().stream().filter(Device::isOn).count() > 1
+                && this.sources.stream().allMatch(source -> source.filter(Sound::isPiece).isPresent());
+    }
+
+    /// Changes something that is not worth a question whether to save it.
+    ///
+    /// @param change what to do
+    void keepClean(final Runnable change) {
+        final var clean = !this.dirty.get();
+        change.run();
+        if (clean) {
+            this.savedPiece = Optional.of(this.main.getPiece());
+            update();
         }
     }
 
     private boolean write(final Path path) {
-        final var patch = this.main.getPatch();
-        try {
-            writeSafely(path, patch);
-        } catch (final IOException e) {
-            this.dialogs.showError(Messages.format("file.writeError", path.getFileName(), e.toString()));
+        final var piece = this.main.getPiece();
+        if (!write(path, piece)) {
             return false;
         }
+        this.title = FileNames.plain(path, EXTENSION);
+        this.single = false;
         this.file = Optional.of(path);
-        this.exercise = Optional.empty();
+        Collections.fill(this.sources, Optional.empty());
+        noteLoaded(piece);
         this.disposable = false;
-        this.savedPatch = patch;
+        this.savedPiece = Optional.of(piece);
         remember(path);
         update();
         return true;
     }
 
+    private boolean write(final Path path, final Contents contents) {
+        try {
+            writeSafely(path, contents);
+            return true;
+        } catch (final IOException e) {
+            this.dialogs.showError(Messages.format("file.writeError", path.getFileName(), e.toString()));
+            return false;
+        }
+    }
+
     /// Writes a new file next to the target first and then puts it in the target's place, so that a failed save leaves
     /// the file as it was.
-    private static void writeSafely(final Path path, final Patch patch) throws IOException {
+    private static void writeSafely(final Path path, final Contents contents) throws IOException {
         final var temporary = Files.createTempFile(path.toAbsolutePath().getParent(), "." + path.getFileName(), ".tmp");
         try {
             try (var output = Files.newOutputStream(temporary)) {
-                PatchFormat.write(patch, output);
+                PatchFormat.write(contents, output);
             }
             try {
                 Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -251,16 +366,60 @@ public final class SoundViewModel {
         }
     }
 
-    private void show(final Patch patch, final Optional<Path> newFile) {
-        show(patch, newFile, Optional.empty());
+    private void show(final Piece piece, final String newTitle, final Optional<Path> newFile,
+            final Optional<Sound> source) {
+        // whoever follows the source below must see the first device of the new piece
+        this.main.chooseDevice(0);
+        this.title = newTitle;
+        this.single = false;
+        this.file = newFile;
+        this.disposable = false;
+        this.savedPiece = Optional.of(piece);
+        Collections.fill(this.sources, source);
+        noteLoaded(piece);
+        this.main.setPiece(piece);
+        update();
     }
 
-    private void show(final Patch patch, final Optional<Path> newFile, final Optional<LessonStep> newExercise) {
-        this.file = newFile;
-        this.exercise = newExercise;
-        this.disposable = newExercise.flatMap(LessonStep::next).isPresent();
-        this.savedPatch = patch;
-        this.main.setPatch(patch);
+    private void noteLoaded(final Piece piece) {
+        for (var number = 0; number < Piece.DEVICES; number++) {
+            this.loadedPatches.set(number, piece.device(number).patch());
+        }
+    }
+
+    /// Puts the first device of a piece in the chosen one, or begins a new piece with it. Only a new piece takes the
+    /// tempo as well.
+    private void insert(final String name, final Piece sound, final Optional<Sound> source) {
+        if (isTryingOut()) {
+            begin(Sound.complete(sound, name), name, source);
+            return;
+        }
+        final var patch = sound.device(0).patch();
+        final var number = this.main.getDevice();
+        final var alone = isAlone(number);
+        if (alone) {
+            this.title = name;
+            this.file = Optional.empty();
+            this.disposable = false;
+        } else if (this.single) {
+            this.title = Messages.format("piece.untitled");
+        }
+        this.single = alone;
+        this.sources.set(number, source);
+        this.loadedPatches.set(number, patch);
+        if (alone) {
+            final var spare = Sound.spare();
+            final var piece = new Piece(Collections.nCopies(Piece.DEVICES, spare), sound.common())
+                    .with(number, new Device(name, patch));
+            this.savedPiece = Optional.of(piece);
+            this.main.setPiece(piece);
+        } else {
+            final var before = this.main.getPiece().device(number);
+            final var placed = patch.at(before.patch());
+            // the library knows whether the sequencer or the keys play a sound, a file does not
+            this.main.setDevice(number, before.withName(name).withPatch(source.isPresent()
+                    ? placed.with(Control.DEVICE_SEQUENCED, patch.get(Control.DEVICE_SEQUENCED)) : placed));
+        }
         update();
     }
 
@@ -271,16 +430,14 @@ public final class SoundViewModel {
         this.recentFiles.setAll(files.subList(0, Math.min(files.size(), Settings.MAX_RECENT_FILES)));
     }
 
-    private String plainName() {
-        final var plain = this.file.map(path -> path.getFileName().toString())
-                .or(() -> this.exercise.map(step -> step.lesson().title())).orElseGet(this.sound::title);
-        return plain.endsWith(EXTENSION) ? plain.substring(0, plain.length() - EXTENSION.length()) : plain;
+    /// Returns the name of the piece, without a star.
+    String plainName() {
+        return this.title;
     }
 
     private void update() {
-        this.dirty.set(!this.main.getPatch().equals(this.savedPatch));
-        this.librarySound.set(this.file.isPresent() || this.exercise.isPresent() ? Optional.empty()
-                : Optional.of(this.sound));
+        this.dirty.set(!this.savedPiece.equals(Optional.of(this.main.getPiece())));
+        this.librarySound.set(this.sources.get(this.main.getDevice()));
         this.name.set(plainName() + (this.dirty.get() ? "*" : ""));
     }
 }

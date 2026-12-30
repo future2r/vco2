@@ -35,8 +35,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// Operates the front panel like a mouse and a finger do.
 class PanelViewTest {
 
-    /// The controls that are not on the front panel but beside the keys.
-    private static final Set<Control> BELOW_THE_PANEL = EnumSet.range(Control.KEYBOARD_INTERVAL, Control.GATE_16);
+    /// The controls that are not on the front panel but beside the keys and in the bars.
+    private static final Set<Control> BELOW_THE_PANEL = belowThePanel();
+
+    private static Set<Control> belowThePanel() {
+        final var controls = EnumSet.range(Control.KEYBOARD_INTERVAL, Control.DEVICE_PAN);
+        controls.remove(Control.DEVICE_ON);
+        return controls;
+    }
 
     private final MainViewModel viewModel = new MainViewModel(new Engine(), new TestDialogs());
 

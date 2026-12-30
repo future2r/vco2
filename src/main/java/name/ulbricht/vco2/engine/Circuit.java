@@ -45,7 +45,7 @@ final class Circuit {
     /// The gain at the exponential input of the VCA doubles with every volt; this scales it to 1 at 10 volts.
     private static final double CURVE_SCALE = 1 / (Math.pow(2, FULL) - 1);
 
-    /// The seed of the noise. It is fixed, so that the same patch always sounds the same.
+    /// The seed of the noise of the first device. It is fixed, so that the same patch always sounds the same.
     private static final long SEED = 2600;
 
     private Wiring wiring = new Wiring(Map.of());
@@ -79,14 +79,15 @@ final class Circuit {
     /// Creates the circuit with all controls at 0 and without cables.
     ///
     /// @param sampleRate the samples per second
-    Circuit(final double sampleRate) {
+    /// @param number     the number of the device from 0, which has a noise of its own
+    Circuit(final double sampleRate, final int number) {
         this.controls = new Controls(sampleRate, Control.values()[0], Control.KEYBOARD_PORTAMENTO);
         this.portamento = new Lag(sampleRate);
         this.lag = new Lag(sampleRate);
         this.clock = new Clock(sampleRate);
         this.adsr = new Envelope(sampleRate);
         this.ar = new Envelope(sampleRate);
-        this.noise = new Noise(sampleRate, SEED);
+        this.noise = new Noise(sampleRate, SEED + number);
         this.vco1 = new Oscillator(sampleRate);
         this.vco2 = new Oscillator(sampleRate);
         this.vco3 = new Oscillator(sampleRate);
@@ -104,6 +105,14 @@ final class Circuit {
     /// @param newWiring the connections
     void connect(final Wiring newWiring) {
         this.wiring = newWiring;
+    }
+
+    /// Forgets what was played before.
+    void silence() {
+        this.adsr.reset();
+        this.ar.reset();
+        this.mixerBlocker.reset();
+        this.reverb.clear();
     }
 
     /// Moves the controls.

@@ -60,7 +60,8 @@ final class ControlTexts {
 
     /// The switches on the panel choose between two connections, the ones below it switch something on.
     private static String switchKey(final Control control) {
-        return control.compareTo(Control.STRINGS_ON) < 0 ? "control." + control : "control.switch";
+        return control.compareTo(Control.STRINGS_ON) < 0 || control == Control.DEVICE_SEQUENCED
+                ? "control." + control : "control.switch";
     }
 
     private static boolean isLow(final Control control, final ToDoubleFunction<Control> positions) {

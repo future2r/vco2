@@ -15,6 +15,11 @@ public final class DcBlocker {
         this.factor = 1 - Math.exp(-2 * Math.PI * FREQUENCY / sampleRate);
     }
 
+    /// Begins again, as after a long silence.
+    public void reset() {
+        this.constant = 0;
+    }
+
     /// Computes the next sample.
     ///
     /// @param input the signal

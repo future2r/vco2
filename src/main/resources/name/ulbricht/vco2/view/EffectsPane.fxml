@@ -9,48 +9,37 @@
 <fx:root type="javafx.scene.layout.Pane" styleClass="panel" prefWidth="1784" prefHeight="225"
     xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
 
-    <Print centerX="62" centerY="30" size="15" text="STRINGS" />
-    <PanelToggle control="STRINGS_ON" text="ON" layoutX="24" layoutY="50" prefWidth="76" prefHeight="40" />
-    <Print centerX="150" centerY="24" text="16′" />
-    <Fader control="STRINGS_16" orientation="VERTICAL" layoutX="140" layoutY="40" prefHeight="165" />
-    <Print centerX="212" centerY="24" text="8′" />
-    <Fader control="STRINGS_8" orientation="VERTICAL" layoutX="202" layoutY="40" prefHeight="165" />
-    <Print centerX="274" centerY="24" text="4′" />
-    <Fader control="STRINGS_4" orientation="VERTICAL" layoutX="264" layoutY="40" prefHeight="165" />
-    <Print centerX="336" centerY="24" text="ATTACK" />
-    <Fader control="STRINGS_ATTACK" orientation="VERTICAL" layoutX="326" layoutY="40" prefHeight="165" />
-    <Print centerX="398" centerY="24" text="RELEASE" />
-    <Fader control="STRINGS_RELEASE" orientation="VERTICAL" layoutX="388" layoutY="40" prefHeight="165" />
-    <Print centerX="460" centerY="24" text="ENSEMBLE" />
-    <Fader control="STRINGS_ENSEMBLE" orientation="VERTICAL" layoutX="450" layoutY="40" prefHeight="165" />
+    <Print centerX="84" centerY="30" size="15" text="STRINGS" />
+    <PanelToggle control="STRINGS_ON" text="ON" layoutX="46" layoutY="50" prefWidth="76" prefHeight="40" />
+    <Print centerX="203" centerY="24" text="16′" />
+    <Fader control="STRINGS_16" orientation="VERTICAL" layoutX="193" layoutY="40" prefHeight="165" />
+    <Print centerX="286" centerY="24" text="8′" />
+    <Fader control="STRINGS_8" orientation="VERTICAL" layoutX="276" layoutY="40" prefHeight="165" />
+    <Print centerX="370" centerY="24" text="4′" />
+    <Fader control="STRINGS_4" orientation="VERTICAL" layoutX="360" layoutY="40" prefHeight="165" />
+    <Print centerX="454" centerY="24" text="ATTACK" />
+    <Fader control="STRINGS_ATTACK" orientation="VERTICAL" layoutX="444" layoutY="40" prefHeight="165" />
+    <Print centerX="537" centerY="24" text="RELEASE" />
+    <Fader control="STRINGS_RELEASE" orientation="VERTICAL" layoutX="527" layoutY="40" prefHeight="165" />
+    <Print centerX="621" centerY="24" text="ENSEMBLE" />
+    <Fader control="STRINGS_ENSEMBLE" orientation="VERTICAL" layoutX="611" layoutY="40" prefHeight="165" />
 
-    <Line styleClass="panel-line" startX="505" startY="14" endX="505" endY="210" />
-    <Print centerX="565" centerY="30" size="15" text="PHASER" />
-    <PanelToggle control="PHASER_ON" text="ON" layoutX="527" layoutY="50" prefWidth="76" prefHeight="40" />
-    <Print centerX="666" centerY="44" text="RATE" />
-    <Knob control="PHASER_RATE" layoutX="640" layoutY="58" prefWidth="52" prefHeight="52" />
-    <Print centerX="750" centerY="44" text="COLOR" />
-    <Knob control="PHASER_COLOR" layoutX="724" layoutY="58" prefWidth="52" prefHeight="52" />
+    <Line styleClass="panel-line" startX="682" startY="14" endX="682" endY="210" />
+    <Print centerX="772" centerY="30" size="15" text="PHASER" />
+    <PanelToggle control="PHASER_ON" text="ON" layoutX="734" layoutY="50" prefWidth="76" prefHeight="40" />
+    <Print centerX="924" centerY="44" text="RATE" />
+    <Knob control="PHASER_RATE" layoutX="898" layoutY="58" prefWidth="52" prefHeight="52" />
+    <Print centerX="1050" centerY="44" text="COLOR" />
+    <Knob control="PHASER_COLOR" layoutX="1024" layoutY="58" prefWidth="52" prefHeight="52" />
 
-    <Line styleClass="panel-line" startX="805" startY="14" endX="805" endY="210" />
-    <Print centerX="867" centerY="30" size="15" text="TAPE ECHO" />
-    <PanelToggle control="ECHO_ON" text="ON" layoutX="829" layoutY="50" prefWidth="76" prefHeight="40" />
-    <Print centerX="968" centerY="44" text="TIME" />
-    <Knob control="ECHO_TIME" layoutX="942" layoutY="58" prefWidth="52" prefHeight="52" />
-    <Print centerX="1052" centerY="44" text="REPEAT" />
-    <Knob control="ECHO_REPEAT" layoutX="1026" layoutY="58" prefWidth="52" prefHeight="52" />
-    <Print centerX="1136" centerY="44" text="MIX" />
-    <Knob control="ECHO_MIX" layoutX="1110" layoutY="58" prefWidth="52" prefHeight="52" />
-
-    <Line styleClass="panel-line" startX="1190" startY="14" endX="1190" endY="210" />
-    <Print centerX="1252" centerY="30" size="15" text="RHYTHM" />
-    <PanelToggle control="RHYTHM_ON" text="ON" layoutX="1214" layoutY="50" prefWidth="76" prefHeight="40" />
-    <PanelToggle control="RHYTHM_SWING" text="SWING" layoutX="1322" layoutY="50" prefWidth="104" prefHeight="40" />
-    <PanelToggle control="RHYTHM_ROCK" text="ROCK" layoutX="1434" layoutY="50" prefWidth="104" prefHeight="40" />
-    <PanelToggle control="RHYTHM_SLOW_ROCK" text="SLOW ROCK" layoutX="1546" layoutY="50" prefWidth="104" prefHeight="40" />
-    <PanelToggle control="RHYTHM_RHUMBA" text="RHUMBA" layoutX="1322" layoutY="102" prefWidth="104" prefHeight="40" />
-    <PanelToggle control="RHYTHM_BOSSA_NOVA" text="BOSSA NOVA" layoutX="1434" layoutY="102" prefWidth="104" prefHeight="40" />
-    <Print centerX="1712" centerY="44" text="LEVEL" />
-    <Knob control="RHYTHM_LEVEL" layoutX="1686" layoutY="58" prefWidth="52" prefHeight="52" />
+    <Line styleClass="panel-line" startX="1132" startY="14" endX="1132" endY="210" />
+    <Print centerX="1237" centerY="30" size="15" text="TAPE ECHO" />
+    <PanelToggle control="ECHO_ON" text="ON" layoutX="1199" layoutY="50" prefWidth="76" prefHeight="40" />
+    <Print centerX="1407" centerY="44" text="TIME" />
+    <Knob control="ECHO_TIME" layoutX="1381" layoutY="58" prefWidth="52" prefHeight="52" />
+    <Print centerX="1549" centerY="44" text="REPEAT" />
+    <Knob control="ECHO_REPEAT" layoutX="1523" layoutY="58" prefWidth="52" prefHeight="52" />
+    <Print centerX="1691" centerY="44" text="MIX" />
+    <Knob control="ECHO_MIX" layoutX="1665" layoutY="58" prefWidth="52" prefHeight="52" />
 
 </fx:root>

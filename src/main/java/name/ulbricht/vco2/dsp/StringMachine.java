@@ -1,5 +1,7 @@
 package name.ulbricht.vco2.dsp;
 
+import java.util.Arrays;
+
 /// The tones of an electronic string orchestra: every key has its own sawtooth waves in three octaves, so that
 /// chords can be played. The octaves are divided from one wave and therefore never drift apart.
 public final class StringMachine {
@@ -73,6 +75,14 @@ public final class StringMachine {
         for (var key = 0; key < KEYS; key++) {
             this.held[key] = false;
         }
+    }
+
+    /// Lets the tones of all keys fall silent at once. Those of held keys begin again.
+    public void silence() {
+        Arrays.fill(this.levels, 0);
+        this.blocker.reset();
+        this.first = 0;
+        this.second = 0;
     }
 
     /// Computes the next sample.

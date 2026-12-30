@@ -486,3 +486,156 @@
 .step-lamp:lit {
     -fx-fill: #ff5a48;
 }
+
+.panel-lamp:off {
+    -fx-fill: #3a3c3e;
+}
+
+/* The four devices and the rhythm, between the top bar and the panel. */
+.device-bar {
+    -fx-spacing: 6;
+    -fx-padding: 0 8 6 8;
+}
+
+.device {
+    -fx-pref-width: 200;
+    -fx-min-width: 120;
+    -fx-spacing: 3;
+    -fx-padding: 3 8 4 8;
+    -fx-background-color: -fx-box-border, -vco2-panel;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+}
+
+.device:chosen {
+    -fx-background-color: -vco2-accent, -vco2-panel;
+    -fx-background-insets: 0, 2;
+}
+
+.rhythm {
+    -fx-pref-width: 170;
+    -fx-background-color: -fx-box-border, #26292b;
+}
+
+.device-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 7;
+}
+
+.device-number {
+    -fx-text-fill: -vco2-accent;
+    -fx-font-weight: bold;
+}
+
+.device-name, .device-name:hover, .device-name:armed, .device-name:focused {
+    -fx-background-color: transparent;
+    -fx-padding: 2 0 2 0;
+    -fx-alignment: center-left;
+    -fx-font-weight: bold;
+    -fx-text-fill: -vco2-print;
+}
+
+.device-name:focused {
+    -fx-underline: true;
+}
+
+.device:off .device-name {
+    -fx-text-fill: #a5a49e;
+}
+
+.rhythm-title {
+    -fx-font-weight: bold;
+}
+
+.device-power, .device-power:hover, .device-power:selected {
+    -fx-min-width: 16;
+    -fx-max-width: 16;
+    -fx-min-height: 16;
+    -fx-max-height: 16;
+    -fx-padding: 0;
+    -fx-background-color: #888888, #3a3c3e;
+    -fx-background-insets: 1, 2;
+    -fx-background-radius: 8;
+}
+
+.device-power:selected {
+    -fx-background-color: #5c0f0a, radial-gradient(center 40% 38%, radius 60%, #ff8d80, #e02a1f 45%);
+}
+
+.device-power:focused {
+    -fx-border-color: -vco2-accent;
+    -fx-border-radius: 8;
+}
+
+.device-play, .device-play:hover, .device-play:selected {
+    -fx-min-width: 74;
+    -fx-pref-width: 74;
+    -fx-max-width: 74;
+    -fx-padding: 1 5 1 5;
+    -fx-background-color: -fx-box-border, #202324;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3;
+    -fx-font-size: 11;
+    -fx-font-weight: normal;
+    -fx-text-fill: -vco2-print;
+}
+
+.device-play > .label {
+    -fx-padding: 0;
+}
+
+.device-play > .arrow-button {
+    -fx-padding: 0 0 0 2;
+}
+
+.rhythm .device-play {
+    -fx-min-width: 90;
+    -fx-pref-width: 90;
+    -fx-max-width: 90;
+}
+
+.device .fader .thumb {
+    -fx-padding: 8 5 8 5;
+}
+
+.device .fader:hinted {
+    -fx-background-insets: -2, 0;
+}
+
+.run-button:hinted {
+    -fx-border-color: -vco2-accent;
+    -fx-border-width: 2;
+    -fx-border-insets: -4;
+    -fx-border-radius: 5;
+}
+
+.record-button {
+    -fx-pref-width: 105;
+}
+
+.record-button:selected {
+    -fx-base: #a3231a;
+}
+
+.tempo {
+    -fx-min-width: 60;
+}
+
+.status-bar {
+    -fx-padding: 3 16 3 16;
+    -fx-text-fill: #c9c7be;
+}
+
+.white-key:chord {
+    -fx-background-color: #55524a, linear-gradient(to bottom, #c98a35, #f0c987);
+}
+
+.black-key:chord {
+    -fx-background-color: #000000, linear-gradient(to bottom, #2c2e30, #a86f1f);
+}
+
+.point-device {
+    -fx-font-weight: bold;
+    -fx-text-fill: -vco2-accent;
+    -fx-padding: 8 0 0 0;
+}

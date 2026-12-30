@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.layout.HBox?>
+<?import name.ulbricht.vco2.view.Fader?>
+<?import name.ulbricht.vco2.view.HelpTooltip?>
+<?import name.ulbricht.vco2.view.PanelToggle?>
+
+<fx:root type="javafx.scene.layout.VBox" styleClass="device, rhythm" xmlns="http://javafx.com/javafx/27"
+    xmlns:fx="http://javafx.com/fxml/1">
+
+    <HBox styleClass="device-row">
+        <Label styleClass="rhythm-title" text="%rhythm.title" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+        <PanelToggle control="RHYTHM_ON" styleClass="device-power" />
+    </HBox>
+    <HBox styleClass="device-row">
+        <MenuButton fx:id="rhythmButton" styleClass="device-play">
+            <tooltip>
+                <HelpTooltip text="%help.rhythms" />
+            </tooltip>
+        </MenuButton>
+        <Fader control="RHYTHM_LEVEL" minWidth="0" prefWidth="40" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+    </HBox>
+
+</fx:root>

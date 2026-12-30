@@ -21,6 +21,7 @@ import javafx.scene.layout.VBox;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Device;
 
 /// The library: the sounds of all groups or of one, with what is known about the one the user points at.
 public final class LibraryPane extends StackPane {
@@ -86,7 +87,7 @@ public final class LibraryPane extends StackPane {
         final var texts = new VBox(label(sound.title(), "sound-title"),
                 label(sound.description(), "sound-description"));
         HBox.setHgrow(texts, Priority.ALWAYS);
-        final var play = label(sound.play().title(), "sound-play");
+        final var play = label(playOf(sound), "sound-play");
         play.setMinWidth(USE_PREF_SIZE);
         final var content = new HBox(texts, play);
         content.getStyleClass().add("sound-content");
@@ -95,7 +96,7 @@ public final class LibraryPane extends StackPane {
         button.setUserData(sound);
         button.setGraphic(content);
         button.setAccessibleText(sound.title());
-        button.setAccessibleHelp(String.join(". ", sound.description(), sound.play().title(), sound.source()));
+        button.setAccessibleHelp(String.join(". ", sound.description(), playOf(sound), sound.source()));
         button.setMaxWidth(Double.MAX_VALUE);
         content.prefWidthProperty().bind(button.widthProperty());
         button.setOnAction(_ -> this.onChoose.accept(sound));
@@ -108,6 +109,13 @@ public final class LibraryPane extends StackPane {
         if (pointed) {
             this.sourceLabel.setText(sound.source());
         }
+    }
+
+    /// Returns what makes a sound be heard, or that it is a piece and how many devices it needs.
+    private static String playOf(final Sound sound) {
+        return sound.group() == Sound.Group.PIECES
+                ? Messages.format("library.piece", sound.piece().devices().stream().filter(Device::isOn).count())
+                : sound.play().title();
     }
 
     private static Sound soundOf(final Node entry) {

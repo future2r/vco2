@@ -1,2 +1,3 @@
-/// What can be set at the front panel: controls, jacks, cables and all their positions together, the patch.
+/// What can be set: controls, jacks and cables, all positions of a device together, the patch, and four devices that
+/// play together, the piece.
 package name.ulbricht.vco2.patch;

@@ -9,6 +9,7 @@ import java.util.Optional;
 final class TestDialogs implements Dialogs {
 
     private Optional<Path> file = Optional.empty();
+    private Optional<Path> recording = Optional.empty();
     private Answer answer = Answer.CANCEL;
     private int questions;
     private final List<String> errors = new ArrayList<>();
@@ -18,12 +19,17 @@ final class TestDialogs implements Dialogs {
         this.file = Optional.of(newFile);
     }
 
+    /// Sets the file for recordings; without one, they are dropped.
+    void chooseForRecording(final Path newFile) {
+        this.recording = Optional.of(newFile);
+    }
+
     /// Sets the answer from now on; at first, it is [Answer#CANCEL].
     void answer(final Answer newAnswer) {
         this.answer = newAnswer;
     }
 
-    /// Returns how often the user was asked whether to save.
+    /// Returns how often the user was asked whether to save or to drop something.
     int questions() {
         return this.questions;
     }
@@ -41,6 +47,22 @@ final class TestDialogs implements Dialogs {
     @Override
     public Optional<Path> chooseFileToSave(final String suggestedName) {
         return this.file;
+    }
+
+    @Override
+    public Optional<Path> chooseRecordingToSave(final String suggestedName) {
+        return this.recording;
+    }
+
+    @Override
+    public boolean confirmDiscard() {
+        this.questions++;
+        return true;
+    }
+
+    @Override
+    public Optional<String> askForName(final String name) {
+        return Optional.of(name + "!");
     }
 
     @Override

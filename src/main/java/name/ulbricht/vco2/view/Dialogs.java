@@ -19,20 +19,37 @@ public interface Dialogs {
         CANCEL
     }
 
-    /// Lets the user choose a sound to open.
+    /// Lets the user choose a piece or a sound to open.
     ///
     /// @return the file, or empty if the user cancelled
     Optional<Path> chooseFileToOpen();
 
-    /// Lets the user choose where to save a sound.
+    /// Lets the user choose where to save a piece or a sound.
     ///
     /// @param suggestedName the file name to suggest
     /// @return the file, or empty if the user cancelled
     Optional<Path> chooseFileToSave(String suggestedName);
 
-    /// Asks whether to save the changes of a sound before another one replaces it.
+    /// Lets the user choose where to save a recording.
     ///
-    /// @param name the name of the sound
+    /// @param suggestedName the file name to suggest
+    /// @return the file, or empty if the user cancelled
+    Optional<Path> chooseRecordingToSave(String suggestedName);
+
+    /// Asks whether a recording that was not saved is to be dropped.
+    ///
+    /// @return whether to drop it
+    boolean confirmDiscard();
+
+    /// Asks for the name of a device.
+    ///
+    /// @param name the current name
+    /// @return the new name, or empty if the user cancelled
+    Optional<String> askForName(String name);
+
+    /// Asks whether to save the changes of a piece before another one replaces it.
+    ///
+    /// @param name the name of the piece
     /// @return the answer
     Answer askToSave(String name);
 

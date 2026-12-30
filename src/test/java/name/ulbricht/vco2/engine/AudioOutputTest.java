@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,7 +38,7 @@ class AudioOutputTest {
     @Test
     void closingFadesOutAndReleasesTheLine() throws Exception {
         final var engine = new Engine();
-        engine.load(Patch.INITIAL.with(Control.VCA_GAIN, 1).with(Control.VCF_VCO3, 1));
+        engine.load(Piece.of(Patch.INITIAL.with(Control.VCA_GAIN, 1).with(Control.VCF_VCO3, 1)));
         final var recorded = new ByteArrayOutputStream();
         final var calls = new CopyOnWriteArrayList<String>();
         final var output = new AudioOutput(engine, () -> line(recorded, calls, false), List::of);

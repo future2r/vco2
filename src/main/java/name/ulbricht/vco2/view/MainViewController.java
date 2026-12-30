@@ -1,25 +1,35 @@
 package name.ulbricht.vco2.view;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
+import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.HBox;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.library.Point;
-import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Marks;
+import name.ulbricht.vco2.patch.Piece;
 
 /// Connects the main view with its view model.
 public final class MainViewController {
@@ -40,6 +50,30 @@ public final class MainViewController {
     private Label statusLabel;
     @FXML
     private ScopeView scopeView;
+    @FXML
+    private CheckMenuItem runItem;
+    @FXML
+    private CheckMenuItem recordItem;
+    @FXML
+    private Menu deviceMenu;
+    @FXML
+    private HBox topBar;
+    @FXML
+    private Button saveAsButton;
+    @FXML
+    private Button unplugAllButton;
+    @FXML
+    private ToggleButton startButton;
+    @FXML
+    private Knob tempoKnob;
+    @FXML
+    private Label tempoLabel;
+    @FXML
+    private ToggleButton recordButton;
+    @FXML
+    private HBox deviceBar;
+    @FXML
+    private RhythmPane rhythmPane;
     @FXML
     private PanelView panelView;
     @FXML
@@ -65,7 +99,17 @@ public final class MainViewController {
     @FXML
     private ExplanationPane explanationPane;
 
+    /// Below this width, the top bar has no room for what is in the menu as well.
+    private static final double WIDE = 1400;
+
     private final MainViewModel viewModel;
+
+    private final AnimationTimer clock = new AnimationTimer() {
+        @Override
+        public void handle(final long now) {
+            showRecordingTime();
+        }
+    };
 
     /// Creates the controller.
     ///
@@ -85,6 +129,8 @@ public final class MainViewController {
         this.keyboardPane.connect(this.viewModel);
         this.sequencerPane.connect(this.viewModel);
         this.effectsPane.connect(this.viewModel);
+        connectBars();
+        connectDeviceMenu();
         this.lessonPane.connect(this.viewModel.lessons());
         this.viewModel.lessons().stepProperty().subscribe(step -> step.ifPresent(this::showTab));
         final var explanation = this.viewModel.explanation();
@@ -122,8 +168,67 @@ public final class MainViewController {
         FullScreen.connect(this.rootPane, this.fullScreenItem);
         WindowFocus.onLost(this.rootPane, () -> {
             this.keyboardPane.keys().releaseAll();
-            this.viewModel.releaseAll();
+            this.viewModel.keys().releaseAll();
         });
+    }
+
+    private void connectBars() {
+        for (final var child : this.deviceBar.getChildren()) {
+            if (child instanceof final DevicePane device) {
+                device.connect(this.viewModel);
+            }
+        }
+        this.rhythmPane.connect(this.viewModel);
+        PanelControls.connect(this.topBar, this.viewModel);
+        this.viewModel.marksProperty().subscribe(marks -> Hint.show(this.topBar, marks));
+        this.tempoLabel.textProperty().bind(this.tempoKnob.valueProperty()
+                .map(position -> ControlTexts.value(Control.TEMPO, position.doubleValue())));
+        for (final var button : List.of(this.saveAsButton, this.unplugAllButton)) {
+            button.visibleProperty().bind(this.topBar.widthProperty().greaterThan(WIDE));
+            button.managedProperty().bind(button.visibleProperty());
+        }
+
+        this.startButton.selectedProperty().bindBidirectional(this.viewModel.runningProperty());
+        this.runItem.selectedProperty().bindBidirectional(this.viewModel.runningProperty());
+        this.startButton.textProperty().bind(this.viewModel.runningProperty()
+                .map(running -> Messages.format(running ? "action.stop" : "action.start")));
+        this.viewModel.lessons().stepProperty().subscribe(step ->
+                Hint.mark(this.startButton, step.filter(LessonStep::isSequenced).isPresent()));
+
+        this.viewModel.recording().activeProperty().subscribe(active -> {
+            this.recordButton.setSelected(active);
+            this.recordItem.setSelected(active);
+            showRecordingTime();
+            if (active) {
+                this.clock.start();
+            } else {
+                this.clock.stop();
+            }
+        });
+    }
+
+    private void showRecordingTime() {
+        final var recording = this.viewModel.recording();
+        final var seconds = (int) recording.seconds();
+        this.recordButton.setText(recording.activeProperty().get()
+                ? Messages.format("action.recording", seconds / 60, seconds % 60) : Messages.format("action.record"));
+    }
+
+    private void connectDeviceMenu() {
+        final var group = new ToggleGroup();
+        final var items = IntStream.range(0, Piece.DEVICES).mapToObj(number -> {
+            final var item = new RadioMenuItem();
+            // the name may contain an underscore
+            item.setMnemonicParsing(false);
+            item.setToggleGroup(group);
+            item.setAccelerator(KeyCombination.valueOf("Shortcut+" + (number + 1)));
+            item.setOnAction(_ -> this.viewModel.chooseDevice(number));
+            item.textProperty().bind(this.viewModel.pieceProperty()
+                    .map(piece -> Messages.format("status.device", number + 1, piece.device(number).name())));
+            return item;
+        }).toList();
+        this.deviceMenu.getItems().addAll(0, items);
+        this.viewModel.deviceProperty().subscribe(chosen -> items.get(chosen.intValue()).setSelected(true));
     }
 
     /// Opens the tab that a step of the introduction needs.
@@ -133,7 +238,7 @@ public final class MainViewController {
 
     /// Opens the tab with the controls of a point, or else the one that plays the sound.
     private void showTab(final Point point) {
-        showTab(point.marks(), point.sound().play() == Sound.Play.SEQUENCER);
+        showTab(point.marks(), this.viewModel.getPatch().get(Control.DEVICE_SEQUENCED) > 0.5);
     }
 
     private void showTab(final Marks marks, final boolean sequenced) {
@@ -174,8 +279,31 @@ public final class MainViewController {
     }
 
     @FXML
+    private void handleSaveDevice() {
+        this.viewModel.sounds().saveDevice();
+    }
+
+    @FXML
+    private void handleRename() {
+        this.viewModel.askForName();
+    }
+
+    @FXML
+    private void handleRecord() {
+        final var recording = this.viewModel.recording();
+        if (recording.activeProperty().get()) {
+            recording.stop();
+        } else {
+            recording.start();
+        }
+        // a recording that could not be started
+        this.recordButton.setSelected(recording.activeProperty().get());
+        this.recordItem.setSelected(recording.activeProperty().get());
+    }
+
+    @FXML
     private void handleExit() {
-        if (this.viewModel.sounds().confirmClose()) {
+        if (this.viewModel.confirmExit()) {
             Platform.exit();
         }
     }

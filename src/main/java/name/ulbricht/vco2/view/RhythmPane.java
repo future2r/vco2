@@ -1,0 +1,53 @@
+package name.ulbricht.vco2.view;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.MenuButton;
+import javafx.scene.layout.VBox;
+
+import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Piece;
+
+/// The rhythm in the bar above the panel. Several rhythms can be mixed.
+public final class RhythmPane extends VBox {
+
+    private static final List<Control> RHYTHMS = List.of(Control.RHYTHM_SWING, Control.RHYTHM_ROCK,
+            Control.RHYTHM_SLOW_ROCK, Control.RHYTHM_RHUMBA, Control.RHYTHM_BOSSA_NOVA);
+
+    @FXML
+    private MenuButton rhythmButton;
+
+    /// Creates a rhythm that is not connected.
+    public RhythmPane() {
+        Fxml.loadInto(this);
+    }
+
+    /// Connects the rhythm. This is done once.
+    ///
+    /// @param viewModel the state of the window
+    void connect(final MainViewModel viewModel) {
+        PanelControls.connect(this, viewModel);
+        for (final var rhythm : RHYTHMS) {
+            final var item = new CheckMenuItem(name(rhythm));
+            final var position = viewModel.positionProperty(rhythm);
+            position.subscribe(on -> item.setSelected(on.doubleValue() > 0.5));
+            item.setOnAction(_ -> position.set(position.get() > 0.5 ? 0 : 1));
+            this.rhythmButton.getItems().add(item);
+        }
+        viewModel.pieceProperty().subscribe(this::show);
+    }
+
+    private void show(final Piece piece) {
+        final var names = RHYTHMS.stream().filter(rhythm -> piece.common().get(rhythm) > 0.5).map(RhythmPane::name)
+                .collect(Collectors.joining(" + "));
+        this.rhythmButton.setText(names.isEmpty() ? Messages.format("rhythm.none") : names);
+    }
+
+    private static String name(final Control rhythm) {
+        return Messages.format("rhythm." + rhythm);
+    }
+}

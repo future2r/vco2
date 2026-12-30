@@ -4,15 +4,18 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
 import javafx.scene.shape.Line;
 
+import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
 
 /// The front panel. The FXML file contains the print, the controls and the jacks; this class connects them with the
@@ -29,10 +32,14 @@ public final class PanelView extends Pane {
     /// How far a plug stands out of the jack.
     private static final double PLUG_LENGTH = 9;
 
+    private static final PseudoClass OFF = PseudoClass.getPseudoClass("off");
+
     @FXML
     private Pane cablePane;
     @FXML
     private Button startButton;
+    @FXML
+    private Circle lamp;
 
     private final Map<Jack, JackView> jacks = new EnumMap<>(Jack.class);
     private MainViewModel viewModel;
@@ -60,6 +67,9 @@ public final class PanelView extends Pane {
         }
         this.startButton.setAccessibleText("Manual start");
         this.startButton.armedProperty().subscribe(newViewModel::setManualStart);
+        getChildren().stream().filter(PanelSwitch.class::isInstance).map(PanelSwitch.class::cast)
+                .filter(power -> power.getControl() == Control.DEVICE_ON).forEach(power -> power.valueProperty()
+                        .subscribe(on -> this.lamp.pseudoClassStateChanged(OFF, on.doubleValue() < 0.5)));
         newViewModel.cablesProperty().subscribe(this::drawCables);
         newViewModel.chosenJackProperty().subscribe(this::drawCables);
         newViewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));

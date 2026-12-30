@@ -54,6 +54,13 @@ public final class Envelope {
         return 1 - Math.exp(-1 / Math.max(constant * this.sampleRate, 1));
     }
 
+    /// Falls to 0 at once. If the gate is open, the attack starts again.
+    public void reset() {
+        this.level = 0;
+        this.gate = false;
+        this.rising = false;
+    }
+
     /// Computes the next level.
     ///
     /// @param open    whether the gate is open

@@ -2,7 +2,6 @@ package name.ulbricht.vco2.view;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import javafx.animation.AnimationTimer;
 import javafx.css.PseudoClass;
@@ -10,22 +9,16 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 
-import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Scale;
 
 /// The sequencer with a knob, a switch and a lamp for each step.
 public final class SequencerPane extends Pane {
 
     private static final PseudoClass LIT = PseudoClass.getPseudoClass("lit");
-
-    @FXML
-    private ToggleButton startButton;
-    @FXML
-    private Label tempoLabel;
 
     /// What is above and below the knobs, by step.
     private final List<Node> lamps = new ArrayList<>();
@@ -47,7 +40,7 @@ public final class SequencerPane extends Pane {
         for (final var child : getChildren()) {
             if (child instanceof final Circle lamp) {
                 this.lamps.add(lamp);
-            } else if (child instanceof final Label label && label != this.tempoLabel) {
+            } else if (child instanceof final Label label) {
                 this.noteLabels.add(label);
             }
         }
@@ -66,27 +59,17 @@ public final class SequencerPane extends Pane {
     void connect(final MainViewModel newViewModel) {
         this.viewModel = newViewModel;
         PanelControls.connect(this, newViewModel);
-        bindText(this.tempoLabel, Control.TEMPO);
-        for (var step = 0; step < this.noteLabels.size(); step++) {
-            bindText(this.noteLabels.get(step), Control.step(step));
+        for (final var child : getChildren()) {
+            if (child instanceof final PanelControl knob && knob.getControl().scale() == Scale.STEP) {
+                // the knob follows the chosen device
+                knob.valueProperty().subscribe(position -> showNote(knob.getControl(), position.doubleValue()));
+            }
         }
-        this.startButton.selectedProperty().subscribe(newViewModel::setSequencerRunning);
         newViewModel.marksProperty().subscribe(marks -> Hint.show(this, marks));
-        newViewModel.lessons().stepProperty().subscribe(this::prepare);
     }
 
-    private void prepare(final Optional<LessonStep> step) {
-        final var sequenced = step.filter(LessonStep::isSequenced).isPresent();
-        Hint.mark(this.startButton, sequenced);
-        if (step.isPresent() && !sequenced) {
-            // it would keep the keys from sounding
-            this.startButton.setSelected(false);
-        }
-    }
-
-    private void bindText(final Label label, final Control control) {
-        label.textProperty().bind(this.viewModel.positionProperty(control)
-                .map(position -> ControlTexts.value(control, position.doubleValue())));
+    private void showNote(final Control step, final double position) {
+        this.noteLabels.get(step.ordinal() - Control.STEP_1.ordinal()).setText(ControlTexts.value(step, position));
     }
 
     /// Lights the lamp of the step that is played.

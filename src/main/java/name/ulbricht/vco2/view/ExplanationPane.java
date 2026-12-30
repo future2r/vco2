@@ -1,8 +1,11 @@
 package name.ulbricht.vco2.view;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
@@ -12,6 +15,7 @@ import javafx.scene.layout.VBox;
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.library.Point;
 import name.ulbricht.vco2.library.Sound;
+import name.ulbricht.vco2.patch.Device;
 
 /// Explains how the loaded sound is made. It takes no room while it is closed.
 public final class ExplanationPane extends VBox {
@@ -48,11 +52,32 @@ public final class ExplanationPane extends VBox {
     private void showPoint(final Point point) {
         if (!this.listed.equals(Optional.of(point.sound()))) {
             this.listed = Optional.of(point.sound());
-            this.pointBox.getChildren().setAll(point.sound().points().stream().map(this::entry).toList());
+            this.pointBox.getChildren().setAll(entries(point.sound()));
             this.scrollPane.setVvalue(0);
         }
-        this.pointBox.getChildren().forEach(entry ->
-                ((ToggleButton) entry.lookup(".toggle-button")).setSelected(point.equals(entry.getUserData())));
+        for (final var entry : this.pointBox.getChildren()) {
+            if (entry.lookup(".toggle-button") instanceof final ToggleButton button) {
+                button.setSelected(point.equals(entry.getUserData()));
+            }
+        }
+    }
+
+    /// Lists the points, in a piece below the names of the devices they are about.
+    private List<Node> entries(final Sound sound) {
+        final var entries = new ArrayList<Node>();
+        final var devices = sound.piece().devices();
+        final var several = devices.stream().filter(Device::isOn).count() > 1;
+        var device = -1;
+        for (final var point : sound.points()) {
+            if (several && point.marks().device() != device) {
+                device = point.marks().device();
+                final var heading = new Label(Messages.format("status.device", device + 1, devices.get(device).name()));
+                heading.getStyleClass().add("point-device");
+                entries.add(heading);
+            }
+            entries.add(entry(point));
+        }
+        return entries;
     }
 
     private VBox entry(final Point point) {

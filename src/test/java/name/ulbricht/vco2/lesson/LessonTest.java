@@ -10,7 +10,7 @@ import name.ulbricht.vco2.dsp.Signal;
 import name.ulbricht.vco2.engine.Player;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
-import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 import name.ulbricht.vco2.patch.Scale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -132,8 +132,11 @@ class LessonTest {
     void theCableBuildsTheStaircase() {
         final var start = start(Lesson.CABLES, 0);
         assertEquals(1, differentPitches(start));
-        assertTrue(differentPitches(start.withCable(Jack.VCO2_SAWTOOTH, Jack.HOLD_IN)) > 5);
-        assertEquals(start.withCable(Jack.VCO2_SAWTOOTH, Jack.HOLD_IN), start(Lesson.CABLES, 1));
+        final var device = start.device(0);
+        final var plugged = start.with(0,
+                device.withPatch(device.patch().withCable(Jack.VCO2_SAWTOOTH, Jack.HOLD_IN)));
+        assertTrue(differentPitches(plugged) > 5);
+        assertEquals(plugged, start(Lesson.CABLES, 1));
     }
 
     @Test
@@ -144,7 +147,7 @@ class LessonTest {
         // the bass sounds an octave below the key
         assertEquals(32.7, first.part(0, 0.4).strongestFrequency(), 2);
         // the fifth step begins with the second beat
-        final var beat = 60 / Scale.TEMPO.toValue(monotone.get(Control.TEMPO));
+        final var beat = 60 / Scale.TEMPO.toValue(monotone.get(0, Control.TEMPO));
         final var step = beat / 4;
         assertTrue(changed.part(beat, beat + step).amplitude(32.7)
                 < first.part(beat, beat + step).amplitude(32.7) / 3, "the pitch stays");
@@ -185,22 +188,22 @@ class LessonTest {
     }
 
     /// Plays the beginning of the sequence.
-    private static Signal sequence(final Patch patch) {
-        final var player = new Player(patch);
-        player.engine().setSequencerRunning(true);
+    private static Signal sequence(final Piece piece) {
+        final var player = new Player(piece);
+        player.engine().setRunning(true);
         return player.play(4);
     }
 
-    private static Player.Stereo chord(final Patch patch) {
-        final var player = new Player(patch);
-        List.of(48, 52, 55).forEach(player.engine()::press);
+    private static Player.Stereo chord(final Piece piece) {
+        final var player = new Player(piece);
+        List.of(48, 52, 55).forEach(key -> player.engine().press(0, key));
         player.play(1);
         return player.playStereo(1.5);
     }
 
     /// Returns how much the channels differ, compared with one of them.
-    private static double width(final Patch patch) {
-        final var stereo = chord(patch);
+    private static double width(final Piece piece) {
+        final var stereo = chord(piece);
         final var left = stereo.left().samples();
         final var right = stereo.right().samples();
         var difference = 0.0;
@@ -211,38 +214,38 @@ class LessonTest {
     }
 
     /// Returns the volume after a short chord has faded.
-    private static double afterChord(final Patch patch) {
-        final var player = new Player(patch);
-        player.engine().press(A3);
+    private static double afterChord(final Piece piece) {
+        final var player = new Player(piece);
+        player.engine().press(0, A3);
         player.play(0.3);
-        player.engine().release(A3);
+        player.engine().release(0, A3);
         player.play(0.5);
         return player.play(1.5).rms();
     }
 
-    private static Patch start(final Lesson lesson, final int index) {
+    private static Piece start(final Lesson lesson, final int index) {
         return new LessonStep(lesson, index).start();
     }
 
     /// Plays a held key from its start.
-    private static Signal attack(final Patch patch) {
-        final var player = new Player(patch);
-        player.engine().press(A3);
+    private static Signal attack(final Piece piece) {
+        final var player = new Player(piece);
+        player.engine().press(0, A3);
         return player.play(1.5);
     }
 
     /// Plays a held key after its attack.
-    private static Signal play(final Patch patch) {
-        final var player = new Player(patch);
-        player.engine().press(A3);
+    private static Signal play(final Piece piece) {
+        final var player = new Player(piece);
+        player.engine().press(0, A3);
         player.play(0.5);
         return player.play(1.5);
     }
 
     /// Returns how much the volume changes, compared with its mean.
-    private static double unevenness(final Patch patch) {
+    private static double unevenness(final Piece piece) {
         final var volumes = new ArrayList<Double>();
-        final var signal = play(patch);
+        final var signal = play(piece);
         for (var time = 0.0; time < 1.4; time += 0.05) {
             volumes.add(signal.part(time, time + 0.05).rms());
         }
@@ -255,9 +258,9 @@ class LessonTest {
         return signal.power(500, 10_000) / signal.power(20, 10_000);
     }
 
-    private static long differentPitches(final Patch patch) {
-        final var player = new Player(patch.with(Control.ECHO_ON, 0).with(Control.REVERB_LEFT, 0));
-        player.engine().press(A3);
+    private static long differentPitches(final Piece piece) {
+        final var player = new Player(piece.with(Control.ECHO_ON, 0).with(Control.REVERB_LEFT, 0));
+        player.engine().press(0, A3);
         player.play(0.5);
         final var signal = player.play(3);
         final var pitches = new ArrayList<Long>();

@@ -51,7 +51,8 @@ public final class Vco2App extends Application {
         final var settings = this.store.load();
         final var loader = MainView.load(this.engine);
         final Parent root = loader.getRoot();
-        this.sounds = loader.<MainViewController>getController().getViewModel().sounds();
+        final var viewModel = loader.<MainViewController>getController().getViewModel();
+        this.sounds = viewModel.sounds();
         this.sounds.setRecentFiles(settings.recent());
         this.stage = primaryStage;
 
@@ -63,7 +64,7 @@ public final class Vco2App extends Application {
         primaryStage.titleProperty().bind(this.sounds.nameProperty()
                 .map(name -> Messages.format("application.windowTitle", name, Messages.format("application.title"))));
         primaryStage.setOnCloseRequest(event -> {
-            if (!this.sounds.confirmClose()) {
+            if (!viewModel.confirmExit()) {
                 event.consume();
             }
         });

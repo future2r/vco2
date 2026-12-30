@@ -44,10 +44,10 @@ class SamplesTest {
     void record(final Sound sound) throws IOException {
         final var folder = Files.createDirectories(Path.of(System.getProperty("samples")));
         final var name = sound.name().toLowerCase(Locale.ROOT).replace('_', '-');
-        final var player = new Player(sound.load());
+        final var player = new Player(sound.piece());
         final var recorder = new Recorder(player);
         switch (sound) {
-            case OXYGENE_LEAD, SINGING_LEAD, BASIC, POPCORN, MAGIC_FLY, SUPERNATURE, AXEL_F ->
+            case OXYGENE_LEAD, SINGING_LEAD, BASIC, POPCORN, MAGIC_FLY, SUPERNATURE ->
                 recorder.play(List.of(new Tone(0.7, 0.05, 57), new Tone(0.3, 0.05, 64), new Tone(1.1, 0.1, 62),
                         new Tone(0.3, 0.05, 60), new Tone(0.3, 0.05, 59), new Tone(1.6, 0.2, 60),
                         new Tone(0.3, 0.05, 69), new Tone(2.2, 0, 67)));
@@ -61,17 +61,17 @@ class SamplesTest {
                     new Tone(4, 0, 52)));
             case SYNTHETIC_DRUM -> recorder.play(List.of(new Tone(0.4, 0.1, 45), new Tone(0.4, 0.1, 45),
                     new Tone(0.2, 0.05, 57), new Tone(0.2, 0.05, 52), new Tone(0.4, 0.1, 45), new Tone(0.9, 0.1, 40)));
-            case SEQUENCER_BASS, EQUINOXE_SEQUENCE, ON_THE_RUN, PULSTAR, I_FEEL_LOVE, CHASE, CROCKETTS_THEME,
+            case SEQUENCER_BASS, EQUINOXE, ON_THE_RUN, PULSTAR, I_FEEL_LOVE, CHASE, CROCKETTS_THEME, AXEL_F,
                  STRANGER_THINGS -> {
-                player.engine().setSequencerRunning(true);
+                player.engine().setRunning(true);
                 recorder.rest(7.75);
-                player.engine().move(Control.RHYTHM_ON, 1);
+                player.engine().move(0, Control.RHYTHM_ON, 1);
                 // only heard if the strings are on
-                List.of(48, 60, 63, 67).forEach(player.engine()::press);
+                List.of(48, 60, 63, 67).forEach(key -> player.engine().press(0, key));
                 recorder.rest(7.75);
-                player.engine().move(Control.RHYTHM_ON, 0);
-                player.engine().releaseAll();
-                player.engine().setSequencerRunning(false);
+                player.engine().move(0, Control.RHYTHM_ON, 0);
+                player.engine().releaseAll(0);
+                player.engine().setRunning(false);
             }
             default -> recorder.rest(12);
         }
@@ -125,10 +125,10 @@ class SamplesTest {
         void play(final List<Tone> tones) {
             for (final var tone : tones) {
                 for (final var key : tone.keys()) {
-                    this.player.engine().press(key);
+                    this.player.engine().press(0, key);
                 }
                 rest(tone.seconds());
-                this.player.engine().releaseAll();
+                this.player.engine().releaseAll(0);
                 if (tone.pause() > 0) {
                     rest(tone.pause());
                 }

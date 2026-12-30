@@ -10,6 +10,7 @@ import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 
 /// The lessons of the introduction, in their order.
 public enum Lesson {
@@ -58,9 +59,9 @@ public enum Lesson {
 
     /// Cables that replace the connections inside the instrument.
     CABLES(
-            plug(withoutCables(Sound.STAIRCASE.load()), Jack.VCO2_SAWTOOTH, Jack.HOLD_IN),
-            turn(Sound.STAIRCASE.load(), Control.VCO2_FREQUENCY, Control.HOLD_RATE, Control.VCO1_FM_HOLD),
-            plug(Sound.STAIRCASE.load().with(Control.VCF_FREQUENCY, 0.35).with(Control.VCF_RESONANCE, 0.7),
+            plug(withoutCables(Sound.STAIRCASE.patch()), Jack.VCO2_SAWTOOTH, Jack.HOLD_IN),
+            turn(Sound.STAIRCASE.patch(), Control.VCO2_FREQUENCY, Control.HOLD_RATE, Control.VCO1_FM_HOLD),
+            plug(Sound.STAIRCASE.patch().with(Control.VCF_FREQUENCY, 0.35).with(Control.VCF_RESONANCE, 0.7),
                     Jack.HOLD, Jack.VCF_FM_IN_1)),
 
     /// A sequence that plays on its own.
@@ -69,7 +70,7 @@ public enum Lesson {
             sequence(monotone(), Control.STEP_5, Control.STEP_9, Control.STEP_13),
             sequence(evenSequence(), Control.GATE_2, Control.GATE_5, Control.GATE_8, Control.GATE_10,
                     Control.GATE_14),
-            sequence(Sound.SEQUENCER_BASS.load(), Control.VCF_FREQUENCY, Control.VCF_RESONANCE)),
+            sequence(Sound.SEQUENCER_BASS.piece(), Control.VCF_FREQUENCY, Control.VCF_RESONANCE)),
 
     /// Chords, and what makes them wide.
     STRINGS(
@@ -97,19 +98,19 @@ public enum Lesson {
     }
 
     private static Exercise turn(final Patch start, final Control... controls) {
-        return new Exercise(start, Set.of(controls), Set.of(), false);
+        return new Exercise(Piece.of(start), Set.of(controls), Set.of(), false);
     }
 
-    private static Exercise sequence(final Patch start, final Control... controls) {
+    private static Exercise sequence(final Piece start, final Control... controls) {
         return new Exercise(start, Set.of(controls), Set.of(), true);
     }
 
     private static Exercise plug(final Patch start, final Jack... jacks) {
-        return new Exercise(start, Set.of(), Set.of(jacks), false);
+        return new Exercise(Piece.of(start), Set.of(), Set.of(jacks), false);
     }
 
     private static Patch basic() {
-        return Sound.BASIC.load();
+        return Sound.BASIC.patch();
     }
 
     /// The basic sound with a filter that stands still and lets almost everything through.
@@ -131,25 +132,25 @@ public enum Lesson {
     }
 
     /// The bass of the library without its pauses.
-    private static Patch evenSequence() {
-        var patch = Sound.SEQUENCER_BASS.load();
+    private static Piece evenSequence() {
+        var piece = Sound.SEQUENCER_BASS.piece();
         for (var step = 0; step < Engine.STEPS; step++) {
-            patch = patch.with(Control.gate(step), 1);
+            piece = piece.with(Control.gate(step), 1);
         }
-        return patch;
+        return piece;
     }
 
-    private static Patch monotone() {
-        var patch = evenSequence();
+    private static Piece monotone() {
+        var piece = evenSequence();
         for (var step = 0; step < Engine.STEPS; step++) {
-            patch = patch.with(Control.step(step), 0);
+            piece = piece.with(Control.step(step), 0);
         }
-        return patch;
+        return piece;
     }
 
     /// Strings with one octave and without any effect. They come and go quickly.
     private static Patch strings() {
-        return Sound.OXYGENE_STRINGS.load().with(Control.STRINGS_16, 0).with(Control.STRINGS_4, 0)
+        return Sound.OXYGENE_STRINGS.patch().with(Control.STRINGS_16, 0).with(Control.STRINGS_4, 0)
                 .with(Control.STRINGS_ATTACK, 0.3).with(Control.STRINGS_RELEASE, 0.4)
                 .with(Control.STRINGS_ENSEMBLE, 0).with(Control.PHASER_ON, 0).with(Control.ECHO_ON, 0);
     }
@@ -183,10 +184,10 @@ public enum Lesson {
 
     /// What is tried out in a step.
     ///
-    /// @param start     the patch to start with
+    /// @param start     the piece to start with
     /// @param controls  the controls to move
     /// @param jacks     the jacks to use
     /// @param sequenced whether the sequencer plays, instead of the keyboard
-    record Exercise(Patch start, Set<Control> controls, Set<Jack> jacks, boolean sequenced) {
+    record Exercise(Piece start, Set<Control> controls, Set<Jack> jacks, boolean sequenced) {
     }
 }

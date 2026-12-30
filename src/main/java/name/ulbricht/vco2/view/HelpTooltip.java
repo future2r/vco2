@@ -52,7 +52,7 @@ public final class HelpTooltip extends Tooltip {
     private static String topic(final Control control) {
         return switch (control.scale()) {
             case STEP -> "STEP";
-            case SWITCH -> control.compareTo(Control.GATE_1) < 0 ? control.name() : "GATE";
+            case SWITCH -> control.compareTo(Control.GATE_1) < 0 || control.isMixer() ? control.name() : "GATE";
             default -> control.name();
         };
     }

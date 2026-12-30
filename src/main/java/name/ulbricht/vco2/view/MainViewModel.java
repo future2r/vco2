@@ -1,14 +1,22 @@
 package name.ulbricht.vco2.view;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
 
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 
 import name.ulbricht.vco2.Messages;
@@ -17,70 +25,141 @@ import name.ulbricht.vco2.engine.ScopeBuffer;
 import name.ulbricht.vco2.lesson.LessonStep;
 import name.ulbricht.vco2.library.Point;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 
 /// The state of the main window and its commands. It passes every change on to the engine and needs no running JavaFX.
+///
+/// One of the devices is the chosen one: the panel and the units below it show it, and the keys play it.
 public final class MainViewModel {
 
     private final Engine engine;
-    private final Map<Control, DoubleProperty> positions = new EnumMap<>(Control.class);
+    private final Dialogs dialogs;
+    private final Map<Control, DoubleProperty> commonPositions = new EnumMap<>(Control.class);
+    private final List<Map<Control, DoubleProperty>> devicePositions = new ArrayList<>();
+    private final ReadOnlyObjectWrapper<Piece> piece =
+            new ReadOnlyObjectWrapper<>(this, "piece", Piece.of(Patch.INITIAL));
+    private final ReadOnlyIntegerWrapper device = new ReadOnlyIntegerWrapper(this, "device", 0);
     private final ReadOnlyObjectWrapper<Map<Jack, Jack>> cables =
             new ReadOnlyObjectWrapper<>(this, "cables", Map.of());
     private final ReadOnlyObjectWrapper<Optional<Jack>> chosenJack =
             new ReadOnlyObjectWrapper<>(this, "chosenJack", Optional.empty());
-    private final ReadOnlyObjectWrapper<Patch> patch = new ReadOnlyObjectWrapper<>(this, "patch", Patch.INITIAL);
+    private final BooleanProperty running = new SimpleBooleanProperty(this, "running");
     private final ReadOnlyStringWrapper status = new ReadOnlyStringWrapper(this, "status", "");
 
-    /// Whether a whole patch is being set, which does not describe every control.
+    /// Whether a whole piece is being set, which does not describe every control.
     private boolean loading;
 
+    private final KeysViewModel keys;
     private final SoundViewModel sounds;
+    private final RecordingViewModel recording;
     private final LessonViewModel lessons;
     private final ExplanationViewModel explanation;
     private final ReadOnlyObjectWrapper<Marks> marks = new ReadOnlyObjectWrapper<>(this, "marks", Marks.NONE);
 
     /// Creates the state of a new window with the first sound of the library.
     ///
-    /// @param engine  plays the patch
+    /// @param engine  plays the piece
     /// @param dialogs asks the user
     public MainViewModel(final Engine engine, final Dialogs dialogs) {
         this.engine = engine;
-        for (final var control : Control.values()) {
-            final var position = new SimpleDoubleProperty(this, control.name(), control.initial());
-            this.positions.put(control, position);
-            position.subscribe((_, value) -> move(control, value.doubleValue()));
+        this.dialogs = dialogs;
+        for (var number = 0; number < Piece.DEVICES; number++) {
+            this.devicePositions.add(new EnumMap<>(Control.class));
         }
+        for (final var control : Control.values()) {
+            if (control.isCommon()) {
+                this.commonPositions.put(control, position(0, control));
+            } else {
+                for (var number = 0; number < Piece.DEVICES; number++) {
+                    this.devicePositions.get(number).put(control, position(number, control));
+                }
+            }
+        }
+        this.keys = new KeysViewModel(this, engine);
         this.sounds = new SoundViewModel(this, dialogs);
+        this.recording = new RecordingViewModel(engine, dialogs, this.sounds);
         this.lessons = new LessonViewModel(this.sounds);
-        this.explanation = new ExplanationViewModel(this.sounds, this.lessons);
-        this.lessons.stepProperty().subscribe(this::mark);
+        this.explanation = new ExplanationViewModel(this, this.sounds, this.lessons);
+        this.running.subscribe((_, isRunning) -> run(isRunning));
+        this.lessons.stepProperty().subscribe(step -> {
+            if (step.isPresent() && !step.get().isSequenced()) {
+                // it would keep the keys from sounding
+                this.running.set(false);
+            }
+            mark();
+        });
         this.explanation.pointProperty().subscribe(this::mark);
+        this.device.subscribe(this::mark);
+    }
+
+    private DoubleProperty position(final int number, final Control control) {
+        final var position = new SimpleDoubleProperty(this, control.name(), control.initial());
+        position.subscribe((_, value) -> move(number, control, value.doubleValue()));
+        return position;
     }
 
     private void mark() {
         this.marks.set(this.lessons.stepProperty().get().map(LessonStep::marks)
-                .or(() -> this.explanation.pointProperty().get().map(Point::marks)).orElse(Marks.NONE));
+                .filter(lesson -> lesson.device() == getDevice())
+                .or(() -> this.explanation.pointProperty().get().filter(this.explanation::fits)
+                        .map(Point::marks)).orElse(Marks.NONE));
     }
 
-    private void move(final Control control, final double position) {
-        this.engine.move(control, position);
+    private void move(final int number, final Control control, final double position) {
+        this.engine.move(number, control, position);
         if (!this.loading) {
-            this.patch.set(this.patch.get().with(control, position));
-            this.status.set(ControlTexts.describe(control, moved -> this.positions.get(moved).get()));
+            this.piece.set(this.piece.get().with(number, control, position));
+            this.status.set(ControlTexts.describe(control, moved -> positionProperty(number, moved).get()));
         }
     }
 
-    /// Returns the position of a control.
+    /// Returns the position of a control of any device.
+    ///
+    /// @param number  the number of the device from 0; does not matter for a shared control
+    /// @param control the control
+    /// @return the property, from 0 to 1
+    public DoubleProperty positionProperty(final int number, final Control control) {
+        return control.isCommon() ? this.commonPositions.get(control) : this.devicePositions.get(number).get(control);
+    }
+
+    /// Returns the position of a shared control or one of the device that is chosen now.
     ///
     /// @param control the control
     /// @return the property, from 0 to 1
     public DoubleProperty positionProperty(final Control control) {
-        return this.positions.get(control);
+        return positionProperty(getDevice(), control);
     }
 
-    /// Returns the plugged cables.
+    /// Returns the number of the chosen device.
+    ///
+    /// @return the property, from 0
+    public ReadOnlyIntegerProperty deviceProperty() {
+        return this.device.getReadOnlyProperty();
+    }
+
+    /// {@return the number of the chosen device from 0}
+    public int getDevice() {
+        return this.device.get();
+    }
+
+    /// Chooses a device. Keys that are held at the one before are released.
+    ///
+    /// @param number the number from 0
+    public void chooseDevice(final int number) {
+        if (number != getDevice()) {
+            this.keys.releaseAll();
+            this.chosenJack.set(Optional.empty());
+            this.device.set(number);
+            this.cables.set(getPatch().cables());
+            this.status.set(Messages.format("status.device", number + 1, this.piece.get().device(number).name()));
+        }
+    }
+
+    /// Returns the plugged cables of the chosen device.
     ///
     /// @return the property with an unchangeable map from input to output
     public ReadOnlyObjectProperty<Map<Jack, Jack>> cablesProperty() {
@@ -106,21 +185,36 @@ public final class MainViewModel {
         return this.engine.scope();
     }
 
-    /// {@return the positions of all controls and the cables}
+    /// {@return the positions of all controls and the cables of the chosen device}
     public Patch getPatch() {
-        return this.patch.get();
+        return this.piece.get().device(getDevice()).patch();
     }
 
-    /// Returns the positions of all controls and the cables.
+    /// {@return everything that is set}
+    public Piece getPiece() {
+        return this.piece.get();
+    }
+
+    /// Returns everything that is set.
     ///
     /// @return the property, never `null`
-    public ReadOnlyObjectProperty<Patch> patchProperty() {
-        return this.patch.getReadOnlyProperty();
+    public ReadOnlyObjectProperty<Piece> pieceProperty() {
+        return this.piece.getReadOnlyProperty();
+    }
+
+    /// {@return the keys and the held chords}
+    public KeysViewModel keys() {
+        return this.keys;
     }
 
     /// {@return the sounds of the library and the files}
     public SoundViewModel sounds() {
         return this.sounds;
+    }
+
+    /// {@return the recording}
+    public RecordingViewModel recording() {
+        return this.recording;
     }
 
     /// {@return the introduction}
@@ -133,6 +227,17 @@ public final class MainViewModel {
         return this.explanation;
     }
 
+    /// Ends the recording and asks whether to save, before the application ends.
+    ///
+    /// @return `true` if it may end
+    public boolean confirmExit() {
+        if (!this.sounds.confirmClose()) {
+            return false;
+        }
+        this.recording.stop();
+        return true;
+    }
+
     /// Returns what the introduction or the explanation is about at the moment.
     ///
     /// @return the property, never `null`
@@ -140,25 +245,70 @@ public final class MainViewModel {
         return this.marks.getReadOnlyProperty();
     }
 
-    /// Sets all controls and cables.
+    /// Sets everything.
     ///
-    /// @param newPatch the patch
-    public void setPatch(final Patch newPatch) {
+    /// @param newPiece the piece
+    public void setPiece(final Piece newPiece) {
+        final var before = this.piece.get();
         this.loading = true;
         try {
-            newPatch.positions().forEach((control, position) -> this.positions.get(control).set(position));
+            newPiece.common().forEach((control, position) -> positionProperty(control).set(position));
+            for (var number = 0; number < Piece.DEVICES; number++) {
+                final var positions = this.devicePositions.get(number);
+                final var patch = newPiece.device(number).patch();
+                patch.positions().forEach((control, position) -> positions.get(control).set(position));
+                this.engine.connect(number, patch.cables());
+            }
         } finally {
             this.loading = false;
         }
         this.chosenJack.set(Optional.empty());
-        setCables(newPatch);
+        this.piece.set(newPiece);
+        this.cables.set(getPatch().cables());
+        this.keys.replaceChords(before);
+        this.status.set(Messages.format("status.patching"));
     }
 
-    private void setCables(final Patch newPatch) {
-        this.engine.connect(newPatch.cables());
-        this.cables.set(newPatch.cables());
-        this.patch.set(newPatch);
-        this.status.set(Messages.format("status.patching"));
+    /// Sets a device and leaves the others as they are.
+    ///
+    /// @param number    the number from 0
+    /// @param newDevice the device
+    public void setDevice(final int number, final Device newDevice) {
+        setPiece(this.piece.get().with(number, newDevice));
+    }
+
+    /// Notes which chord a device holds. The engine plays it already.
+    ///
+    /// @param number the number of the device from 0
+    /// @param chord  the keys
+    void setHeld(final int number, final Set<Integer> chord) {
+        final var current = this.piece.get();
+        this.piece.set(current.with(number, current.device(number).withHeld(chord)));
+    }
+
+    /// Lets the user change the name of the chosen device.
+    public void askForName() {
+        this.dialogs.askForName(this.piece.get().device(getDevice()).name())
+                .ifPresent(name -> rename(getDevice(), name));
+    }
+
+    /// Changes the name of a device.
+    ///
+    /// @param number the number from 0
+    /// @param name   the name; an empty one is ignored
+    public void rename(final int number, final String name) {
+        final var current = this.piece.get();
+        final var renamed = current.device(number).withName(name);
+        if (!renamed.name().isEmpty()) {
+            this.piece.set(current.with(number, renamed));
+        }
+    }
+
+    /// Sets all controls and cables of the chosen device.
+    ///
+    /// @param newPatch the patch
+    public void setPatch(final Patch newPatch) {
+        setDevice(getDevice(), this.piece.get().device(getDevice()).withPatch(newPatch));
     }
 
     /// Chooses a jack. The second jack completes a cable, if one is an output and the other one an input. An input that
@@ -172,8 +322,7 @@ public final class MainViewModel {
         } else if (first.filter(jack::equals).isPresent()) {
             plug(Optional.empty());
         } else if (this.cables.get().containsKey(jack)) {
-            plug(Optional.empty());
-            setCables(getPatch().withoutCable(jack));
+            setPatch(getPatch().withoutCable(jack));
         } else {
             start(jack);
         }
@@ -190,7 +339,7 @@ public final class MainViewModel {
     public void pull(final Jack jack) {
         final var output = this.cables.get().get(jack);
         if (output != null) {
-            setCables(getPatch().withoutCable(jack));
+            setPatch(getPatch().withoutCable(jack));
             start(output);
         } else {
             start(jack);
@@ -207,29 +356,47 @@ public final class MainViewModel {
         if (first.isPresent() && jack.isPresent() && first.get().isInput() != jack.get().isInput()) {
             final var input = first.get().isInput() ? first.get() : jack.get();
             final var output = first.get().isInput() ? jack.get() : first.get();
-            setCables(getPatch().withCable(output, input));
+            setPatch(getPatch().withCable(output, input));
         }
     }
 
-    /// Pulls out all cables.
+    /// Pulls out all cables of the chosen device.
     public void unplugAll() {
-        plug(Optional.empty());
-        setCables(new Patch(getPatch().positions(), Map.of()));
+        setPatch(new Patch(getPatch().positions(), Map.of()));
     }
 
-    /// Starts the sequencer with its first step, or stops it.
+    /// Returns whether the sequencers and the rhythm run. The view starts and stops them here.
     ///
-    /// @param running whether it runs
-    public void setSequencerRunning(final boolean running) {
-        this.engine.setSequencerRunning(running);
+    /// @return the property
+    public BooleanProperty runningProperty() {
+        return this.running;
     }
 
-    /// {@return the step the sequencer plays, from 0, or -1 while it stands}
+    private void run(final boolean isRunning) {
+        if (isRunning && isIdle()) {
+            // starting must be heard: this is no change the user has to save
+            IntStream.concat(IntStream.of(getDevice()), IntStream.range(0, Piece.DEVICES))
+                    .filter(number -> this.piece.get().device(number).isOn()).findFirst().ifPresent(number ->
+                            this.sounds.keepClean(() -> positionProperty(number, Control.DEVICE_SEQUENCED).set(1)));
+        }
+        this.engine.setRunning(isRunning);
+        this.keys.playChords(isRunning);
+    }
+
+    /// Finds out whether nothing would be heard after the start.
+    private boolean isIdle() {
+        final var current = this.piece.get();
+        return current.get(0, Control.RHYTHM_ON) < 0.5 && IntStream.range(0, Piece.DEVICES).noneMatch(number ->
+                current.device(number).isOn() && (current.get(number, Control.DEVICE_SEQUENCED) > 0.5
+                        || !current.device(number).held().isEmpty()));
+    }
+
+    /// {@return the step the sequencers play, from 0, or -1 while they stand}
     public int sequencerStep() {
         return this.engine.step();
     }
 
-    /// Sets all steps of the sequencer to the lowest key and lets none of them sound.
+    /// Sets all steps of the sequencer of the chosen device to the lowest key and lets none of them sound.
     public void clearSequence() {
         for (var step = 0; step < Engine.STEPS; step++) {
             positionProperty(Control.step(step)).set(0);
@@ -237,29 +404,10 @@ public final class MainViewModel {
         }
     }
 
-    /// Presses a key.
-    ///
-    /// @param key the MIDI note number
-    public void press(final int key) {
-        this.engine.press(key);
-    }
-
-    /// Releases a key.
-    ///
-    /// @param key the MIDI note number
-    public void release(final int key) {
-        this.engine.release(key);
-    }
-
-    /// Releases all keys and the button for the manual start.
-    public void releaseAll() {
-        this.engine.releaseAll();
-    }
-
-    /// Starts the envelopes by hand, as long as the button is held.
+    /// Starts the envelopes of the chosen device by hand, as long as the button is held.
     ///
     /// @param held whether it is held
     public void setManualStart(final boolean held) {
-        this.engine.setManualStart(held);
+        this.engine.setManualStart(getDevice(), held);
     }
 }

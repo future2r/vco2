@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import name.ulbricht.vco2.view.HelpTooltip?>
 <?import name.ulbricht.vco2.view.KeyboardView?>
 <?import name.ulbricht.vco2.view.Knob?>
 <?import name.ulbricht.vco2.view.PanelToggle?>
 <?import name.ulbricht.vco2.view.Print?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
 
 <fx:root type="javafx.scene.layout.Pane" styleClass="panel" prefWidth="1784" prefHeight="225"
     xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
@@ -13,6 +15,12 @@
     <Knob control="KEYBOARD_INTERVAL" layoutX="34" layoutY="34" prefWidth="52" prefHeight="52" />
     <Print centerX="163" centerY="42" text="TONE&#10;INTERVAL" />
     <PanelToggle control="KEYBOARD_FIXED" text="FIXED" layoutX="212" layoutY="20" prefWidth="84" prefHeight="44" />
+    <ToggleButton fx:id="holdButton" styleClass="panel-toggle" text="HOLD" layoutX="212" layoutY="70" prefWidth="84"
+        prefHeight="38">
+        <tooltip>
+            <HelpTooltip text="%help.hold" />
+        </tooltip>
+    </ToggleButton>
     <Print centerX="96" centerY="125" text="TUNING" />
     <Knob control="KEYBOARD_TUNING" layoutX="70" layoutY="138" prefWidth="52" prefHeight="52" />
     <Print centerX="222" centerY="125" text="PORTAMENTO" />

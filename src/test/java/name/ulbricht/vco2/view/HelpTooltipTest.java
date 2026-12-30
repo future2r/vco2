@@ -11,6 +11,7 @@ import java.util.Set;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonBase;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
@@ -30,7 +31,8 @@ class HelpTooltipTest {
     @Test
     void everyTextBelongsToAControlOrJack() throws Exception {
         Fx.run(() -> {
-            final var expected = new HashSet<>(Set.of("help.source", "help.start", "help.sequencer", "help.clear",
+            final var expected = new HashSet<>(Set.of("help.source", "help.start", "help.clear", "help.run",
+                    "help.record", "help.device", "help.rhythms", "help.hold",
                     "help.control.STEP", "help.control.GATE"));
             Arrays.stream(Control.values()).peek(HelpTooltip::of).map(Enum::name)
                     .filter(name -> !name.matches("(STEP|GATE)_\\d+")).forEach(name ->
@@ -61,7 +63,8 @@ class HelpTooltipTest {
     @Test
     void everythingThatIsOperatedIsExplained() throws Exception {
         Fx.run(() -> {
-            final var panes = List.of(new PanelView(), new KeyboardPane(), new SequencerPane(), new EffectsPane());
+            final var panes = List.of(new PanelView(), new KeyboardPane(), new SequencerPane(), new EffectsPane(),
+                    new DevicePane(), new RhythmPane());
             panes.forEach(HelpTooltipTest::assertExplained);
         });
     }
@@ -72,6 +75,8 @@ class HelpTooltipTest {
                 final var help = assertInstanceOf(HelpTooltip.class,
                         ((javafx.scene.control.Control) child).getTooltip(), child.toString());
                 assertFalse(help.getText().isBlank());
+            } else if (child instanceof final HBox row) {
+                assertExplained(row);
             }
         }
     }

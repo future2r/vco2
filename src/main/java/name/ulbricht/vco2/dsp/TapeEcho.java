@@ -72,6 +72,14 @@ public final class TapeEcho {
         return Silence.settle(before + (sample - before) * this.lowPass, 0);
     }
 
+    /// Erases the tape.
+    public void clear() {
+        this.leftTape.clear();
+        this.rightTape.clear();
+        this.leftTone = 0;
+        this.rightTone = 0;
+    }
+
     /// {@return the last sample of the left side}
     public double left() {
         return this.left;

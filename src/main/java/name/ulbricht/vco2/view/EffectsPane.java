@@ -2,7 +2,7 @@ package name.ulbricht.vco2.view;
 
 import javafx.scene.layout.Pane;
 
-/// The strings, the effects and the rhythm.
+/// The strings and the effects.
 public final class EffectsPane extends Pane {
 
     /// Creates units that are not connected.

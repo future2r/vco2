@@ -8,7 +8,7 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import name.ulbricht.vco2.lesson.Lesson;
 import name.ulbricht.vco2.lesson.LessonStep;
 
-/// Where the user is in the introduction. Every step starts with its own patch.
+/// Where the user is in the introduction. Every step starts with its own piece.
 public final class LessonViewModel {
 
     private final SoundViewModel sounds;
@@ -20,7 +20,7 @@ public final class LessonViewModel {
 
     /// Creates a closed introduction.
     ///
-    /// @param sounds loads the patches
+    /// @param sounds loads the pieces
     LessonViewModel(final SoundViewModel sounds) {
         this.sounds = sounds;
     }
@@ -39,13 +39,13 @@ public final class LessonViewModel {
         }
     }
 
-    /// Closes the introduction. The patch stays as it is.
+    /// Closes the introduction. The piece stays as it is.
     public void close() {
         this.sounds.leaveExercise();
         this.step.set(Optional.empty());
     }
 
-    /// Shows a step and loads its patch, after asking whether to save the changes of a sound that is not part of an
+    /// Shows a step and loads its piece, after asking whether to save the changes of a sound that is not part of an
     /// exercise. If the user cancels, nothing changes.
     ///
     /// @param newStep the step
@@ -69,7 +69,7 @@ public final class LessonViewModel {
         this.step.get().flatMap(LessonStep::previous).ifPresent(this::show);
     }
 
-    /// Loads the patch of the step again.
+    /// Loads the piece of the step again.
     public void restart() {
         this.step.get().ifPresent(this::show);
     }

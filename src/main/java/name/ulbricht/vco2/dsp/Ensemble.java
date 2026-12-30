@@ -29,6 +29,11 @@ public final class Ensemble {
         this.line = new DelayLine((int) Math.ceil((DELAY + SLOW_SWING + FAST_SWING) * sampleRate) + 1);
     }
 
+    /// Forgets the voice.
+    public void clear() {
+        this.line.clear();
+    }
+
     /// Computes the next sample of both sides.
     ///
     /// @param input  the voice

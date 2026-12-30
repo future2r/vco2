@@ -5,20 +5,64 @@ import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.patch.Contents;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Marks;
 import name.ulbricht.vco2.patch.Patch;
 import name.ulbricht.vco2.patch.PatchFormat;
 import name.ulbricht.vco2.patch.PatchFormatException;
+import name.ulbricht.vco2.patch.Piece;
 
 /// The sounds of the library. Each one is a file beside this class; its texts are in the messages.
 ///
 /// They are starting points to turn on from: the original settings are not known.
 public enum Sound {
+
+    /// A piece in the manner of "Equinoxe": a sequence, strings, rain and a melody.
+    EQUINOXE(Group.PIECES, Play.SEQUENCER,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
+            turned(Control.VCF_RESONANCE),
+            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT),
+            turned(1, Control.STRINGS_ENSEMBLE, Control.PHASER_ON, Control.PHASER_RATE),
+            new Marks(2, Set.of(Control.GATE_KEYBOARD, Control.HOLD_RATE), Set.of(Jack.HOLD, Jack.GATE_IN)),
+            turned(3, Control.VCO1_FREQUENCY, Control.VCO3_FREQUENCY),
+            turned(3, Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT)),
+
+    /// A galloping bass under strings and a melody.
+    CHASE(Group.PIECES, Play.SEQUENCER,
+            turned(Control.GATE_2, Control.GATE_6, Control.GATE_10, Control.GATE_14),
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_SUSTAIN),
+            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2),
+            turned(1, Control.STRINGS_ENSEMBLE, Control.PHASER_ON, Control.PHASER_RATE),
+            turned(2, Control.VCF_RESONANCE, Control.VCF_FM_ADSR),
+            turned(2, Control.ECHO_ON, Control.ECHO_TIME)),
+
+    /// A calm, rolling bass under strings and a bell.
+    CROCKETTS_THEME(Group.PIECES, Play.SEQUENCER,
+            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
+            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
+            turned(Control.TEMPO),
+            turned(1, Control.STRINGS_ON, Control.MIXER_VCA, Control.STRINGS_ENSEMBLE),
+            turned(2, Control.VCF_RING, Control.RING_VCO1, Control.RING_VCO2, Control.VCO2_FREQUENCY),
+            turned(2, Control.ECHO_ON, Control.ECHO_TIME)),
+
+    /// A short, crisp melody over a bass, a marimba and strings.
+    AXEL_F(Group.PIECES, Play.SEQUENCER,
+            plugged(Jack.VCO1_SAWTOOTH, Jack.VCF_IN_2),
+            turned(Control.VCO3_FINE),
+            turned(Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
+            turned(Control.AR_RELEASE, Control.ECHO_MIX, Control.REVERB_LEFT, Control.REVERB_RIGHT),
+            turned(1, Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FREQUENCY),
+            turned(2, Control.VCF_RESONANCE, Control.VCF_FM_ADSR, Control.ADSR_SUSTAIN),
+            turned(3, Control.STRINGS_16, Control.STRINGS_ENSEMBLE)),
 
     /// The melody of "Oxygène 4".
     OXYGENE_LEAD(Group.JARRE, Play.KEYS,
@@ -41,13 +85,6 @@ public enum Sound {
             turned(Control.STRINGS_ATTACK, Control.STRINGS_RELEASE),
             turned(Control.STRINGS_ENSEMBLE, Control.PHASER_ON, Control.PHASER_RATE),
             turned(Control.ECHO_ON, Control.ECHO_TIME)),
-
-    /// A sequence in the manner of "Equinoxe".
-    EQUINOXE_SEQUENCE(Group.JARRE, Play.SEQUENCER,
-            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
-            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
-            turned(Control.VCF_RESONANCE),
-            turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_REPEAT)),
 
     /// The strings of "Equinoxe 1".
     EQUINOXE_STRINGS(Group.JARRE, Play.KEYS,
@@ -105,27 +142,6 @@ public enum Sound {
             turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
             turned(Control.ADSR_SUSTAIN, Control.AR_RELEASE),
             turned(Control.ECHO_ON, Control.ECHO_TIME, Control.ECHO_MIX)),
-
-    /// A galloping bass.
-    CHASE(Group.FAMOUS, Play.SEQUENCER,
-            turned(Control.GATE_2, Control.GATE_6, Control.GATE_10, Control.GATE_14),
-            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
-            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_SUSTAIN),
-            turned(Control.VCO2_LOW, Control.VCO2_FREQUENCY, Control.VCF_FM_VCO2)),
-
-    /// A short, crisp melody.
-    AXEL_F(Group.FAMOUS, Play.KEYS,
-            plugged(Jack.VCO1_SAWTOOTH, Jack.VCF_IN_2),
-            turned(Control.VCO3_FINE),
-            turned(Control.VCF_FM_ADSR, Control.ADSR_DECAY, Control.ADSR_SUSTAIN),
-            turned(Control.AR_RELEASE, Control.ECHO_MIX, Control.REVERB_LEFT, Control.REVERB_RIGHT)),
-
-    /// A calm, rolling bass under strings.
-    CROCKETTS_THEME(Group.FAMOUS, Play.SEQUENCER,
-            turned(Control.VCF_VCO1, Control.VCF_VCO3, Control.VCO3_FINE),
-            turned(Control.VCF_FREQUENCY, Control.VCF_FM_ADSR, Control.ADSR_DECAY),
-            turned(Control.TEMPO),
-            turned(Control.STRINGS_ON, Control.STRINGS_ATTACK, Control.STRINGS_RELEASE, Control.STRINGS_ENSEMBLE)),
 
     /// A sequence whose filter opens slowly, over low strings.
     STRANGER_THINGS(Group.FAMOUS, Play.SEQUENCER,
@@ -231,6 +247,9 @@ public enum Sound {
     /// What the sounds belong to. The sounds of a group follow each other.
     public enum Group {
 
+        /// Pieces for several devices.
+        PIECES,
+
         /// The albums "Oxygène" and "Equinoxe" by Jean-Michel Jarre.
         JARRE,
 
@@ -281,7 +300,11 @@ public enum Sound {
     }
 
     private static Marks turned(final Control... controls) {
-        return new Marks(Set.of(controls), Set.of());
+        return turned(0, controls);
+    }
+
+    private static Marks turned(final int device, final Control... controls) {
+        return new Marks(device, Set.of(controls), Set.of());
     }
 
     private static Marks plugged(final Jack... jacks) {
@@ -323,8 +346,53 @@ public enum Sound {
         return Messages.format("sound." + this + "." + kind);
     }
 
-    /// {@return the patch}
-    public Patch load() {
+    /// {@return whether it is a piece for several devices, and not a sound or a sequence for one of them}
+    public boolean isPiece() {
+        return this.group == Group.PIECES;
+    }
+
+    /// {@return the patch of the first device}
+    public Patch patch() {
+        return switch (load()) {
+            case final Patch patch -> patch;
+            case final Piece piece -> piece.device(0).patch();
+        };
+    }
+
+    /// {@return the whole piece; a sound is its first device. Devices without a purpose are switched off and hold the
+    /// basic sound}
+    public Piece piece() {
+        final var piece = switch (load()) {
+            case final Patch patch -> Piece.of(patch);
+            case final Piece whole -> whole;
+        };
+        final var several = piece.devices().stream().filter(Device::isOn).count() > 1;
+        return complete(piece, number -> several ? text("device." + (number + 1)) : title());
+    }
+
+    /// Gives the devices of a piece a name, and those without a purpose the basic sound.
+    ///
+    /// @param piece the piece
+    /// @param name  the name of the devices that play
+    /// @return the new piece
+    public static Piece complete(final Piece piece, final String name) {
+        return complete(piece, _ -> name);
+    }
+
+    private static Piece complete(final Piece piece, final IntFunction<String> names) {
+        final var spare = spare();
+        return new Piece(IntStream.range(0, Piece.DEVICES).mapToObj(number -> {
+            final var device = piece.device(number);
+            return device.isOn() ? device.withName(names.apply(number)) : spare;
+        }).toList(), piece.common());
+    }
+
+    /// {@return a device that waits for a sound: switched off, with the basic sound}
+    public static Device spare() {
+        return new Device(BASIC.title(), BASIC.patch().with(Control.DEVICE_ON, 0));
+    }
+
+    private Contents load() {
         final var name = name().toLowerCase(Locale.ROOT).replace('_', '-') + ".vco2";
         try (var input = Sound.class.getResourceAsStream(name)) {
             return PatchFormat.read(input);

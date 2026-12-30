@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.IntConsumer;
 
 import javafx.css.PseudoClass;
@@ -33,6 +34,7 @@ public final class KeyboardView extends Region {
     private static final double BLACK_HEIGHT = 0.62;
 
     private static final PseudoClass HELD = PseudoClass.getPseudoClass("held");
+    private static final PseudoClass CHORD = PseudoClass.getPseudoClass("chord");
 
     /// The keys, the lowest one first.
     private final Label[] keys = new Label[HIGHEST_NOTE - LOWEST_NOTE + 1];
@@ -124,6 +126,15 @@ public final class KeyboardView extends Region {
 
     private void show(final int note, final boolean isHeld) {
         this.keys[note - LOWEST_NOTE].pseudoClassStateChanged(HELD, isHeld);
+    }
+
+    /// Marks the keys of a chord that sounds on without a hand.
+    ///
+    /// @param chord the MIDI note numbers
+    void showChord(final Set<Integer> chord) {
+        for (var note = LOWEST_NOTE; note <= HIGHEST_NOTE; note++) {
+            this.keys[note - LOWEST_NOTE].pseudoClassStateChanged(CHORD, chord.contains(note));
+        }
     }
 
     /// Releases all keys.

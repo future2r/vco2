@@ -1,9 +1,14 @@
 package name.ulbricht.vco2.engine;
 
+import java.util.Collections;
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,10 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// Checks what keeps the render thread from stalling.
 class RenderThreadTest {
 
-    private static final Patch EVERYTHING = Patch.INITIAL.with(Control.STRINGS_ON, 1).with(Control.PHASER_ON, 1)
-            .with(Control.ECHO_ON, 1).with(Control.RHYTHM_ON, 1).with(Control.RHYTHM_RHUMBA, 1)
-           .with(Control.VCF_VCO1, 0.5).with(Control.VCF_VCO2, 0.5)
-            .with(Control.VCF_VCO3, 0.5).with(Control.VCF_NOISE, 0.5).with(Control.NOISE_LEVEL, 1);
+    private static final Piece EVERYTHING = new Piece(Collections.nCopies(Piece.DEVICES, new Device("",
+            Patch.INITIAL.with(Control.STRINGS_ON, 1).with(Control.PHASER_ON, 1).with(Control.ECHO_ON, 1)
+                    .with(Control.VCF_VCO1, 0.5).with(Control.VCF_VCO2, 0.5).with(Control.VCF_VCO3, 0.5)
+                    .with(Control.VCF_NOISE, 0.5).with(Control.NOISE_LEVEL, 1).with(Control.DEVICE_SEQUENCED, 1))),
+            Map.of(Control.RHYTHM_ON, 1.0, Control.RHYTHM_RHUMBA, 1.0));
 
     /// The garbage collector would stop the thread.
     @Test
@@ -37,14 +43,15 @@ class RenderThreadTest {
     @Test
     void renderingIsMuchFasterThanPlaying() {
         final var player = new Player(EVERYTHING);
-        player.engine().press(60);
+        player.engine().press(0, 60);
+        player.engine().setRunning(true);
         player.play(2);
         final var start = System.nanoTime();
         player.play(4);
         final var seconds = (System.nanoTime() - start) / 1e9;
         System.getLogger(RenderThreadTest.class.getName()).log(System.Logger.Level.INFO,
                 "Rendering takes " + Math.round(seconds / 4 * 100) + " percent of the playing time");
-        assertTrue(seconds < 2, seconds + " seconds for 4 seconds");
+        assertTrue(seconds < 3, seconds + " seconds for 4 seconds");
     }
 
     @Test
@@ -64,11 +71,14 @@ class RenderThreadTest {
     private static void play(final Engine engine, final float[] left, final float[] right, final int blocks) {
         for (var block = 0; block < blocks; block++) {
             if (block % 20 == 0) {
-                engine.press(60 + block % 7);
+                engine.press(block / 20 % Piece.DEVICES, 60 + block % 7);
             } else if (block % 100 == 50) {
-                engine.setSequencerRunning(block % 200 == 50);
+                engine.setRunning(block % 200 == 50);
+            } else if (block % 100 == 70) {
+                // resting and waking up belong to it
+                engine.move(1, Control.DEVICE_ON, block % 200 == 70 ? 0 : 1);
             } else if (block % 20 == 10) {
-                engine.releaseAll();
+                engine.releaseAll(block / 20 % Piece.DEVICES);
             }
             engine.render(left, right);
         }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import name.ulbricht.vco2.view.Fader?>
+<?import name.ulbricht.vco2.view.HelpTooltip?>
+<?import name.ulbricht.vco2.view.Knob?>
+<?import name.ulbricht.vco2.view.PanelToggle?>
+
+<fx:root type="javafx.scene.layout.VBox" styleClass="device" xmlns="http://javafx.com/javafx/27"
+    xmlns:fx="http://javafx.com/fxml/1">
+
+    <HBox styleClass="device-row">
+        <Label fx:id="numberLabel" styleClass="device-number" minWidth="-Infinity" />
+        <Button fx:id="nameButton" styleClass="device-name" mnemonicParsing="false" minWidth="0" maxWidth="Infinity"
+            HBox.hgrow="ALWAYS" onAction="#handleChoose">
+            <tooltip>
+                <HelpTooltip text="%help.device" />
+            </tooltip>
+        </Button>
+        <PanelToggle fx:id="powerButton" control="DEVICE_ON" styleClass="device-power" />
+    </HBox>
+    <HBox styleClass="device-row">
+        <PanelToggle fx:id="playButton" control="DEVICE_SEQUENCED" styleClass="device-play" />
+        <Fader control="DEVICE_LEVEL" minWidth="0" prefWidth="40" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+        <Knob control="DEVICE_PAN" minWidth="22" prefWidth="22" maxWidth="22" prefHeight="22" />
+    </HBox>
+
+</fx:root>

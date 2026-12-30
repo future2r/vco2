@@ -4,10 +4,11 @@ import java.util.Optional;
 import java.util.Set;
 
 import name.ulbricht.vco2.Messages;
+import name.ulbricht.vco2.library.Sound;
 import name.ulbricht.vco2.patch.Control;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Marks;
-import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 
 /// A step of a lesson: it explains something and lets the user try it out.
 ///
@@ -24,9 +25,9 @@ public record LessonStep(Lesson lesson, int index) {
         lesson.exercise(index);
     }
 
-    /// {@return the patch to start with}
-    public Patch start() {
-        return this.lesson.exercise(this.index).start();
+    /// {@return the piece to start with}
+    public Piece start() {
+        return Sound.complete(this.lesson.exercise(this.index).start(), this.lesson.title());
     }
 
     /// {@return the controls to move}

@@ -1,6 +1,7 @@
 package name.ulbricht.vco2.patch;
 
-/// The controls of the front panel. Every position is a number from 0 to 1; what it means is in the [Scale].
+/// The controls of a device, and those all devices share. Every position is a number from 0 to 1; what it means is in
+/// the [Scale].
 public enum Control {
 
     /// Preamplifier gain.
@@ -367,7 +368,19 @@ public enum Control {
     GATE_15(Scale.SWITCH, 0, "Step 15 gate"),
 
     /// Step 16 gate.
-    GATE_16(Scale.SWITCH, 1, "Step 16 gate");
+    GATE_16(Scale.SWITCH, 1, "Step 16 gate"),
+
+    /// Device.
+    DEVICE_ON(Scale.SWITCH, 1, "Device"),
+
+    /// Device: sequencer.
+    DEVICE_SEQUENCED(Scale.SWITCH, 0, "Device: sequencer"),
+
+    /// Device: level.
+    DEVICE_LEVEL(Scale.LEVEL, 0.7, "Device: level"),
+
+    /// Device: pan.
+    DEVICE_PAN(Scale.PAN, 0.5, "Device: pan");
 
     private static final Control[] ALL = values();
 
@@ -395,6 +408,16 @@ public enum Control {
     /// @return the switch
     public static Control gate(final int number) {
         return ALL[GATE_1.ordinal() + number];
+    }
+
+    /// {@return whether all devices share this control: the rhythm and the tempo}
+    public boolean isCommon() {
+        return compareTo(RHYTHM_ON) >= 0 && compareTo(TEMPO) <= 0;
+    }
+
+    /// {@return whether this control sets the place of a device in the piece, and not its sound}
+    public boolean isMixer() {
+        return compareTo(DEVICE_ON) >= 0;
     }
 
     /// {@return what the positions mean}

@@ -1,5 +1,7 @@
 package name.ulbricht.vco2.dsp;
 
+import java.util.Arrays;
+
 /// Halves the sample rate of a signal. Everything that would be folded back into the audible range is removed before.
 public final class Decimator {
 
@@ -24,6 +26,11 @@ public final class Decimator {
         for (var index = 0; index < this.coefficients.length; index++) {
             this.coefficients[index] /= sum;
         }
+    }
+
+    /// Forgets the last samples.
+    public void clear() {
+        Arrays.fill(this.samples, 0);
     }
 
     /// Turns two samples into one.

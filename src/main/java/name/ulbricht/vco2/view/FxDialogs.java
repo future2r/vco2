@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.Region;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
@@ -29,22 +30,49 @@ final class FxDialogs implements Dialogs {
 
     @Override
     public Optional<Path> chooseFileToOpen() {
-        return remember(chooser("dialog.open.title").showOpenDialog(this.owner.get()));
+        return remember(chooser("dialog.open.title", "dialog.filter", SoundViewModel.EXTENSION)
+                .showOpenDialog(this.owner.get()));
     }
 
     @Override
     public Optional<Path> chooseFileToSave(final String suggestedName) {
-        final var chooser = chooser("dialog.save.title");
+        final var chooser = chooser("dialog.save.title", "dialog.filter", SoundViewModel.EXTENSION);
         chooser.setInitialFileName(suggestedName);
         return remember(chooser.showSaveDialog(this.owner.get()));
     }
 
-    private FileChooser chooser(final String title) {
+    @Override
+    public Optional<Path> chooseRecordingToSave(final String suggestedName) {
+        final var chooser = chooser("dialog.recording.title", "dialog.recording.filter", RecordingViewModel.EXTENSION);
+        chooser.setInitialFileName(suggestedName);
+        return remember(chooser.showSaveDialog(this.owner.get()));
+    }
+
+    @Override
+    public boolean confirmDiscard() {
+        final var discard = new ButtonType(Messages.format("dialog.discard.discard"), ButtonBar.ButtonData.YES);
+        final var back = new ButtonType(Messages.format("dialog.discard.back"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        final var alert = alert(Alert.AlertType.CONFIRMATION, Messages.format("dialog.discard.text"), discard, back);
+        alert.setHeaderText(null);
+        return alert.showAndWait().filter(discard::equals).isPresent();
+    }
+
+    @Override
+    public Optional<String> askForName(final String name) {
+        final var dialog = new TextInputDialog(name);
+        dialog.initOwner(this.owner.get());
+        dialog.setTitle(Messages.format("dialog.name.title"));
+        dialog.setHeaderText(null);
+        dialog.setGraphic(null);
+        dialog.setContentText(Messages.format("dialog.name.text"));
+        return dialog.showAndWait();
+    }
+
+    private FileChooser chooser(final String title, final String filter, final String extension) {
         final var chooser = new FileChooser();
         chooser.setTitle(Messages.format(title));
         this.folder.filter(File::isDirectory).ifPresent(chooser::setInitialDirectory);
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(Messages.format("dialog.filter"),
-                "*" + SoundViewModel.EXTENSION));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(Messages.format(filter), "*" + extension));
         return chooser;
     }
 

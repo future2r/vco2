@@ -9,8 +9,10 @@ import org.junit.jupiter.api.Test;
 
 import name.ulbricht.vco2.dsp.Signal;
 import name.ulbricht.vco2.patch.Control;
+import name.ulbricht.vco2.patch.Device;
 import name.ulbricht.vco2.patch.Jack;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 import name.ulbricht.vco2.patch.Scale;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -46,16 +48,16 @@ class EngineTest {
         final var player = press(SAWTOOTH, A4);
         final var level = player.play(0.5).part(0.2, 0.5).rms();
         assertTrue(level > 0.1 && level < 0.5, "level " + level);
-        player.engine().release(A4);
+        player.engine().release(0, A4);
         assertTrue(player.play(0.5).part(0.2, 0.5).peak() < 1e-4);
     }
 
     @Test
     void theLastKeyCountsAndTheOneBeforeComesBack() {
         final var player = press(SAWTOOTH, 60);
-        player.engine().press(A4);
+        player.engine().press(0, A4);
         assertEquals(440, player.play(1.4).strongestFrequency(), 1);
-        player.engine().release(A4);
+        player.engine().release(0, A4);
         assertEquals(261.6, player.play(1.4).strongestFrequency(), 1);
     }
 
@@ -63,7 +65,7 @@ class EngineTest {
     @Test
     void theShortestTapSounds() {
         final var player = press(SAWTOOTH, A4);
-        player.engine().release(A4);
+        player.engine().release(0, A4);
         final var signal = player.play(0.5);
         assertTrue(signal.part(0, 0.05).peak() > 0.05);
         assertTrue(signal.part(0.3, 0.5).peak() < 1e-4);
@@ -83,7 +85,7 @@ class EngineTest {
     void portamentoGlides() {
         final var player = press(SAWTOOTH.with(Control.KEYBOARD_PORTAMENTO, Scale.LAG_TIME.toPosition(0.3)), 45);
         player.play(3);
-        player.engine().press(A4);
+        player.engine().press(0, A4);
         final var glide = player.play(4);
         final var middle = glide.part(0.1, 0.35).strongestFrequency();
         assertTrue(middle > 120 && middle < 420, "glides through " + middle);
@@ -172,7 +174,7 @@ class EngineTest {
 
         final var player = press(SAWTOOTH.with(Control.REVERB_LEFT, 1), A4);
         player.play(0.5);
-        player.engine().release(A4);
+        player.engine().release(0, A4);
         final var echo = player.playStereo(1);
         assertTrue(echo.left().part(0.2, 0.5).rms() > 0.003);
         assertTrue(echo.right().part(0.2, 0.5).rms() < 1e-4);
@@ -181,9 +183,9 @@ class EngineTest {
     @Test
     void theManualStartNeedsNoKey() {
         final var player = new Player(SAWTOOTH);
-        player.engine().setManualStart(true);
+        player.engine().setManualStart(0, true);
         assertTrue(player.play(0.2).rms() > 0.1);
-        player.engine().releaseAll();
+        player.engine().releaseAll(0);
         assertTrue(player.play(0.3).part(0.2, 0.3).peak() < 1e-4);
     }
 
@@ -198,7 +200,7 @@ class EngineTest {
         final var player = press(SAWTOOTH.withCable(Jack.VCO3_PULSE, Jack.MULTIPLE_IN).with(Control.VCF_VCO3, 0)
                 .with(Control.VCF_VCO2, 1).withCable(Jack.VCO2_SINE, Jack.VCF_IN_3), 48);
         player.play(0.5);
-        player.engine().move(Control.SPEAKER_LEFT, 0);
+        player.engine().move(0, Control.SPEAKER_LEFT, 0);
         final var fading = player.play(0.1);
         for (var index = 1; index < fading.samples().length; index++) {
             assertTrue(Math.abs(fading.samples()[index] - fading.samples()[index - 1]) < 0.02);
@@ -214,7 +216,7 @@ class EngineTest {
         final var inputs = Arrays.stream(Jack.values()).filter(Jack::isInput).toList();
         for (var round = 0; round < 25; round++) {
             final var positions = new EnumMap<Control, Double>(Control.class);
-            for (final var control : Control.values()) {
+            for (final var control : Patch.INITIAL.positions().keySet()) {
                 positions.put(control, random.nextInt(4) == 0 ? (double) random.nextInt(2) : random.nextDouble());
             }
             final var cables = new EnumMap<Jack, Jack>(Jack.class);
@@ -225,7 +227,7 @@ class EngineTest {
             assertTrue(player.play(0.5).peak() <= 1, "round " + round);
 
             // a tame patch must sound again afterwards
-            player.engine().load(SAWTOOTH);
+            player.engine().load(Piece.of(SAWTOOTH));
             player.play(1.5);
             assertTrue(player.play(0.2).rms() > 0.1, "round " + round);
         }
@@ -242,9 +244,51 @@ class EngineTest {
         }
     }
 
+    /// Two devices with a key each, one on the left and one on the right.
+    @Test
+    void theDevicesPlayTogether() {
+        final var player = new Player(Piece.of(SAWTOOTH.with(Control.DEVICE_PAN, 0))
+                .with(1, new Device("", SAWTOOTH.with(Control.DEVICE_PAN, 1))));
+        player.engine().press(0, A4);
+        player.engine().press(1, A4 + 12);
+        final var signal = player.playStereo(1.4);
+        assertEquals(440, signal.left().strongestFrequency(), 1);
+        assertEquals(880, signal.right().strongestFrequency(), 1);
+        player.engine().releaseAll(0);
+        final var second = player.playStereo(0.5);
+        assertTrue(second.left().part(0.2, 0.5).peak() < 1e-4);
+        assertTrue(second.right().part(0.2, 0.5).rms() > 0.1);
+    }
+
+    @Test
+    void theLevelDoesNotChangeTheSoundAtItsInitialPosition() {
+        final var quiet = press(SAWTOOTH.with(Control.DEVICE_LEVEL, 0.35), A4).play(0.5).rms();
+        assertEquals(4, press(SAWTOOTH, A4).play(0.5).rms() / quiet, 0.05);
+        assertTrue(press(SAWTOOTH.with(Control.DEVICE_LEVEL, 0), A4).play(0.5).peak() < 1e-6);
+    }
+
+    /// Also the echo of what was played before must not come back.
+    @Test
+    void aDeviceIsSwitchedOffAndOn() {
+        final var player = press(SAWTOOTH.with(Control.ECHO_ON, 1).with(Control.ECHO_MIX, 1)
+                .with(Control.ECHO_REPEAT, 0.8).with(Control.REVERB_LEFT, 1), A4);
+        assertTrue(player.play(1).rms() > 0.1);
+        player.engine().move(0, Control.DEVICE_ON, 0);
+        final var end = player.play(0.5);
+        for (var index = 1; index < end.samples().length; index++) {
+            assertTrue(Math.abs(end.samples()[index] - end.samples()[index - 1]) < 0.7);
+        }
+        assertEquals(0, end.part(0.2, 0.5).peak());
+        player.engine().release(0, A4);
+        player.engine().move(0, Control.DEVICE_ON, 1);
+        assertTrue(player.play(1).part(0.1, 1).peak() < 1e-3);
+        player.engine().press(0, A4);
+        assertTrue(player.play(0.5).rms() > 0.1);
+    }
+
     private static Player press(final Patch patch, final int key) {
         final var player = new Player(patch);
-        player.engine().press(key);
+        player.engine().press(0, key);
         return player;
     }
 }

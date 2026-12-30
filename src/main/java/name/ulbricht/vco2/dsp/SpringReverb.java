@@ -1,5 +1,7 @@
 package name.ulbricht.vco2.dsp;
 
+import java.util.Arrays;
+
 /// The reverberation of a spring tank: its springs blur every sound into a short chirp, throw it back and forth and
 /// swallow the high frequencies.
 public final class SpringReverb {
@@ -55,6 +57,16 @@ public final class SpringReverb {
             this.springs[spring].write((blurred + shared - this.damped[spring]) * this.losses[spring]);
         }
         return sum / 2;
+    }
+
+    /// Lets the springs rest.
+    public void clear() {
+        Arrays.fill(this.blurs, 0);
+        Arrays.fill(this.damped, 0);
+        this.blocker.reset();
+        for (final var spring : this.springs) {
+            spring.clear();
+        }
     }
 
     private double blur(final double input) {

@@ -1,9 +1,10 @@
 # VCO₂
 
 A virtual analog synthesizer with Java 27 and JavaFX 27: three oscillators, filter, envelopes and a front panel to patch
-with cables, in the style of the semi-modular instruments of the 1970s, with a string machine, effects, a rhythm unit and
-a sequencer. A library holds starting points for the sounds of the albums "Oxygène" and "Equinoxe" by Jean-Michel Jarre
-and of other well-known tracks. VCO₂ is not connected with any of the artists or manufacturers.
+with cables, in the style of the semi-modular instruments of the 1970s, with a string machine, effects and a sequencer.
+Four of these devices and a rhythm unit play together as a piece, which can be recorded. A library holds starting points
+for the sounds of the albums "Oxygène" and "Equinoxe" by Jean-Michel Jarre and of other well-known tracks. VCO₂ is not
+connected with any of the artists or manufacturers.
 
 ![VCO₂: the main window](docs/screenshot.png)
 

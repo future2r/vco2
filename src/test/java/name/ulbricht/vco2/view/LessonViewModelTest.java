@@ -29,7 +29,7 @@ class LessonViewModelTest {
     private final LessonViewModel lessons = this.main.lessons();
 
     @Test
-    void everyStepLoadsItsPatch() {
+    void everyStepLoadsItsPiece() {
         assertEquals(Optional.empty(), this.lessons.stepProperty().get());
         this.lessons.open();
         final var first = Lesson.SIGNAL_PATH.first();
@@ -118,6 +118,6 @@ class LessonViewModelTest {
 
     private void assertStep(final LessonStep step) {
         assertEquals(Optional.of(step), this.lessons.stepProperty().get());
-        assertEquals(step.start(), this.main.getPatch());
+        assertEquals(step.start(), this.main.getPiece());
     }
 }

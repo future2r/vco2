@@ -15,13 +15,17 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import name.ulbricht.vco2.view.DevicePane?>
 <?import name.ulbricht.vco2.view.EffectsPane?>
 <?import name.ulbricht.vco2.view.ExplanationPane?>
 <?import name.ulbricht.vco2.view.FitPane?>
+<?import name.ulbricht.vco2.view.HelpTooltip?>
 <?import name.ulbricht.vco2.view.KeyboardPane?>
+<?import name.ulbricht.vco2.view.Knob?>
 <?import name.ulbricht.vco2.view.LessonPane?>
 <?import name.ulbricht.vco2.view.LibraryPane?>
 <?import name.ulbricht.vco2.view.PanelView?>
+<?import name.ulbricht.vco2.view.RhythmPane?>
 <?import name.ulbricht.vco2.view.ScopeView?>
 <?import name.ulbricht.vco2.view.SequencerPane?>
 
@@ -37,6 +41,7 @@
                     <SeparatorMenuItem />
                     <MenuItem text="%menu.file.save" accelerator="Shortcut+S" onAction="#handleSave" />
                     <MenuItem text="%menu.file.saveAs" accelerator="Shortcut+Shift+S" onAction="#handleSaveAs" />
+                    <MenuItem text="%menu.file.saveDevice" onAction="#handleSaveDevice" />
                     <SeparatorMenuItem />
                     <MenuItem text="%menu.file.exit" onAction="#handleExit" />
                 </Menu>
@@ -45,8 +50,16 @@
                     <MenuItem text="%menu.sound.previous" accelerator="F7" onAction="#handlePrevious" />
                     <MenuItem text="%menu.sound.next" accelerator="F8" onAction="#handleNext" />
                     <SeparatorMenuItem />
-                    <MenuItem text="%menu.sound.unplugAll" onAction="#handleUnplugAll" />
+                    <CheckMenuItem fx:id="runItem" text="%menu.sound.run" accelerator="F5" />
+                    <CheckMenuItem fx:id="recordItem" text="%menu.sound.record" accelerator="Shortcut+R"
+                        onAction="#handleRecord" />
+                    <SeparatorMenuItem />
                     <MenuItem text="%menu.sound.reset" onAction="#handleReset" />
+                </Menu>
+                <Menu fx:id="deviceMenu" text="%menu.device">
+                    <SeparatorMenuItem />
+                    <MenuItem text="%menu.device.rename" accelerator="F2" onAction="#handleRename" />
+                    <MenuItem text="%menu.sound.unplugAll" onAction="#handleUnplugAll" />
                 </Menu>
                 <Menu text="%menu.view">
                     <CheckMenuItem fx:id="explanationItem" text="%menu.view.explanation"
@@ -60,17 +73,42 @@
                     <MenuItem text="%menu.help.about" accelerator="F1" onAction="#handleAbout" />
                 </Menu>
             </MenuBar>
-            <HBox styleClass="top-bar">
-                <ToggleButton fx:id="libraryButton" text="%action.library" />
-                <Button text="‹" accessibleText="%action.previous" onAction="#handlePrevious" />
-                <Label fx:id="soundLabel" styleClass="sound-name" />
-                <Button text="›" accessibleText="%action.next" onAction="#handleNext" />
-                <ToggleButton fx:id="explanationButton" text="%action.explanation" onAction="#handleExplanation" />
-                <Button text="%action.saveAs" onAction="#handleSaveAs" />
-                <Button text="%action.unplugAll" onAction="#handleUnplugAll" />
-                <Label fx:id="statusLabel" minWidth="0" />
+            <HBox fx:id="topBar" styleClass="top-bar">
+                <ToggleButton fx:id="libraryButton" text="%action.library" minWidth="-Infinity" />
+                <Button text="‹" accessibleText="%action.previous" onAction="#handlePrevious"
+                    minWidth="-Infinity" />
+                <Label fx:id="soundLabel" styleClass="sound-name" minWidth="0" />
+                <Button text="›" accessibleText="%action.next" onAction="#handleNext"
+                    minWidth="-Infinity" />
+                <ToggleButton fx:id="explanationButton" text="%action.explanation" onAction="#handleExplanation"
+                    minWidth="-Infinity" />
+                <Button fx:id="saveAsButton" text="%action.saveAs" onAction="#handleSaveAs"
+                    minWidth="-Infinity" />
+                <Button fx:id="unplugAllButton" text="%action.unplugAll" onAction="#handleUnplugAll"
+                    minWidth="-Infinity" />
                 <Region HBox.hgrow="ALWAYS" />
+                <ToggleButton fx:id="startButton" styleClass="run-button" minWidth="-Infinity">
+                    <tooltip>
+                        <HelpTooltip text="%help.run" />
+                    </tooltip>
+                </ToggleButton>
+                <Label text="TEMPO" minWidth="-Infinity" />
+                <Knob fx:id="tempoKnob" control="TEMPO" minWidth="26" prefWidth="26" prefHeight="26" />
+                <Label fx:id="tempoLabel" styleClass="tempo" />
+                <ToggleButton fx:id="recordButton" styleClass="record-button" onAction="#handleRecord"
+                    minWidth="-Infinity">
+                    <tooltip>
+                        <HelpTooltip text="%help.record" />
+                    </tooltip>
+                </ToggleButton>
                 <ScopeView fx:id="scopeView" />
+            </HBox>
+            <HBox fx:id="deviceBar" styleClass="device-bar">
+                <DevicePane device="0" HBox.hgrow="ALWAYS" />
+                <DevicePane device="1" HBox.hgrow="ALWAYS" />
+                <DevicePane device="2" HBox.hgrow="ALWAYS" />
+                <DevicePane device="3" HBox.hgrow="ALWAYS" />
+                <RhythmPane fx:id="rhythmPane" HBox.hgrow="ALWAYS" />
             </HBox>
         </VBox>
     </top>
@@ -103,5 +141,9 @@
             <ExplanationPane fx:id="explanationPane" />
         </HBox>
     </right>
+
+    <bottom>
+        <Label fx:id="statusLabel" styleClass="status-bar" minWidth="0" />
+    </bottom>
 
 </BorderPane>

@@ -2,6 +2,7 @@ package name.ulbricht.vco2.engine;
 
 import name.ulbricht.vco2.dsp.Signal;
 import name.ulbricht.vco2.patch.Patch;
+import name.ulbricht.vco2.patch.Piece;
 
 /// Plays an engine into the memory instead of the audio output, as fast as it can.
 public final class Player {
@@ -11,10 +12,27 @@ public final class Player {
     private final float[] right = new float[Engine.BLOCK];
 
     /// Creates a player.
-    public Player(final Patch patch) {
-        this.engine.load(patch);
+    public Player(final Piece piece) {
+        this.engine.load(piece);
         // the controls take some milliseconds to get to their positions
         play(0.1);
+    }
+
+    /// Creates a player of one device.
+    public Player(final Patch patch) {
+        this(Piece.of(patch));
+    }
+
+    /// Starts a piece with its held chords.
+    public static Player start(final Piece piece) {
+        final var player = new Player(piece);
+        for (var number = 0; number < Piece.DEVICES; number++) {
+            for (final var key : piece.device(number).held()) {
+                player.engine.press(number, key);
+            }
+        }
+        player.engine.setRunning(true);
+        return player;
     }
 
     /// Returns the engine.

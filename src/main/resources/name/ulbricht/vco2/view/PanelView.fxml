@@ -131,9 +131,7 @@
             M386 256l-3 6h6ZM478 256l-3 6h6ZM499 256l-3 6h6ZM512 256l-3 6h6ZM523 256l-3 6h6ZM657 256l-3 6h6Z
             M673 256l-3 6h6ZM688 256l-3 6h6ZM700 256l-3 6h6ZM962 258l-3 6h6ZM976 258l-3 6h6ZM905 258l-3 6h6Z
             M1070 258l-3 6h6ZM1093 258l-3 6h6ZM1220 258l-3 6h6ZM1262 258l-3 6h6ZM1405 378l-3 6h6Z" />
-        <Circle styleClass="panel-lamp" centerX="1441" centerY="487" radius="8" />
-        <Rectangle styleClass="panel-power" x="1434" y="568" width="13" height="24" />
-        <Rectangle styleClass="panel-power-lever" x="1436" y="570" width="9" height="10" />
+        <Circle fx:id="lamp" styleClass="panel-lamp" centerX="1441" centerY="487" radius="8" />
     </Group>
 
     <Print centerX="127.4" centerY="150.8" size="13" text="PREAMPLIFIER" />
@@ -398,6 +396,7 @@
     <PanelSwitch control="RING_DC" layoutX="158.1" layoutY="508.3" />
     <PanelSwitch control="GATE_KEYBOARD" upward="true" layoutX="1229.3" layoutY="445.9" />
     <PanelSwitch control="PREAMP_RANGE" upward="true" layoutX="207.5" layoutY="40.3" />
+    <PanelSwitch control="DEVICE_ON" upward="true" layoutX="1699" layoutY="676" />
     <Button fx:id="startButton" styleClass="start-button" layoutX="1243" layoutY="330">
         <tooltip>
             <HelpTooltip text="%help.start" />

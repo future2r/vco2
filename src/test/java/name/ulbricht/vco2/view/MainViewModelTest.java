@@ -1,5 +1,8 @@
 package name.ulbricht.vco2.view;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -7,6 +10,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.patch.Control;
@@ -15,6 +19,7 @@ import name.ulbricht.vco2.patch.Patch;
 import name.ulbricht.vco2.patch.Scale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MainViewModelTest {
@@ -22,7 +27,11 @@ class MainViewModelTest {
     private static Locale defaultLocale;
 
     private final Engine engine = new Engine();
-    private final MainViewModel viewModel = new MainViewModel(this.engine, new TestDialogs());
+    private final TestDialogs dialogs = new TestDialogs();
+    private final MainViewModel viewModel = new MainViewModel(this.engine, this.dialogs);
+
+    @TempDir
+    private Path folder;
 
     @BeforeAll
     static void useEnglish() {
@@ -67,6 +76,84 @@ class MainViewModelTest {
             }
         }
         return peak;
+    }
+
+    @Test
+    void thePanelShowsTheChosenDevice() {
+        this.viewModel.positionProperty(Control.VCF_RING).set(0.4);
+        this.viewModel.chooseDevice(2);
+        assertEquals("Device 3: Basic Sound", this.viewModel.statusProperty().get());
+        assertEquals(0, this.viewModel.positionProperty(Control.VCF_RING).get());
+        this.viewModel.choose(Jack.HOLD);
+        this.viewModel.choose(Jack.VCF_FM_IN_1);
+        this.viewModel.choose(Jack.AR);
+        this.viewModel.chooseDevice(0);
+        assertEquals(Optional.empty(), this.viewModel.chosenJackProperty().get());
+        assertEquals(Map.of(), this.viewModel.cablesProperty().get());
+        assertEquals(0.4, this.viewModel.positionProperty(Control.VCF_RING).get());
+        assertEquals(1, this.viewModel.getPiece().device(2).patch().cables().size());
+        assertEquals(this.viewModel.positionProperty(0, Control.TEMPO),
+                this.viewModel.positionProperty(3, Control.TEMPO));
+    }
+
+    @Test
+    void aDeviceHasAName() {
+        this.viewModel.chooseDevice(1);
+        this.viewModel.rename(1, "Bass");
+        this.viewModel.rename(1, " ");
+        this.viewModel.askForName();
+        assertEquals("Bass!", this.viewModel.getPiece().device(1).name());
+        assertTrue(this.viewModel.sounds().dirtyProperty().get());
+    }
+
+    /// Something has to be heard after the start.
+    @Test
+    void theStartSwitchesTheSequencerOn() {
+        this.viewModel.runningProperty().set(true);
+        assertEquals(1, this.viewModel.positionProperty(Control.DEVICE_SEQUENCED).get());
+        assertFalse(this.viewModel.sounds().dirtyProperty().get());
+        peak();
+        assertTrue(this.viewModel.sequencerStep() >= 0);
+        this.viewModel.runningProperty().set(false);
+
+        this.viewModel.positionProperty(Control.DEVICE_SEQUENCED).set(0);
+        this.viewModel.positionProperty(Control.RHYTHM_ON).set(1);
+        this.viewModel.runningProperty().set(true);
+        assertEquals(0, this.viewModel.positionProperty(Control.DEVICE_SEQUENCED).get());
+    }
+
+    /// The chosen device may be off.
+    @Test
+    void theStartIsHeardWhicheverDeviceIsChosen() {
+        final var spare = this.viewModel.getPiece().device(2);
+        this.viewModel.chooseDevice(2);
+        this.viewModel.runningProperty().set(true);
+        assertEquals(1, this.viewModel.getPiece().get(0, Control.DEVICE_SEQUENCED));
+        assertEquals(spare, this.viewModel.getPiece().device(2));
+        assertFalse(this.viewModel.sounds().dirtyProperty().get());
+    }
+
+    @Test
+    void aRecordingIsSavedOrDropped() {
+        final var recording = this.viewModel.recording();
+        final var file = this.folder.resolve("song");
+        this.dialogs.chooseForRecording(file);
+        recording.start();
+        peak();
+        assertTrue(recording.activeProperty().get() && recording.seconds() > 1);
+        recording.stop();
+        assertFalse(recording.activeProperty().get());
+        assertTrue(Files.exists(this.folder.resolve("song.wav")));
+        assertEquals(0, this.dialogs.questions());
+        assertEquals(List.of(), this.dialogs.errors());
+    }
+
+    @Test
+    void aRecordingIsNotDroppedWithoutAQuestion() {
+        this.viewModel.recording().start();
+        assertTrue(this.viewModel.confirmExit());
+        assertFalse(this.viewModel.recording().activeProperty().get());
+        assertEquals(1, this.dialogs.questions());
     }
 
     @Test

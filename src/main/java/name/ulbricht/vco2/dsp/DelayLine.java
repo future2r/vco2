@@ -1,5 +1,7 @@
 package name.ulbricht.vco2.dsp;
 
+import java.util.Arrays;
+
 /// Keeps the last samples of a signal.
 public final class DelayLine {
 
@@ -35,5 +37,10 @@ public final class DelayLine {
     private double get(final int delay) {
         final var index = this.position - delay;
         return this.samples[index < 0 ? index + this.samples.length : index];
+    }
+
+    /// Forgets all samples.
+    public void clear() {
+        Arrays.fill(this.samples, 0);
     }
 }

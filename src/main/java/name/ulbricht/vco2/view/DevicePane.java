@@ -110,6 +110,7 @@ public final class DevicePane extends HBox {
         newViewModel.deviceProperty().subscribe(chosen ->
                 pseudoClassStateChanged(CHOSEN, chosen.intValue() == this.device));
         newViewModel.pieceProperty().subscribe(this::show);
+        newViewModel.addInput(() -> finishRename(true));
         newViewModel.lessons().stepProperty().subscribe(this::mark);
         this.nameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
@@ -163,10 +164,6 @@ public final class DevicePane extends HBox {
 
     private void show(final Piece piece) {
         final var shown = piece.device(this.device);
-        if (!shown.name().equals(this.nameButton.getText())) {
-            // the name that is being changed belongs to another sound
-            finishRename(false);
-        }
         this.nameButton.setText(shown.name());
         this.nameButton.setAccessibleText(Messages.format("status.device", this.device + 1, shown.name()));
     }

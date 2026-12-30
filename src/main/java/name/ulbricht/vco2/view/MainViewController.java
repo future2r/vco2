@@ -72,15 +72,7 @@ public final class MainViewController {
     @FXML
     private MenuItem libraryItem;
     @FXML
-    private MenuItem previousItem;
-    @FXML
-    private MenuItem nextItem;
-    @FXML
     private MenuItem saveAsItem;
-    @FXML
-    private Button previousButton;
-    @FXML
-    private Button nextButton;
     @FXML
     private Button saveAsButton;
     @FXML
@@ -213,8 +205,6 @@ public final class MainViewController {
         connectMenu();
         describe(this.menuButton, "action.menu", Optional.empty());
         describe(this.libraryButton, "action.library", Optional.of(this.libraryItem));
-        describe(this.previousButton, "action.previous", Optional.of(this.previousItem));
-        describe(this.nextButton, "action.next", Optional.of(this.nextItem));
         describe(this.explanationButton, "action.explanation", Optional.empty());
         describe(this.saveAsButton, "action.saveAs", Optional.of(this.saveAsItem));
         describe(this.unplugAllButton, "action.unplugAll", Optional.empty());
@@ -395,16 +385,6 @@ public final class MainViewController {
         } else {
             explanation.open();
         }
-    }
-
-    @FXML
-    private void handlePrevious() {
-        this.viewModel.sounds().previous();
-    }
-
-    @FXML
-    private void handleNext() {
-        this.viewModel.sounds().next();
     }
 
     @FXML

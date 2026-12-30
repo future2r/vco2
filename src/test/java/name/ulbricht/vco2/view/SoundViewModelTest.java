@@ -51,18 +51,6 @@ class SoundViewModelTest {
     }
 
     @Test
-    void theSoundsFollowEachOtherInACircle() {
-        this.sounds.next();
-        assertEquals("Oxygène 6 – Waves", this.sounds.nameProperty().get());
-        this.sounds.load(Sound.values()[0]);
-        this.sounds.previous();
-        assertEquals(Sound.SYNTHETIC_DRUM.patch(), this.main.getPatch());
-        this.sounds.next();
-        assertEquals(Sound.values()[0].piece(), this.main.getPiece());
-        assertEquals(0, this.dialogs.questions());
-    }
-
-    @Test
     void changesAreMarkedUntilTheyAreTakenBack() {
         final var position = this.main.positionProperty(Control.VCF_RING);
         final var before = position.get();
@@ -113,7 +101,7 @@ class SoundViewModelTest {
         assertEquals(Optional.empty(), this.sounds.librarySoundProperty().get());
         assertEquals(List.of(file), this.sounds.getRecentFiles());
 
-        this.sounds.next();
+        this.sounds.load(Sound.OXYGENE_WAVES);
         assertEquals(Optional.of(Sound.OXYGENE_WAVES), this.sounds.librarySoundProperty().get());
         this.sounds.openRecent(file);
         assertEquals(patch, this.main.getPatch());
@@ -122,7 +110,7 @@ class SoundViewModelTest {
         // now the file is known
         this.main.positionProperty(Control.VCF_RING).set(0.1);
         assertTrue(this.sounds.save());
-        this.sounds.next();
+        this.sounds.load(Sound.OXYGENE_WAVES);
         this.dialogs.choose(file);
         this.sounds.open();
         assertEquals(0.1, this.main.getPatch().get(Control.VCF_RING));
@@ -217,11 +205,11 @@ class SoundViewModelTest {
         assertEquals(Sound.PULSTAR.piece(), this.main.getPiece());
     }
 
-    /// Stepping through the whole library asks nothing.
+    /// Loading one sound after the other asks nothing.
     @Test
     void theLibraryIsTriedOutWithoutQuestions() {
-        for (var _ : Sound.values()) {
-            this.sounds.next();
+        for (final var sound : Sound.values()) {
+            this.sounds.load(sound);
             assertFalse(this.sounds.dirtyProperty().get(), this.sounds.nameProperty().get());
         }
         assertEquals(0, this.dialogs.questions());

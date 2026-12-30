@@ -125,19 +125,6 @@
     -fx-shape: "M0 0 H3.5 V14 H0 Z M4.5 0 H8 V14 H4.5 Z M9 1 L12 0 L15.5 13 L12.5 14 Z";
 }
 
-.icon-previous, .icon-next {
-    -fx-min-width: 8;
-    -fx-max-width: 8;
-}
-
-.icon-previous {
-    -fx-shape: "M7 0 L9 2 L4 7 L9 12 L7 14 L0 7 Z";
-}
-
-.icon-next {
-    -fx-shape: "M2 0 L0 2 L5 7 L0 12 L2 14 L9 7 Z";
-}
-
 .icon-explanation {
     -fx-shape: "M7 0 A7 7 0 1 1 7 14 A7 7 0 1 1 7 0 Z M6 3 V5 H8 V3 Z M6 6 V11 H8 V6 Z";
 }

@@ -37,7 +37,6 @@ import name.ulbricht.vco2.patch.Piece;
 public final class MainViewModel {
 
     private final Engine engine;
-    private final Dialogs dialogs;
     private final Map<Control, DoubleProperty> commonPositions = new EnumMap<>(Control.class);
     private final List<Map<Control, DoubleProperty>> devicePositions = new ArrayList<>();
     private final ReadOnlyObjectWrapper<Piece> piece =
@@ -49,6 +48,9 @@ public final class MainViewModel {
             new ReadOnlyObjectWrapper<>(this, "chosenJack", Optional.empty());
     private final BooleanProperty running = new SimpleBooleanProperty(this, "running");
     private final ReadOnlyStringWrapper status = new ReadOnlyStringWrapper(this, "status", "");
+
+    /// Take over what the user is still typing.
+    private final List<Runnable> inputs = new ArrayList<>();
 
     /// Whether a whole piece is being set, which does not describe every control.
     private boolean loading;
@@ -66,7 +68,6 @@ public final class MainViewModel {
     /// @param dialogs asks the user
     public MainViewModel(final Engine engine, final Dialogs dialogs) {
         this.engine = engine;
-        this.dialogs = dialogs;
         for (var number = 0; number < Piece.DEVICES; number++) {
             this.devicePositions.add(new EnumMap<>(Control.class));
         }
@@ -283,6 +284,18 @@ public final class MainViewModel {
     void setHeld(final int number, final Set<Integer> chord) {
         final var current = this.piece.get();
         this.piece.set(current.with(number, current.device(number).withHeld(chord)));
+    }
+
+    /// Adds an input whose text is not yet in the piece while the user is typing.
+    ///
+    /// @param finish takes the text over, if there is one
+    void addInput(final Runnable finish) {
+        this.inputs.add(finish);
+    }
+
+    /// Takes over what the user is still typing, before the piece is saved or replaced.
+    void finishInputs() {
+        this.inputs.forEach(Runnable::run);
     }
 
     /// Changes the name of a device.

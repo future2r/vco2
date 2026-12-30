@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import javafx.application.Platform;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
@@ -44,6 +45,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.io.TempDir;
 
 import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
@@ -438,17 +440,16 @@ class MainViewTest {
         });
         try {
             final var root = stage.getScene().getRoot();
-            final var name = (Label) root.lookup(".sound-name");
-            final var before = Fx.call(name::getText);
-            press(stage, KeyCode.F8);
-            assertNotEquals(before, Fx.call(name::getText));
+            final var start = (ToggleButton) root.lookup(".run-button");
+            press(stage, KeyCode.F5);
+            assertTrue(Fx.call(start::isSelected));
             final var menu = (MenuButton) root.lookup(".main-menu");
             press(stage, KeyCode.F10);
             assertTrue(Fx.call(menu::isShowing));
             Fx.run(() -> {
                 menu.hide();
                 final var buttons = root.lookupAll(".icon-button").stream().map(ButtonBase.class::cast).toList();
-                assertEquals(9, buttons.size());
+                assertEquals(7, buttons.size());
                 buttons.forEach(button -> assertTrue(
                         button.getTooltip().getText().startsWith(button.getAccessibleText())));
             });
@@ -639,13 +640,45 @@ class MainViewTest {
             assertTrue(field.isVisible());
             Event.fireEvent(scene.getRoot(), press());
             assertEquals("Lead", viewModel.getPiece().device(1).name());
-
-            pencil.fire();
-            field.setText("Bass");
-            viewModel.rename(1, "Strings");
-            assertFalse(field.isVisible());
-            assertEquals("Strings", viewModel.getPiece().device(1).name());
             return null;
+        });
+    }
+
+    /// Saving, loading and leaving do not wait until the user has finished typing.
+    @Test
+    void aNameBeingTypedIsNotLost(@TempDir final Path folder) throws Exception {
+        Fx.run(() -> {
+            final var dialogs = new TestDialogs();
+            final var viewModel = new MainViewModel(new Engine(), dialogs);
+            final var pane = new DevicePane();
+            pane.setDevice(3);
+            pane.connect(viewModel, new SimpleBooleanProperty());
+            show(pane);
+            final var field = (TextField) pane.lookup(".device-name-field");
+
+            dialogs.choose(folder.resolve("mine.vco2"));
+            assertTrue(viewModel.sounds().save());
+            pane.rename();
+            field.setText("Pad");
+            assertTrue(viewModel.sounds().save());
+            assertFalse(field.isVisible());
+            assertEquals("Pad", viewModel.getPiece().device(3).name());
+            assertFalse(viewModel.sounds().dirtyProperty().get());
+
+            pane.rename();
+            field.setText("Lead");
+            assertFalse(viewModel.confirmExit());
+            assertEquals(1, dialogs.questions());
+            assertEquals("Lead", viewModel.getPiece().device(3).name());
+
+            // the unused devices of all sounds have the same name
+            dialogs.answer(Dialogs.Answer.DISCARD);
+            viewModel.sounds().load(Sound.POPCORN);
+            pane.rename();
+            field.setText("Pad");
+            viewModel.sounds().load(Sound.PULSTAR);
+            assertFalse(field.isVisible());
+            assertEquals(Sound.PULSTAR.piece(), viewModel.getPiece());
         });
     }
 

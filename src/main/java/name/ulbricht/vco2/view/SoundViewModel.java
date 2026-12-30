@@ -50,9 +50,6 @@ public final class SoundViewModel {
             "librarySound", Optional.empty());
     private final ObservableList<Path> recentFiles = FXCollections.observableArrayList();
 
-    /// The sound of the library that was loaded last.
-    private Sound sound = Sound.OXYGENE_LEAD;
-
     /// For every device the sound of the library it comes from.
     private final List<Optional<Sound>> sources = new ArrayList<>(Collections.nCopies(Piece.DEVICES, Optional.empty()));
 
@@ -78,7 +75,7 @@ public final class SoundViewModel {
     SoundViewModel(final MainViewModel main, final Dialogs dialogs) {
         this.main = main;
         this.dialogs = dialogs;
-        begin(this.sound);
+        begin(Sound.OXYGENE_LEAD);
         main.pieceProperty().subscribe(this::update);
         main.deviceProperty().subscribe(this::update);
     }
@@ -136,9 +133,6 @@ public final class SoundViewModel {
                 insert(chosen.title(), chosen.piece(), Optional.of(chosen));
             }
         }
-        if (loaded) {
-            this.sound = chosen;
-        }
         return loaded;
     }
 
@@ -148,6 +142,7 @@ public final class SoundViewModel {
     /// @param step the step
     /// @return `true` if loaded
     boolean load(final LessonStep step) {
+        this.main.finishInputs();
         if (!this.disposable && !confirmClose()) {
             return false;
         }
@@ -173,28 +168,12 @@ public final class SoundViewModel {
     }
 
     private void begin(final Sound first) {
-        this.sound = first;
         begin(first.piece(), first.title(), Optional.of(first));
     }
 
     private void begin(final Piece piece, final String name, final Optional<Sound> source) {
         show(piece, name, Optional.empty(), source);
         this.single = true;
-    }
-
-    /// Loads the sound of the library after the one loaded last.
-    public void next() {
-        step(1);
-    }
-
-    /// Loads the sound of the library before the one loaded last.
-    public void previous() {
-        step(-1);
-    }
-
-    private void step(final int distance) {
-        final var sounds = Sound.values();
-        load(sounds[Math.floorMod(this.sound.ordinal() + distance, sounds.length)]);
     }
 
     /// Lets the user choose a file and opens it, after asking whether to save the changes that would be lost.
@@ -236,6 +215,7 @@ public final class SoundViewModel {
     ///
     /// @return `true` if saved
     public boolean save() {
+        this.main.finishInputs();
         return this.file.isPresent() ? write(this.file.get()) : saveAs();
     }
 
@@ -243,11 +223,13 @@ public final class SoundViewModel {
     ///
     /// @return `true` if saved
     public boolean saveAs() {
+        this.main.finishInputs();
         return chooseFile(plainName()).filter(this::write).isPresent();
     }
 
     /// Lets the user choose a file and saves only the chosen device in it, as a sound for other pieces.
     public void saveDevice() {
+        this.main.finishInputs();
         final var device = this.main.getPiece().device(this.main.getDevice());
         chooseFile(device.name()).filter(path -> write(path, device.patch())).ifPresent(path -> {
             remember(path);
@@ -278,6 +260,7 @@ public final class SoundViewModel {
     ///
     /// @return `true` if it may be replaced: it has no changes, they were saved, or the user discards them
     public boolean confirmClose() {
+        this.main.finishInputs();
         if (!this.dirty.get()) {
             return true;
         }
@@ -290,6 +273,7 @@ public final class SoundViewModel {
 
     /// Asks whether to save before a sound replaces the chosen device. Without changes of its own, nothing is lost.
     private boolean confirmReplace() {
+        this.main.finishInputs();
         final var device = this.main.getDevice();
         final var changed = !this.main.getPatch().at(Patch.INITIAL)
                 .equals(this.loadedPatches.get(device).at(Patch.INITIAL));

@@ -54,10 +54,6 @@
                         <Menu text="%menu.sound">
                             <MenuItem fx:id="libraryItem" text="%menu.sound.library"
                                 accelerator="Shortcut+L" onAction="#handleLibrary" />
-                            <MenuItem fx:id="previousItem" text="%menu.sound.previous"
-                                accelerator="F7" onAction="#handlePrevious" />
-                            <MenuItem fx:id="nextItem" text="%menu.sound.next"
-                                accelerator="F8" onAction="#handleNext" />
                             <SeparatorMenuItem />
                             <CheckMenuItem fx:id="runItem" text="%menu.sound.run" accelerator="F5" />
                             <CheckMenuItem fx:id="recordItem" text="%menu.sound.record" accelerator="Shortcut+R"
@@ -88,17 +84,7 @@
                         <Region styleClass="icon, icon-library" />
                     </graphic>
                 </ToggleButton>
-                <Button fx:id="previousButton" styleClass="icon-button" onAction="#handlePrevious" minWidth="-Infinity">
-                    <graphic>
-                        <Region styleClass="icon, icon-previous" />
-                    </graphic>
-                </Button>
                 <Label fx:id="soundLabel" styleClass="sound-name" minWidth="0" />
-                <Button fx:id="nextButton" styleClass="icon-button" onAction="#handleNext" minWidth="-Infinity">
-                    <graphic>
-                        <Region styleClass="icon, icon-next" />
-                    </graphic>
-                </Button>
                 <ToggleButton fx:id="explanationButton" styleClass="icon-button, explanation-button"
                     onAction="#handleExplanation" minWidth="-Infinity">
                     <graphic>

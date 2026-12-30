@@ -360,6 +360,7 @@
 
 .library-content {
     -fx-pref-width: 700;
+    -fx-pref-height: 800;
     -fx-padding: 1.2em;
     -fx-spacing: 0.7em;
 }
@@ -372,8 +373,25 @@
     -fx-wrap-text: true;
 }
 
+.library-filters {
+    -fx-hgap: 0.5em;
+    -fx-vgap: 0.5em;
+}
+
+.library-filters > .toggle-button:selected {
+    -fx-base: -fx-accent;
+}
+
+/* Always two lines high, so that the list does not move. */
+.library-source {
+    -fx-wrap-text: true;
+    -fx-alignment: top-left;
+    -fx-min-height: 2.8em;
+    -fx-pref-height: 2.8em;
+}
+
 .library-sounds {
-    -fx-spacing: 0.5em;
+    -fx-spacing: 0.4em;
     -fx-padding: 0.3em;
 }
 
@@ -385,15 +403,24 @@
 
 .sound {
     -fx-alignment: center-left;
-    -fx-padding: 0.7em 1em;
+    -fx-padding: 0.5em 1em;
+}
+
+.sound:current {
+    -fx-outer-border: -vco2-accent;
+}
+
+.sound-content {
+    -fx-alignment: center-left;
+    -fx-spacing: 1em;
 }
 
 .sound-title {
     -fx-font-weight: bold;
 }
 
-.sound-source {
-    -fx-opacity: 0.75;
+.sound-play {
+    -fx-text-fill: -vco2-accent;
     -fx-font-size: 0.9em;
 }
 

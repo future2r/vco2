@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,7 +52,7 @@ class SoundViewModelTest {
     @Test
     void theSoundsFollowEachOtherInACircle() {
         this.sounds.previous();
-        assertEquals(Sound.BASIC.load(), this.main.getPatch());
+        assertEquals(Sound.SYNTHETIC_DRUM.load(), this.main.getPatch());
         this.sounds.next();
         this.sounds.next();
         assertEquals("Oxygène 6 – Waves", this.sounds.nameProperty().get());
@@ -106,9 +107,11 @@ class SoundViewModelTest {
         final var file = this.folder.resolve("mine.vco2");
         assertTrue(Files.exists(file));
         assertEquals("mine", this.sounds.nameProperty().get());
+        assertEquals(Optional.empty(), this.sounds.librarySoundProperty().get());
         assertEquals(List.of(file), this.sounds.getRecentFiles());
 
         this.sounds.next();
+        assertEquals(Optional.of(Sound.OXYGENE_WAVES), this.sounds.librarySoundProperty().get());
         this.sounds.openRecent(file);
         assertEquals(patch, this.main.getPatch());
         assertEquals("mine", this.sounds.nameProperty().get());

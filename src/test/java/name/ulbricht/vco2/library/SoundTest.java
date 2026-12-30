@@ -8,10 +8,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import name.ulbricht.vco2.engine.Player;
+import name.ulbricht.vco2.patch.Control;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class SoundTest {
 
@@ -39,11 +42,12 @@ class SoundTest {
         assertFalse(sound.source().isBlank());
     }
 
-    /// Melodies are played on the keys: the sounds have to be in tune.
+    /// Melodies are played on the keys: the sounds have to be in tune. The springs of the reverb would add a pitch of
+    /// their own.
     @ParameterizedTest
-    @EnumSource(names = {"OXYGENE_LEAD", "SINGING_LEAD"})
+    @EnumSource(names = {"OXYGENE_LEAD", "SINGING_LEAD", "MAGIC_FLY", "SUPERNATURE", "AXEL_F"})
     void theLeadsAreInTune(final Sound sound) {
-        final var player = new Player(sound.load());
+        final var player = new Player(sound.load().with(Control.REVERB_LEFT, 0).with(Control.REVERB_RIGHT, 0));
         player.engine().press(A3);
         player.play(1);
         assertEquals(220, player.play(1).strongestFrequency(), 3);
@@ -51,9 +55,9 @@ class SoundTest {
 
     /// Apart from those that play by themselves.
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE,
-            names = {"SPACE_SIGNALS", "EQUINOXE_RAIN", "SIREN", "STAIRCASE", "HELICOPTER"})
+    @EnumSource
     void fallsSilentWithoutAKey(final Sound sound) {
+        assumeFalse(sound.play() == Sound.Play.ITSELF);
         final var player = new Player(sound.load());
         player.engine().press(A3);
         player.play(1);
@@ -63,9 +67,21 @@ class SoundTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"SPACE_SIGNALS", "EQUINOXE_RAIN", "SIREN", "STAIRCASE", "HELICOPTER"})
+    @EnumSource
     void playsByItself(final Sound sound) {
+        assumeTrue(sound.play() == Sound.Play.ITSELF);
         assertTrue(new Player(sound.load()).play(4).rms() > 0.02);
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void theSequencerPlays(final Sound sound) {
+        assumeTrue(sound.play() == Sound.Play.SEQUENCER);
+        final var player = new Player(sound.load());
+        player.engine().setSequencerRunning(true);
+        final var signal = player.play(8);
+        assertTrue(signal.rms() > 0.05, sound + ": effective " + signal.rms());
+        assertTrue(signal.peak() < 0.95, sound + ": peak " + signal.peak());
     }
 
     @Test

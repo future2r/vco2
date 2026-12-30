@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+import name.ulbricht.vco2.Messages;
 import name.ulbricht.vco2.engine.Engine;
 import name.ulbricht.vco2.lesson.Lesson;
 import name.ulbricht.vco2.lesson.LessonStep;
@@ -92,19 +95,106 @@ class MainViewTest {
             scene.getRoot().layout();
             write(scene, "library");
             final var entries = library.lookupAll(".sound");
-            // each entry is only as tall as its three lines
-            entries.forEach(entry -> assertEquals(70, entry.getLayoutBounds().getHeight(), 20));
+            // each entry is only as tall as its two lines
+            entries.forEach(entry -> assertEquals(50, entry.getLayoutBounds().getHeight(), 20));
             assertEquals(Sound.values().length, entries.size());
+            assertEquals(List.of(Sound.OXYGENE_LEAD.title()), current(library));
             entries.stream().map(Button.class::cast)
                     .filter(entry -> entry.getAccessibleText().equals(Sound.BASIC.title())).forEach(Button::fire);
             assertFalse(library.isVisible());
             assertEquals(Sound.BASIC.title(), ((Label) scene.getRoot().lookup(".sound-name")).getText());
+
+            assertEquals(List.of(Sound.BASIC.title()), current(library));
 
             button.fire();
             Event.fireEvent(button, key(KeyEvent.KEY_PRESSED, KeyCode.ESCAPE));
             assertFalse(library.isVisible());
             return null;
         });
+    }
+
+    private static List<String> current(final Node library) {
+        final var current = PseudoClass.getPseudoClass("current");
+        return library.lookupAll(".sound").stream().filter(entry -> entry.getPseudoClassStates().contains(current))
+                .map(Node::getAccessibleText).toList();
+    }
+
+    @Test
+    void theLibraryShowsOneGroup() throws Exception {
+        final var stage = Fx.call(() -> {
+            final var newStage = new Stage();
+            newStage.setScene(open());
+            newStage.show();
+            return newStage;
+        });
+        try {
+            final var root = stage.getScene().getRoot();
+            Fx.run(() -> ((ToggleButton) root.lookup(".toggle-button")).fire());
+            final var library = root.lookup(".library");
+            final var filters = ((Parent) library.lookup(".library-filters")).getChildrenUnmodifiable().stream()
+                    .map(ToggleButton.class::cast).toList();
+            assertEquals(1 + Sound.Group.values().length, filters.size());
+            for (final var group : Sound.Group.values()) {
+                Fx.run(() -> filters.get(1 + group.ordinal()).fire());
+                waitForPulses(stage.getScene());
+                Fx.call(() -> {
+                    write(stage.getScene(), "library-" + group);
+                    assertEquals(titles(group), shown(library));
+                    assertEquals(0, library.lookupAll(".sound-group").size());
+                    return null;
+                });
+            }
+            Fx.run(() -> {
+                // a second click changes nothing
+                filters.getLast().fire();
+                assertTrue(filters.getLast().isSelected());
+                assertEquals(titles(Sound.Group.BASICS), shown(library));
+
+                filters.getFirst().fire();
+                assertEquals(Sound.values().length, shown(library).size());
+                assertEquals(Sound.Group.values().length, library.lookupAll(".sound-group").size());
+            });
+        } finally {
+            Fx.run(stage::hide);
+        }
+    }
+
+    private static Set<String> titles(final Sound.Group group) {
+        return Stream.of(Sound.values()).filter(sound -> sound.group() == group).map(Sound::title)
+                .collect(Collectors.toSet());
+    }
+
+    private static Set<String> shown(final Node library) {
+        return library.lookupAll(".sound").stream().map(Node::getAccessibleText).collect(Collectors.toSet());
+    }
+
+    @Test
+    void theLibraryTellsAboutTheFocusedSound() throws Exception {
+        final var stage = Fx.call(() -> {
+            final var newStage = new Stage();
+            newStage.setScene(open());
+            newStage.show();
+            return newStage;
+        });
+        try {
+            Fx.call(() -> {
+                final var root = stage.getScene().getRoot();
+                ((ToggleButton) root.lookup(".toggle-button")).fire();
+                final var library = root.lookup(".library");
+                library.lookupAll(".sound").stream()
+                        .filter(entry -> entry.getAccessibleText().equals(Sound.POPCORN.title()))
+                        .findFirst().orElseThrow().requestFocus();
+                final var source = (Label) library.lookup(".library-source");
+                assertEquals(Sound.POPCORN.source(), source.getText());
+
+                ((ToggleButton) root.lookup(".toggle-button")).fire();
+                ((ToggleButton) root.lookup(".toggle-button")).fire();
+                assertEquals(Messages.format("library.hint"), source.getText());
+                return null;
+            });
+        } finally {
+            Fx.run(stage::hide);
+        }
     }
 
     /// Every step marks all of its controls and jacks and explains them beside the panel.

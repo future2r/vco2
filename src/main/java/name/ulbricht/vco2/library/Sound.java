@@ -15,76 +15,109 @@ import name.ulbricht.vco2.patch.PatchFormatException;
 public enum Sound {
 
     /// The melody of "Oxygène 4".
-    OXYGENE_LEAD(Group.OXYGENE),
+    OXYGENE_LEAD(Group.JARRE, Play.KEYS),
 
     /// The waves of "Oxygène 6".
-    OXYGENE_WAVES(Group.OXYGENE),
+    OXYGENE_WAVES(Group.JARRE, Play.KEYS),
 
     /// The strings that lie under the whole of "Oxygène".
-    OXYGENE_STRINGS(Group.OXYGENE),
+    OXYGENE_STRINGS(Group.JARRE, Play.KEYS),
 
     /// A sequence in the manner of "Equinoxe".
-    EQUINOXE_SEQUENCE(Group.EQUINOXE),
+    EQUINOXE_SEQUENCE(Group.JARRE, Play.SEQUENCER),
 
     /// The strings of "Equinoxe 1".
-    EQUINOXE_STRINGS(Group.EQUINOXE),
+    EQUINOXE_STRINGS(Group.JARRE, Play.KEYS),
 
     /// Rain and falling drops.
-    EQUINOXE_RAIN(Group.EQUINOXE),
+    EQUINOXE_RAIN(Group.JARRE, Play.ITSELF),
 
-    /// A tone that climbs in steps.
-    STAIRCASE(Group.PATCHED),
+    /// The short tone of "Popcorn".
+    POPCORN(Group.FAMOUS, Play.KEYS),
 
-    /// A tone that alternates with its fifth.
-    TRILL(Group.PATCHED),
+    /// A fast sequence in the manner of "On the Run".
+    ON_THE_RUN(Group.FAMOUS, Play.SEQUENCER),
 
-    /// A tone as if played backwards.
-    REVERSED(Group.PATCHED),
+    /// A pulsing sequence through the phaser.
+    PULSTAR(Group.FAMOUS, Play.SEQUENCER),
 
-    /// A pad whose pulse gets wider and narrower.
-    PULSATING(Group.PATCHED),
+    /// A cutting, gliding melody.
+    SUPERNATURE(Group.FAMOUS, Play.KEYS),
 
-    /// A rotor.
-    HELICOPTER(Group.PATCHED),
+    /// A singing melody over strings.
+    MAGIC_FLY(Group.FAMOUS, Play.KEYS),
+
+    /// A bass that the echo doubles.
+    I_FEEL_LOVE(Group.FAMOUS, Play.SEQUENCER),
+
+    /// A galloping bass.
+    CHASE(Group.FAMOUS, Play.SEQUENCER),
+
+    /// A short, crisp melody.
+    AXEL_F(Group.FAMOUS, Play.KEYS),
+
+    /// A calm, rolling bass under strings.
+    CROCKETTS_THEME(Group.FAMOUS, Play.SEQUENCER),
+
+    /// A sequence whose filter opens slowly, over low strings.
+    STRANGER_THINGS(Group.FAMOUS, Play.SEQUENCER),
 
     /// Random signals from space.
-    SPACE_SIGNALS(Group.OTHER),
-
-    /// A short bass for the sequencer.
-    SEQUENCER_BASS(Group.OTHER),
-
-    /// A soft melody that glides from note to note.
-    SINGING_LEAD(Group.OTHER),
+    SPACE_SIGNALS(Group.EFFECTS, Play.ITSELF),
 
     /// A whistling wind.
-    WIND(Group.OTHER),
-
-    /// A bell made by the ring modulator.
-    METAL_BELL(Group.OTHER),
+    WIND(Group.EFFECTS, Play.KEYS),
 
     /// A siren that rises and falls.
-    SIREN(Group.OTHER),
+    SIREN(Group.EFFECTS, Play.ITSELF),
 
-    /// A drum with a falling pitch.
-    SYNTHETIC_DRUM(Group.OTHER),
+    /// A tone that climbs in steps.
+    STAIRCASE(Group.PATCHED, Play.ITSELF),
+
+    /// A tone that alternates with its fifth.
+    TRILL(Group.PATCHED, Play.KEYS),
+
+    /// A tone as if played backwards.
+    REVERSED(Group.PATCHED, Play.KEYS),
+
+    /// A pad whose pulse gets wider and narrower.
+    PULSATING(Group.PATCHED, Play.KEYS),
+
+    /// A rotor.
+    HELICOPTER(Group.PATCHED, Play.ITSELF),
 
     /// One oscillator, filter and envelope, to build a sound from.
-    BASIC(Group.OTHER);
+    BASIC(Group.BASICS, Play.KEYS),
+
+    /// A short bass for the sequencer.
+    SEQUENCER_BASS(Group.BASICS, Play.SEQUENCER),
+
+    /// A soft melody that glides from note to note.
+    SINGING_LEAD(Group.BASICS, Play.KEYS),
+
+    /// A bell made by the ring modulator.
+    METAL_BELL(Group.BASICS, Play.KEYS),
+
+    /// A drum with a falling pitch.
+    SYNTHETIC_DRUM(Group.BASICS, Play.KEYS);
 
     /// What the sounds belong to. The sounds of a group follow each other.
     public enum Group {
 
-        /// The album "Oxygène".
-        OXYGENE,
+        /// The albums "Oxygène" and "Equinoxe" by Jean-Michel Jarre.
+        JARRE,
 
-        /// The album "Equinoxe".
-        EQUINOXE,
+        /// Well-known tracks, ordered by year.
+        FAMOUS,
+
+        /// Noises instead of tones.
+        EFFECTS,
 
         /// Sounds that show what cables are good for.
         PATCHED,
 
-        /// No album.
-        OTHER;
+        /// Sounds without a model, to build on.
+        BASICS;
 
         /// {@return the name in the language of the user}
         public String title() {
@@ -92,15 +125,40 @@ public enum Sound {
         }
     }
 
-    private final Group group;
+    /// What makes a sound be heard.
+    public enum Play {
 
-    Sound(final Group group) {
+        /// The keyboard.
+        KEYS,
+
+        /// The sequencer; the keyboard plays the sound as well.
+        SEQUENCER,
+
+        /// Nothing: it plays as soon as it is loaded.
+        ITSELF;
+
+        /// {@return the name in the language of the user}
+        public String title() {
+            return Messages.format("library.play." + this);
+        }
+    }
+
+    private final Group group;
+    private final Play play;
+
+    Sound(final Group group, final Play play) {
         this.group = group;
+        this.play = play;
     }
 
     /// {@return what the sound belongs to}
     public Group group() {
         return this.group;
+    }
+
+    /// {@return what makes the sound be heard}
+    public Play play() {
+        return this.play;
     }
 
     /// {@return the name in the language of the user}

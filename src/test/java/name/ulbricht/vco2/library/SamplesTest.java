@@ -47,9 +47,10 @@ class SamplesTest {
         final var player = new Player(sound.load());
         final var recorder = new Recorder(player);
         switch (sound) {
-            case OXYGENE_LEAD, SINGING_LEAD, BASIC -> recorder.play(List.of(new Tone(0.7, 0.05, 57),
-                    new Tone(0.3, 0.05, 64), new Tone(1.1, 0.1, 62), new Tone(0.3, 0.05, 60), new Tone(0.3, 0.05, 59),
-                    new Tone(1.6, 0.2, 60), new Tone(0.3, 0.05, 69), new Tone(2.2, 0, 67)));
+            case OXYGENE_LEAD, SINGING_LEAD, BASIC, POPCORN, MAGIC_FLY, SUPERNATURE, AXEL_F ->
+                recorder.play(List.of(new Tone(0.7, 0.05, 57), new Tone(0.3, 0.05, 64), new Tone(1.1, 0.1, 62),
+                        new Tone(0.3, 0.05, 60), new Tone(0.3, 0.05, 59), new Tone(1.6, 0.2, 60),
+                        new Tone(0.3, 0.05, 69), new Tone(2.2, 0, 67)));
             case OXYGENE_WAVES, WIND, PULSATING -> recorder.play(List.of(new Tone(14, 0, 57)));
             case OXYGENE_STRINGS, EQUINOXE_STRINGS -> recorder.play(List.of(new Tone(3.5, 0, 45, 57, 60, 64),
                     new Tone(3.5, 0, 41, 57, 60, 65), new Tone(3.5, 0, 43, 55, 59, 62),
@@ -60,12 +61,16 @@ class SamplesTest {
                     new Tone(4, 0, 52)));
             case SYNTHETIC_DRUM -> recorder.play(List.of(new Tone(0.4, 0.1, 45), new Tone(0.4, 0.1, 45),
                     new Tone(0.2, 0.05, 57), new Tone(0.2, 0.05, 52), new Tone(0.4, 0.1, 45), new Tone(0.9, 0.1, 40)));
-            case SEQUENCER_BASS, EQUINOXE_SEQUENCE -> {
+            case SEQUENCER_BASS, EQUINOXE_SEQUENCE, ON_THE_RUN, PULSTAR, I_FEEL_LOVE, CHASE, CROCKETTS_THEME,
+                 STRANGER_THINGS -> {
                 player.engine().setSequencerRunning(true);
                 recorder.rest(7.75);
                 player.engine().move(Control.RHYTHM_ON, 1);
+                // only heard if the strings are on
+                List.of(48, 60, 63, 67).forEach(player.engine()::press);
                 recorder.rest(7.75);
                 player.engine().move(Control.RHYTHM_ON, 0);
+                player.engine().releaseAll();
                 player.engine().setSequencerRunning(false);
             }
             default -> recorder.rest(12);

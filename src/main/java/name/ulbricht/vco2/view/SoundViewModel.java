@@ -11,6 +11,8 @@ import java.util.Optional;
 
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -34,6 +36,8 @@ public final class SoundViewModel {
     private final Dialogs dialogs;
     private final ReadOnlyStringWrapper name = new ReadOnlyStringWrapper(this, "name", "");
     private final ReadOnlyBooleanWrapper dirty = new ReadOnlyBooleanWrapper(this, "dirty");
+    private final ReadOnlyObjectWrapper<Optional<Sound>> librarySound = new ReadOnlyObjectWrapper<>(this,
+            "librarySound", Optional.empty());
     private final ObservableList<Path> recentFiles = FXCollections.observableArrayList();
 
     /// The sound of the library that was loaded last.
@@ -70,6 +74,13 @@ public final class SoundViewModel {
     /// @return the property
     public ReadOnlyBooleanProperty dirtyProperty() {
         return this.dirty.getReadOnlyProperty();
+    }
+
+    /// The sound of the library that the patch comes from, with or without changes; empty for a file or an exercise.
+    ///
+    /// @return the property
+    public ReadOnlyObjectProperty<Optional<Sound>> librarySoundProperty() {
+        return this.librarySound.getReadOnlyProperty();
     }
 
     /// The files opened or saved last, the most recent first.
@@ -268,6 +279,8 @@ public final class SoundViewModel {
 
     private void update() {
         this.dirty.set(!this.main.getPatch().equals(this.savedPatch));
+        this.librarySound.set(this.file.isPresent() || this.exercise.isPresent() ? Optional.empty()
+                : Optional.of(this.sound));
         this.name.set(plainName() + (this.dirty.get() ? "*" : ""));
     }
 }

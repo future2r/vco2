@@ -85,6 +85,7 @@ public final class MainViewController {
         showRecentFiles();
 
         this.libraryPane.visibleProperty().bind(this.libraryButton.selectedProperty());
+        this.viewModel.sounds().librarySoundProperty().subscribe(this.libraryPane::setCurrent);
         this.libraryPane.setOnChoose(sound -> {
             if (this.viewModel.sounds().load(sound)) {
                 this.libraryButton.setSelected(false);

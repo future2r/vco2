@@ -12,6 +12,7 @@ public final class Main {
     ///
     /// @param args command line arguments, passed on to JavaFX
     public static void main(final String[] args) {
+        System.setProperty("javafx.preloader", SplashScreen.class.getName());
         Application.launch(Vco2App.class, args);
     }
 }

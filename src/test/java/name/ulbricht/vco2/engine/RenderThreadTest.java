@@ -1,13 +1,8 @@
 package name.ulbricht.vco2.engine;
 
-import java.util.Collections;
-import java.util.Map;
-
 import org.junit.jupiter.api.Test;
 
 import name.ulbricht.vco2.patch.Control;
-import name.ulbricht.vco2.patch.Device;
-import name.ulbricht.vco2.patch.Patch;
 import name.ulbricht.vco2.patch.Piece;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,16 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// Checks what keeps the render thread from stalling.
 class RenderThreadTest {
 
-    private static final Piece EVERYTHING = new Piece(Collections.nCopies(Piece.DEVICES, new Device("",
-            Patch.INITIAL.with(Control.STRINGS_ON, 1).with(Control.PHASER_ON, 1).with(Control.ECHO_ON, 1)
-                    .with(Control.VCF_VCO1, 0.5).with(Control.VCF_VCO2, 0.5).with(Control.VCF_VCO3, 0.5)
-                    .with(Control.VCF_NOISE, 0.5).with(Control.NOISE_LEVEL, 1).with(Control.DEVICE_SEQUENCED, 1))),
-            Map.of(Control.RHYTHM_ON, 1.0, Control.RHYTHM_RHUMBA, 1.0));
-
     /// The garbage collector would stop the thread.
     @Test
     void renderingAllocatesNoMemory() throws Exception {
-        final var player = new Player(EVERYTHING);
+        final var player = new Player(WarmUp.EVERYTHING);
         final var left = new float[Engine.BLOCK];
         final var right = new float[Engine.BLOCK];
         // the first calls load classes and are compiled
@@ -42,7 +31,7 @@ class RenderThreadTest {
     /// The limit is generous, because other programs may be running.
     @Test
     void renderingIsMuchFasterThanPlaying() {
-        final var player = new Player(EVERYTHING);
+        final var player = new Player(WarmUp.EVERYTHING);
         player.engine().press(0, 60);
         player.engine().setRunning(true);
         player.play(2);

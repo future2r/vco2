@@ -3,9 +3,13 @@ package name.ulbricht.vco2;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
+import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.application.Preloader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -14,6 +18,7 @@ import javafx.stage.Stage;
 
 import name.ulbricht.vco2.engine.AudioOutput;
 import name.ulbricht.vco2.engine.Engine;
+import name.ulbricht.vco2.engine.WarmUp;
 import name.ulbricht.vco2.settings.Settings;
 import name.ulbricht.vco2.settings.SettingsStore;
 import name.ulbricht.vco2.settings.WindowState;
@@ -32,7 +37,13 @@ public final class Vco2App extends Application {
     /// The part of the window that has to be on a screen, so that it can be reached with the mouse.
     private static final double MIN_VISIBLE_SIZE = 100;
 
+    /// How many pictures have to be drawn until the splash screen is surely visible.
+    private static final int SPLASH_FRAMES = 3;
+
     private final Engine engine = new Engine();
+
+    /// Completes when the code that renders the sound is fast enough.
+    private CompletableFuture<Void> warmUp;
     private Optional<AudioOutput> output = Optional.empty();
     private final SettingsStore store = new SettingsStore();
     private SoundViewModel sounds;
@@ -44,6 +55,27 @@ public final class Vco2App extends Application {
     /// Creates the application; JavaFX calls this before [#start(Stage)].
     public Vco2App() {
         // all set-up happens in start(Stage)
+    }
+
+    /// Lets the splash screen appear, because building the window keeps the JavaFX thread busy.
+    @Override
+    public void init() {
+        this.warmUp = CompletableFuture.runAsync(WarmUp::run);
+        final var visible = new CompletableFuture<Void>();
+        Platform.runLater(() -> new AnimationTimer() {
+
+            private int frames;
+
+            @Override
+            public void handle(final long now) {
+                this.frames++;
+                if (this.frames == SPLASH_FRAMES) {
+                    stop();
+                    visible.complete(null);
+                }
+            }
+        }.start());
+        visible.completeOnTimeout(null, 1, TimeUnit.SECONDS).join();
     }
 
     @Override
@@ -71,7 +103,33 @@ public final class Vco2App extends Application {
         primaryStage.setMinWidth(MIN_WINDOW_WIDTH);
         primaryStage.setMinHeight(MIN_WINDOW_HEIGHT);
         settings.window().filter(Vco2App::isReachable).ifPresent(this::restoreWindow);
-        primaryStage.show();
+        this.warmUp.whenComplete((_, failure) -> {
+            if (failure != null) {
+                // the sound may only stutter at first
+                log(System.Logger.Level.WARNING, "The warm-up failed", failure);
+            }
+            Platform.runLater(this::showOrExit);
+        });
+    }
+
+    /// Ends the application if its window cannot be shown; otherwise, the splash screen would stay forever.
+    private void showOrExit() {
+        try {
+            show();
+        } catch (final RuntimeException | Error e) {
+            log(System.Logger.Level.ERROR, "The window cannot be shown", e);
+            Platform.exit();
+        }
+    }
+
+    private static void log(final System.Logger.Level level, final String message, final Throwable failure) {
+        System.getLogger(Vco2App.class.getName()).log(level, message, failure);
+    }
+
+    /// Shows the window in place of the splash screen.
+    private void show() {
+        this.stage.show();
+        notifyPreloader(new Preloader.ProgressNotification(1));
         trackWindow();
         startAudio();
     }
@@ -81,7 +139,7 @@ public final class Vco2App extends Application {
         try {
             this.output = Optional.of(AudioOutput.open(this.engine));
         } catch (final IllegalStateException e) {
-            System.getLogger(Vco2App.class.getName()).log(System.Logger.Level.WARNING, e.getMessage(), e);
+            log(System.Logger.Level.WARNING, e.getMessage(), e);
             final var alert = new Alert(Alert.AlertType.WARNING, Messages.format("audio.unavailable"));
             alert.initOwner(this.stage);
             alert.setHeaderText(null);

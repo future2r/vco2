@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.Double?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<?import name.ulbricht.vco2.view.Logo?>
+<?import name.ulbricht.vco2.view.Print?>
+
+<fx:root type="javafx.scene.layout.Pane" styleClass="panel" prefWidth="520" prefHeight="300"
+    xmlns="http://javafx.com/javafx/27" xmlns:fx="http://javafx.com/fxml/1">
+
+    <Rectangle styleClass="panel-box" x="48" y="40" width="424" height="150" />
+    <Logo layoutX="20" layoutY="25" scaleX="0.6" scaleY="0.6" />
+    <Print centerX="260" centerY="171" size="17" text="ANALOG  SYNTHESIZER" />
+
+    <!-- dashes without a length are dots -->
+    <SVGPath styleClass="panel-holes" content="M52 217h289.01 M60.5 231h289.01 M52 245h289.01 M60.5 259h289.01 M52 273h289.01">
+        <strokeDashArray>
+            <Double fx:value="0.01" />
+            <Double fx:value="16.99" />
+        </strokeDashArray>
+    </SVGPath>
+
+    <Circle styleClass="panel-lamp" centerX="428" centerY="230" radius="8" />
+    <Print centerX="428" centerY="260" size="13" text="%splash.starting" />
+
+    <Region styleClass="screw" layoutX="11" layoutY="11" prefWidth="14" prefHeight="14" />
+    <Region styleClass="screw" layoutX="495" layoutY="11" prefWidth="14" prefHeight="14" />
+    <Region styleClass="screw" layoutX="11" layoutY="275" prefWidth="14" prefHeight="14" />
+    <Region styleClass="screw" layoutX="495" layoutY="275" prefWidth="14" prefHeight="14" />
+
+</fx:root>

@@ -17,6 +17,9 @@ final class Controls {
     private final double[] targets;
     private final double[] positions;
 
+    /// Whether a control is still on its way.
+    private boolean moving;
+
     /// Creates the controls, all at 0.
     ///
     /// @param sampleRate how often per second [#follow()] is called
@@ -36,17 +39,24 @@ final class Controls {
     void move(final Positions source) {
         for (var index = 0; index < this.targets.length; index++) {
             this.targets[index] = source.get(this.first + index);
+            this.moving |= this.targets[index] != this.positions[index];
         }
     }
 
     /// Moves all controls a little towards their targets.
     void follow() {
+        if (!this.moving) {
+            return;
+        }
+        var left = false;
         for (var index = 0; index < this.positions.length; index++) {
             final var distance = this.targets[index] - this.positions[index];
             // arriving exactly keeps denormal numbers away, which the processor computes slowly
             this.positions[index] = Math.abs(distance) < NEAR ? this.targets[index]
                     : this.positions[index] + distance * this.factor;
+            left |= this.positions[index] != this.targets[index];
         }
+        this.moving = left;
     }
 
     /// Returns where a control is on its way.

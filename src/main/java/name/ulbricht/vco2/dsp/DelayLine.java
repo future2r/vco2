@@ -30,11 +30,15 @@ public final class DelayLine {
     /// @return the sample
     public double read(final double delay) {
         final var whole = (int) delay;
-        final var first = get(whole);
-        return first + (get(whole + 1) - first) * (delay - whole);
+        final var first = read(whole);
+        return first + (read(whole + 1) - first) * (delay - whole);
     }
 
-    private double get(final int delay) {
+    /// Returns an earlier sample.
+    ///
+    /// @param delay how many samples ago it was written, 0 for the last one
+    /// @return the sample
+    public double read(final int delay) {
         final var index = this.position - delay;
         return this.samples[index < 0 ? index + this.samples.length : index];
     }

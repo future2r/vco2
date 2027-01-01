@@ -12,7 +12,9 @@ public final class Ensemble {
     private static final double SLOW_SWING = 0.0022;
     private static final double FAST_SWING = 0.0003;
 
-    private static final int COPIES = 3;
+    /// The sine and cosine of a third of a turn, by which the swings of the copies are apart.
+    private static final double THIRD_SINE = Math.sqrt(3) / 2;
+    private static final double THIRD_COSINE = -0.5;
 
     private final double sampleRate;
     private final DelayLine line;
@@ -40,18 +42,20 @@ public final class Ensemble {
     /// @param amount 0 for the unchanged voice, 1 for the full effect
     public void next(final double input, final double amount) {
         this.line.write(input);
-        this.slowPhase = (this.slowPhase + SLOW_FREQUENCY / this.sampleRate) % 1;
-        this.fastPhase = (this.fastPhase + FAST_FREQUENCY / this.sampleRate) % 1;
-        final var middle = copy(1) * 0.7;
-        this.left = input + (0.7 * (copy(0) + middle) - input) * amount;
-        this.right = input + (0.7 * (copy(2) + middle) - input) * amount;
+        this.slowPhase = Phase.wrap(this.slowPhase + SLOW_FREQUENCY / this.sampleRate);
+        this.fastPhase = Phase.wrap(this.fastPhase + FAST_FREQUENCY / this.sampleRate);
+        final var slow = 2 * Math.PI * this.slowPhase;
+        final var fast = 2 * Math.PI * this.fastPhase;
+        // the swing of the first copy, and how far the others are beside it
+        final var swing = SLOW_SWING * Math.sin(slow) + FAST_SWING * Math.sin(fast);
+        final var aside = THIRD_SINE * (SLOW_SWING * Math.cos(slow) + FAST_SWING * Math.cos(fast));
+        final var middle = copy(THIRD_COSINE * swing + aside) * 0.7;
+        this.left = input + (0.7 * (copy(swing) + middle) - input) * amount;
+        this.right = input + (0.7 * (copy(THIRD_COSINE * swing - aside) + middle) - input) * amount;
     }
 
-    private double copy(final int number) {
-        final var shift = (double) number / COPIES;
-        final var delay = DELAY + SLOW_SWING * Math.sin(2 * Math.PI * (this.slowPhase + shift))
-                + FAST_SWING * Math.sin(2 * Math.PI * (this.fastPhase + shift));
-        return this.line.read(delay * this.sampleRate);
+    private double copy(final double swing) {
+        return this.line.read((DELAY + swing) * this.sampleRate);
     }
 
     /// {@return the last sample of the left side}

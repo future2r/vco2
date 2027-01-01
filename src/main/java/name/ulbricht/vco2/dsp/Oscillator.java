@@ -31,7 +31,7 @@ public final class Oscillator {
     /// @param frequency  the frequency in Hertz
     /// @param pulseWidth the part of the period in which the pulse is high, from 0 to 1
     public void next(final double frequency, final double pulseWidth) {
-        final var increment = Math.clamp(frequency / this.sampleRate, 0, MAX_INCREMENT);
+        final var increment = Saturation.clip(frequency / this.sampleRate, 0, MAX_INCREMENT);
         this.phase += increment;
         if (this.phase >= 1) {
             this.phase -= 1;
@@ -42,7 +42,7 @@ public final class Oscillator {
         this.pulse = pulse(pulseWidth, step, increment);
         this.square = pulse(0.5, step, increment);
         this.triangle = 1 - 4 * Math.abs(this.phase - 0.5) + 4 * increment
-                * (round(this.phase, increment) - round((this.phase + 0.5) % 1, increment));
+                * (round(this.phase, increment) - round(Phase.wrap(this.phase + 0.5), increment));
         this.sine = Math.sin(2 * Math.PI * this.phase);
     }
 

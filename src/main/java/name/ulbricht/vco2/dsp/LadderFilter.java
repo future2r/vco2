@@ -15,6 +15,10 @@ public final class LadderFilter {
 
     private final double angle;
 
+    /// The last corner frequency and what follows from it. It is kept, because the tangent takes long.
+    private double corner;
+    private double tangent;
+
     // what each stage holds
     private double stage1;
     private double stage2;
@@ -26,6 +30,8 @@ public final class LadderFilter {
     /// @param sampleRate the samples per second
     public LadderFilter(final double sampleRate) {
         this.angle = Math.PI / sampleRate;
+        this.corner = MIN_FREQUENCY;
+        this.tangent = Math.tan(this.angle * MIN_FREQUENCY);
     }
 
     /// Computes the next sample.
@@ -35,9 +41,13 @@ public final class LadderFilter {
     /// @param resonance the resonance from 0 to 1
     /// @return the filtered sample
     public double next(final double input, final double frequency, final double resonance) {
-        final var g = Math.tan(this.angle * Math.clamp(frequency, MIN_FREQUENCY, MAX_FREQUENCY));
+        if (frequency != this.corner) {
+            this.corner = frequency;
+            this.tangent = Math.tan(this.angle * Saturation.clip(frequency, MIN_FREQUENCY, MAX_FREQUENCY));
+        }
+        final var g = this.tangent;
         final var gain = g / (1 + g);
-        final var feedback = MAX_FEEDBACK * Math.clamp(resonance, 0, 1);
+        final var feedback = MAX_FEEDBACK * Saturation.clip(resonance, 0, 1);
 
         // the output of the last stage depends on the input, which depends on that output: solve for the input
         final var held = (((this.stage1 * gain + this.stage2) * gain + this.stage3) * gain + this.stage4) / (1 + g);

@@ -28,6 +28,11 @@ public final class StringMachine {
     private final double[] levels = new double[KEYS];
     private final boolean[] held = new boolean[KEYS];
 
+    /// The keys that are held or still fade away, and how many there are. Only they are computed.
+    private final int[] sounding = new int[KEYS];
+    private final boolean[] listed = new boolean[KEYS];
+    private int count;
+
     private double attack = 1;
     private double release = 1;
     private double first;
@@ -61,6 +66,10 @@ public final class StringMachine {
     /// @param key the MIDI note number
     public void press(final int key) {
         this.held[key] = true;
+        if (!this.listed[key]) {
+            this.listed[key] = true;
+            this.sounding[this.count++] = key;
+        }
     }
 
     /// Releases a key.
@@ -93,7 +102,9 @@ public final class StringMachine {
     /// @return the sample, between -1 and 1
     public double next(final double level16, final double level8, final double level4) {
         var sum = 0.0;
-        for (var key = 0; key < KEYS; key++) {
+        var kept = 0;
+        for (var index = 0; index < this.count; index++) {
+            final var key = this.sounding[index];
             if (this.held[key]) {
                 this.levels[key] = Math.min(1, this.levels[key] + this.attack);
             } else if (this.levels[key] > 0) {
@@ -104,13 +115,19 @@ public final class StringMachine {
             }
             if (this.levels[key] > 0) {
                 final var increment = this.increments[key];
-                final var phase = (this.phases[key] + increment) % 1;
+                final var phase = Phase.wrap(this.phases[key] + increment);
                 this.phases[key] = phase;
                 sum += this.levels[key] * (level16 * Oscillator.sawtooth(phase, increment)
-                        + level8 * Oscillator.sawtooth(phase * 2 % 1, increment * 2)
-                        + level4 * Oscillator.sawtooth(phase * 4 % 1, increment * 4));
+                        + level8 * Oscillator.sawtooth(Phase.wrap(phase * 2), increment * 2)
+                        + level4 * Oscillator.sawtooth(Phase.wrap(phase * 4), increment * 4));
+            }
+            if (this.held[key] || this.levels[key] > 0) {
+                this.sounding[kept++] = key;
+            } else {
+                this.listed[key] = false;
             }
         }
+        this.count = kept;
         this.first = Silence.settle(this.first + (sum * LEVEL - this.first) * this.lowPass, 0);
         this.second = Silence.settle(this.second + (this.first - this.second) * this.lowPass, 0);
         return Saturation.limit(this.blocker.next(this.second));

@@ -126,8 +126,8 @@ public final class DrumKit {
             var sample = 0.0;
             if (this.tone > 0) {
                 final var height = this.tone / this.drum.toneLevel;
-                this.phase = (this.phase + this.drum.frequency * (1 + this.drum.fall * height * height * height)
-                        / DrumKit.this.sampleRate) % 1;
+                this.phase = Phase.wrap(this.phase + this.drum.frequency
+                        * (1 + this.drum.fall * height * height * height) / DrumKit.this.sampleRate);
                 sample = Math.sin(2 * Math.PI * this.phase) * this.tone;
                 this.tone = this.tone < SILENT ? 0 : this.tone * this.toneFactor;
             }

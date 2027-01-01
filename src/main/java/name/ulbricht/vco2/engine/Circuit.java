@@ -10,6 +10,7 @@ import name.ulbricht.vco2.dsp.LadderFilter;
 import name.ulbricht.vco2.dsp.Lag;
 import name.ulbricht.vco2.dsp.Noise;
 import name.ulbricht.vco2.dsp.Oscillator;
+import name.ulbricht.vco2.dsp.PowerOfTwo;
 import name.ulbricht.vco2.dsp.SampleAndHold;
 import name.ulbricht.vco2.dsp.Saturation;
 import name.ulbricht.vco2.dsp.SpringReverb;
@@ -58,6 +59,16 @@ final class Circuit {
     private double clockRate;
     private double preampGain;
 
+    /// The position of the pan control and how loud each side is at it.
+    private double pan = Double.NaN;
+    private double leftGain;
+    private double rightGain;
+
+    private final PowerOfTwo power1 = new PowerOfTwo();
+    private final PowerOfTwo power2 = new PowerOfTwo();
+    private final PowerOfTwo power3 = new PowerOfTwo();
+    private final PowerOfTwo cornerPower = new PowerOfTwo();
+    private final PowerOfTwo gainPower = new PowerOfTwo();
     private final Lag portamento;
     private final Lag lag;
     private final Clock clock;
@@ -176,8 +187,8 @@ final class Circuit {
     private void nextOscillators() {
         put(Jack.NOISE, AUDIO * at(Control.NOISE_LEVEL) * this.noise.next(at(Control.NOISE_COLOR)));
 
-        this.vco1.next(frequency(Control.VCO1_FREQUENCY, Control.VCO1_FINE, isOn(Control.VCO1_LOW),
-                Jack.VCO1_KEYBOARD_IN, in(Jack.VCO1_FM_IN_1) * at(Control.VCO1_FM_HOLD)
+        this.vco1.next(frequency(this.power1, Control.VCO1_FREQUENCY, Control.VCO1_FINE,
+                isOn(Control.VCO1_LOW), Jack.VCO1_KEYBOARD_IN, in(Jack.VCO1_FM_IN_1) * at(Control.VCO1_FM_HOLD)
                         + in(Jack.VCO1_FM_IN_2) * at(Control.VCO1_FM_ADSR)
                         + in(Jack.VCO1_FM_IN_3) * at(Control.VCO1_FM_VCO2)), 0.5);
         put(Jack.VCO1_SAWTOOTH, AUDIO * this.vco1.sawtooth());
@@ -185,17 +196,17 @@ final class Circuit {
 
         final var width2 = Scale.PULSE_WIDTH.toValue(at(Control.VCO2_WIDTH))
                 + in(Jack.VCO2_PWM_IN) * at(Control.VCO2_PWM) / FULL;
-        this.vco2.next(frequency(Control.VCO2_FREQUENCY, Control.VCO2_FINE, isOn(Control.VCO2_LOW),
-                Jack.VCO2_KEYBOARD_IN, in(Jack.VCO2_FM_IN_1) * at(Control.VCO2_FM_HOLD)
+        this.vco2.next(frequency(this.power2, Control.VCO2_FREQUENCY, Control.VCO2_FINE,
+                isOn(Control.VCO2_LOW), Jack.VCO2_KEYBOARD_IN, in(Jack.VCO2_FM_IN_1) * at(Control.VCO2_FM_HOLD)
                         + in(Jack.VCO2_FM_IN_2) * at(Control.VCO2_FM_ADSR)
-                        + in(Jack.VCO2_FM_IN_3) * at(Control.VCO2_FM_VCO1)), Math.clamp(width2, 0.05, 0.95));
+                        + in(Jack.VCO2_FM_IN_3) * at(Control.VCO2_FM_VCO1)), Saturation.clip(width2, 0.05, 0.95));
         put(Jack.VCO2_TRIANGLE, AUDIO * this.vco2.triangle());
         put(Jack.VCO2_SAWTOOTH, AUDIO * this.vco2.sawtooth());
         put(Jack.VCO2_SINE, AUDIO * this.vco2.sine());
         put(Jack.VCO2_PULSE, AUDIO * this.vco2.pulse());
 
-        this.vco3.next(frequency(Control.VCO3_FREQUENCY, Control.VCO3_FINE, isOn(Control.VCO3_LOW),
-                Jack.VCO3_KEYBOARD_IN, in(Jack.VCO3_FM_IN_1) * at(Control.VCO3_FM_NOISE)
+        this.vco3.next(frequency(this.power3, Control.VCO3_FREQUENCY, Control.VCO3_FINE,
+                isOn(Control.VCO3_LOW), Jack.VCO3_KEYBOARD_IN, in(Jack.VCO3_FM_IN_1) * at(Control.VCO3_FM_NOISE)
                         + in(Jack.VCO3_FM_IN_2) * at(Control.VCO3_FM_ADSR)
                         + in(Jack.VCO3_FM_IN_3) * at(Control.VCO3_FM_VCO2)),
                 Scale.PULSE_WIDTH.toValue(at(Control.VCO3_WIDTH)));
@@ -212,23 +223,25 @@ final class Circuit {
 
     /// Computes the frequency of an oscillator. In the low range, the wire from the keyboard is interrupted; a cable
     /// still works.
-    private double frequency(final Control coarse, final Control fine, final boolean low, final Jack keyboard,
-            final double modulation) {
+    private double frequency(final PowerOfTwo power, final Control coarse, final Control fine, final boolean low,
+            final Jack keyboard, final double modulation) {
         final var connected = !low || this.wiring.hasCable(keyboard);
-        return hertz(coarse, fine, (low ? LOW_RANGE : 0) + (connected ? in(keyboard) : 0) + modulation);
+        return hertz(power, coarse, fine, (low ? LOW_RANGE : 0) + (connected ? in(keyboard) : 0) + modulation);
     }
 
-    private double hertz(final Control coarse, final Control fine, final double octaves) {
+    private double hertz(final PowerOfTwo power, final Control coarse, final Control fine,
+            final double octaves) {
         final var sum = LOWEST_FREQUENCY + FREQUENCY_RANGE * at(coarse) + Scale.FINE_TUNE.toValue(at(fine)) + octaves;
-        return Math.exp(Math.log(2) * Math.clamp(sum, -20, 20));
+        return power.of(Saturation.clip(sum, -20, 20));
     }
 
     private void nextFilterAndAmplifier() {
         final var filtered = in(Jack.VCF_IN_1) * at(Control.VCF_RING) + in(Jack.VCF_IN_2) * at(Control.VCF_VCO1)
                 + in(Jack.VCF_IN_3) * at(Control.VCF_VCO2) + in(Jack.VCF_IN_4) * at(Control.VCF_VCO3)
                 + in(Jack.VCF_IN_5) * at(Control.VCF_NOISE);
-        final var corner = hertz(Control.VCF_FREQUENCY, Control.VCF_FINE, in(Jack.VCF_KEYBOARD_IN)
-                + in(Jack.VCF_FM_IN_1) * at(Control.VCF_FM_ADSR) + in(Jack.VCF_FM_IN_2) * at(Control.VCF_FM_VCO2));
+        final var corner = hertz(this.cornerPower, Control.VCF_FREQUENCY, Control.VCF_FINE,
+                in(Jack.VCF_KEYBOARD_IN) + in(Jack.VCF_FM_IN_1) * at(Control.VCF_FM_ADSR)
+                        + in(Jack.VCF_FM_IN_2) * at(Control.VCF_FM_VCO2));
         put(Jack.VCF, FULL * this.vcf.next(filtered / FULL, corner, at(Control.VCF_RESONANCE)));
 
         final var amplified = this.vcaBlocker.next(in(Jack.VCA_IN_1) * at(Control.VCA_VCF)
@@ -236,12 +249,12 @@ final class Circuit {
         final var linear = in(Jack.VCA_LINEAR_IN) * at(Control.VCA_AR) / FULL;
         final var gain = at(Control.VCA_GAIN) + linear
                 + curve(in(Jack.VCA_EXPONENTIAL_IN) * at(Control.VCA_ADSR));
-        put(Jack.VCA, FULL * Saturation.limit(amplified * Math.clamp(gain, 0, 2) / FULL));
+        put(Jack.VCA, FULL * Saturation.limit(amplified * Saturation.clip(gain, 0, 2) / FULL));
     }
 
     /// Returns the gain at the exponential input: 0 at 0 volts, 1 at 10 volts.
-    private static double curve(final double control) {
-        return control <= 0 ? 0 : (Math.exp(Math.log(2) * control) - 1) * CURVE_SCALE;
+    private double curve(final double control) {
+        return control <= 0 ? 0 : (this.gainPower.of(control) - 1) * CURVE_SCALE;
     }
 
     private void nextMixer() {
@@ -255,10 +268,14 @@ final class Circuit {
         put(Jack.REVERB, echo);
 
         // equally loud at every position; in the middle, each side gets the whole signal
-        final var angle = at(Control.MIXER_PAN) * Math.PI / 2;
-        put(Jack.LEFT, mixed * Math.sqrt(2) * Math.cos(angle) + in(Jack.LEFT_IN) + echo * at(Control.REVERB_LEFT));
-        put(Jack.RIGHT, mixed * Math.sqrt(2) * Math.sin(angle) + in(Jack.RIGHT_IN)
-                + echo * at(Control.REVERB_RIGHT));
+        final var position = at(Control.MIXER_PAN);
+        if (position != this.pan) {
+            this.pan = position;
+            this.leftGain = Math.sqrt(2) * Math.cos(position * Math.PI / 2);
+            this.rightGain = Math.sqrt(2) * Math.sin(position * Math.PI / 2);
+        }
+        put(Jack.LEFT, mixed * this.leftGain + in(Jack.LEFT_IN) + echo * at(Control.REVERB_LEFT));
+        put(Jack.RIGHT, mixed * this.rightGain + in(Jack.RIGHT_IN) + echo * at(Control.REVERB_RIGHT));
     }
 
     private void nextProcessors() {
@@ -292,7 +309,7 @@ final class Circuit {
     }
 
     private void put(final Jack output, final double voltage) {
-        this.volts[output.ordinal()] = Math.clamp(voltage, -FULL, FULL);
+        this.volts[output.ordinal()] = Saturation.clip(voltage, -FULL, FULL);
     }
 
     private double in(final Jack input) {

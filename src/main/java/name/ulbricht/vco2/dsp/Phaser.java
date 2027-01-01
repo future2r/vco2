@@ -36,7 +36,7 @@ public final class Phaser {
     /// @param amount 0 for the unchanged signal, 1 for the full effect
     public void next(final double left, final double right, final double rate, final double color,
             final double amount) {
-        this.phase = (this.phase + rate / this.sampleRate) % 1;
+        this.phase = Phase.wrap(this.phase + rate / this.sampleRate);
         final var sweep = 1 - Math.abs(2 * this.phase - 1);
         final var tangent = Math.tan(Math.PI * LOWEST_FREQUENCY * Math.exp(Math.log(2) * OCTAVES * sweep)
                 / this.sampleRate);

@@ -20,7 +20,7 @@ public final class SpringReverb {
 
     private final double[] blurs = new double[BLURS];
     private final DelayLine[] springs = new DelayLine[SPRING_TIMES.length];
-    private final double[] lengths = new double[SPRING_TIMES.length];
+    private final int[] lengths = new int[SPRING_TIMES.length];
     private final double[] losses = new double[SPRING_TIMES.length];
     private final double[] damped = new double[SPRING_TIMES.length];
     private final double damping;
@@ -31,8 +31,8 @@ public final class SpringReverb {
     /// @param sampleRate the samples per second
     public SpringReverb(final double sampleRate) {
         for (var spring = 0; spring < SPRING_TIMES.length; spring++) {
-            this.lengths[spring] = Math.rint(SPRING_TIMES[spring] * sampleRate);
-            this.springs[spring] = new DelayLine((int) this.lengths[spring]);
+            this.lengths[spring] = (int) Math.rint(SPRING_TIMES[spring] * sampleRate);
+            this.springs[spring] = new DelayLine(this.lengths[spring]);
             this.losses[spring] = Math.pow(10, -3 * SPRING_TIMES[spring] / DECAY_TIME);
         }
         this.damping = 1 - Math.exp(-2 * Math.PI * CUTOFF / sampleRate);

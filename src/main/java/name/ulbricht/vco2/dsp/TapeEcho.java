@@ -56,7 +56,7 @@ public final class TapeEcho {
             this.moving = true;
             this.speed.reset(time);
         }
-        this.phase = (this.phase + WOW_FREQUENCY / this.sampleRate) % 1;
+        this.phase = Phase.wrap(this.phase + WOW_FREQUENCY / this.sampleRate);
         final var delay = this.speed.next(time, INERTIA) + WOW / 2 * (1 + Math.sin(2 * Math.PI * this.phase));
         final var samples = Math.max(0, delay * this.sampleRate - 1);
         final var feedback = repeat * MAX_FEEDBACK;
